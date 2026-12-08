@@ -13,187 +13,187 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-
-    #area-skl {
-        position: relative;
-        overflow: hidden;
-        font-family: 'Times New Roman', Times, serif;
-        color: #000;
-        background: #fff;
-    }
-
-    #area-skl th,
-    #area-skl td {
-        vertical-align: middle !important;
-    }
-
-    #area-skl .kol-no,
-    #area-skl .kol-nilai {
-        text-align: center !important;
-    }
-
-    #area-skl .kol-mapel,
-    #area-skl .kol-kelompok,
-    #area-skl .kol-rata-label {
-        text-align: left !important;
-    }
-
-    #skl-kotak-status {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-    }
-
-    #skl-stempel-status {
-        position: absolute;
-        top: 46%;
-        left: 50%;
-        transform: translate(-50%, -50%) rotate(-18deg);
-        pointer-events: none;
-        user-select: none;
-        z-index: 10;
-        opacity: 0.14;
-        border: 4px double currentColor;
-        border-radius: 10px;
-        padding: 6px 22px;
-        font-family: Arial, Helvetica, sans-serif;
-        font-size: 34px;
-        font-weight: 900;
-        letter-spacing: 5px;
-        text-transform: uppercase;
-        white-space: nowrap;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
-
-    #skl-stempel-status::after {
-        content: "";
-        position: absolute;
-        inset: 3px;
-        border: 1px dashed currentColor;
-        border-radius: 6px;
-        pointer-events: none;
-    }
-
-    @media print {
-        @page {
-            size: A4 portrait;
-            margin: 6mm 9mm;
-        }
-
-        html, body {
-            width: 100% !important;
-            height: auto !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #ffffff !important;
-            overflow: visible !important;
-        }
-
-        nav, footer, #notif-box,
-        #view-siswa-login, #view-admin,
-        #view-siswa-hasil > :not(#wadah-skl),
-        #wadah-skl > :not(#area-skl) {
-            display: none !important;
-        }
-
-        #view-siswa-hasil,
-        #wadah-skl {
-            display: block !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-            box-shadow: none !important;
-            background: #ffffff !important;
-            overflow: visible !important;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
 
         #area-skl {
-            display: block !important;
-            position: static !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 4px !important;
-            border: none !important;
-            box-shadow: none !important;
-            font-size: 10.5px !important;
-            line-height: 1.18 !important;
-            overflow: hidden !important;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Times New Roman', Times, serif;
+            color: #000;
+            background: #fff;
         }
 
-        /* Padatkan jarak kop, identitas, status, tabel, dan tanda tangan */
-        #area-skl .flex.items-center.border-b-4 {
-            padding-bottom: 6px !important;
-            margin-bottom: 6px !important;
+        /* Perataan sel tabel nilai & kotak status SKL */
+        #area-skl th,
+        #area-skl td {
+            vertical-align: middle !important;
         }
 
-        #skl-logo {
-            width: 56px !important;
-            height: 56px !important;
-            margin-right: 10px !important;
+        #area-skl .kol-no,
+        #area-skl .kol-nilai {
+            text-align: center !important;
         }
 
-        #area-skl .mb-5,
-        #area-skl .mb-4,
-        #area-skl .mb-3,
-        #area-skl .mb-2 {
-            margin-bottom: 4px !important;
-        }
-
-        #area-skl .my-4,
-        #area-skl .my-3 {
-            margin-top: 4px !important;
-            margin-bottom: 4px !important;
-        }
-
-        #area-skl .mt-6 {
-            margin-top: 6px !important;
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
+        #area-skl .kol-mapel,
+        #area-skl .kol-kelompok,
+        #area-skl .kol-rata-label {
+            text-align: left !important;
         }
 
         #skl-kotak-status {
-            padding-top: 4px !important;
-            padding-bottom: 4px !important;
-            font-size: 13px !important;
-        }
-
-        #area-skl th,
-        #area-skl td {
-            padding-top: 1.5px !important;
-            padding-bottom: 1.5px !important;
-            font-size: 9.8px !important;
-            line-height: 1.15 !important;
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-        }
-
-        #area-skl tr {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-        }
-
-        #skl-qr-code,
-        #skl-qr-code img,
-        #skl-qr-code canvas {
-            width: 58px !important;
-            height: 58px !important;
-            max-width: 58px !important;
-            max-height: 58px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
         }
 
         #skl-stempel-status {
-            font-size: 24px !important;
-            padding: 4px 14px !important;
-            top: 46% !important;
+            position: absolute;
+            top: 46%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-18deg);
+            pointer-events: none;
+            user-select: none;
+            z-index: 10;
+            opacity: 0.14;
+            border: 4px double currentColor;
+            border-radius: 10px;
+            padding: 6px 22px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
-    }
-</style>
+
+        #skl-stempel-status::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border: 1px dashed currentColor;
+            border-radius: 6px;
+            pointer-events: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 6mm 9mm;
+            }
+
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+
+            nav, footer, #notif-box,
+            #view-siswa-login, #view-admin,
+            #view-siswa-hasil > :not(#wadah-skl),
+            #wadah-skl > :not(#area-skl) {
+                display: none !important;
+            }
+
+            #view-siswa-hasil,
+            #wadah-skl {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+
+            #area-skl {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 4px !important;
+                border: none !important;
+                box-shadow: none !important;
+                font-size: 10.5px !important;
+                line-height: 1.18 !important;
+                overflow: hidden !important;
+            }
+
+            #area-skl .flex.items-center.border-b-4 {
+                padding-bottom: 6px !important;
+                margin-bottom: 6px !important;
+            }
+
+            #skl-logo {
+                width: 56px !important;
+                height: 56px !important;
+                margin-right: 10px !important;
+            }
+
+            #area-skl .mb-5,
+            #area-skl .mb-4,
+            #area-skl .mb-3,
+            #area-skl .mb-2 {
+                margin-bottom: 4px !important;
+            }
+
+            #area-skl .my-4,
+            #area-skl .my-3 {
+                margin-top: 4px !important;
+                margin-bottom: 4px !important;
+            }
+
+            #area-skl .mt-6 {
+                margin-top: 6px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            #skl-kotak-status {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                font-size: 13px !important;
+            }
+
+            #area-skl th,
+            #area-skl td {
+                padding-top: 1.5px !important;
+                padding-bottom: 1.5px !important;
+                font-size: 9.8px !important;
+                line-height: 1.15 !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            #area-skl tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            #skl-qr-code,
+            #skl-qr-code img,
+            #skl-qr-code canvas {
+                width: 58px !important;
+                height: 58px !important;
+                max-width: 58px !important;
+                max-height: 58px !important;
+            }
+
+            #skl-stempel-status {
+                font-size: 24px !important;
+                padding: 4px 14px !important;
+                top: 46% !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
@@ -272,7 +272,7 @@
                         </button>
                     </form>
                     <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas.</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas..</p>
                 </div>
             </div>
         </section>
@@ -411,32 +411,37 @@
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="flex flex-col md:flex-row gap-6 items-start">
-                <aside class="w-full md:w-64 shrink-0 bg-white rounded-2xl shadow-sm border p-4 md:sticky md:top-24">
-                    <div class="pb-3 mb-3 border-b">
-                        <h2 class="text-base font-bold text-emerald-900">Menu Admin</h2>
-                        <p class="text-xs text-slate-500 mt-0.5 truncate">Login: <span id="admin-active-name" class="font-semibold text-emerald-700"></span></p>
+                <!-- SIDEBAR KIRI DENGAN LOGO & NAMA MADRASAH -->
+                <aside class="w-full md:w-72 shrink-0 bg-emerald-50/70 rounded-2xl shadow-sm border border-emerald-200/80 p-4 md:sticky md:top-24">
+                    <div class="bg-gradient-to-br from-emerald-800 to-teal-700 text-white rounded-xl p-3.5 mb-3 shadow-sm flex items-center gap-3">
+                        <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 shadow">
+                        <div class="min-w-0">
+                            <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase truncate">MADRASAH</p>
+                            <p class="text-[11px] text-emerald-100 truncate">Admin: <span id="admin-active-name" class="font-semibold text-white"></span></p>
+                        </div>
                     </div>
 
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-900/70 px-2 mb-1.5">Navigasi Menu</p>
                     <nav class="flex flex-row md:flex-col gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                        <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer" data-target="tab-profil">
+                        <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-700 text-white shadow-sm px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-profil">
                             <i class="fas fa-school w-4 text-center"></i> <span>Identitas</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-slate-50 text-slate-700 hover:bg-slate-100 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer" data-target="tab-siswa">
-                            <i class="fas fa-user-graduate w-4 text-center"></i> <span>Data Siswa</span>
+                        <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-white text-emerald-950 hover:bg-emerald-100/80 border border-emerald-200/60 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
+                            <i class="fas fa-user-graduate w-4 text-center text-emerald-700"></i> <span>Data Siswa</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-slate-50 text-slate-700 hover:bg-slate-100 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer" data-target="tab-mapel">
-                            <i class="fas fa-book w-4 text-center"></i> <span>Mata Pelajaran</span>
+                        <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-white text-emerald-950 hover:bg-emerald-100/80 border border-emerald-200/60 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
+                            <i class="fas fa-book w-4 text-center text-teal-700"></i> <span>Mata Pelajaran</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-slate-50 text-slate-700 hover:bg-slate-100 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer" data-target="tab-guru">
-                            <i class="fas fa-chalkboard-teacher w-4 text-center"></i> <span>Data Guru</span>
+                        <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-white text-emerald-950 hover:bg-emerald-100/80 border border-emerald-200/60 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-guru">
+                            <i class="fas fa-chalkboard-teacher w-4 text-center text-cyan-700"></i> <span>Data Guru</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-slate-50 text-slate-700 hover:bg-slate-100 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer" data-target="tab-akun">
-                            <i class="fas fa-users-cog w-4 text-center"></i> <span>Kelola Admin</span>
+                        <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-white text-emerald-950 hover:bg-emerald-100/80 border border-emerald-200/60 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-akun">
+                            <i class="fas fa-users-cog w-4 text-center text-amber-700"></i> <span>Kelola Admin</span>
                         </button>
 
-                        <div class="hidden md:block border-t my-2"></div>
+                        <div class="hidden md:block border-t border-emerald-200 my-2"></div>
 
-                        <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-red-50 text-red-700 hover:bg-red-600 hover:text-white px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer">
+                        <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white border border-rose-200 px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer">
                             <i class="fas fa-sign-out-alt w-4 text-center"></i> <span>Logout</span>
                         </button>
                     </nav>
@@ -507,7 +512,10 @@
                     <!-- TAB 2: DATA SISWA -->
                     <div id="tab-siswa" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
-                            <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa & Nilai</h3>
+                            <div>
+                                <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa, Ketuntasan (KKM 70) & Peringkat</h3>
+                                <p class="text-xs text-slate-500">Peringkat diurutkan otomatis dari rata-rata nilai tertinggi ke terendah.</p>
+                            </div>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="hapusTerpilih('siswa', '.chk-siswa', loadDataSiswa)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                                     <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
@@ -525,22 +533,41 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                        <!-- RINGKASAN STATISTIK, PERSENTASE & NILAI TERTINGGI / TERENDAH -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
                                 <p class="text-xs font-semibold text-slate-500 uppercase">Total Siswa</p>
                                 <p id="stat-total-siswa" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Rata-Rata: <strong id="stat-rata-nilai-siswa">0.00</strong></p>
                             </div>
                             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-emerald-700 uppercase">Lulus</p>
-                                <p id="stat-lulus-siswa" class="text-2xl font-extrabold text-emerald-800 mt-1">0</p>
+                                <p class="text-xs font-semibold text-emerald-700 uppercase">Tuntas (KKM ≥ 70)</p>
+                                <div class="flex items-baseline justify-between mt-1">
+                                    <p id="stat-lulus-siswa" class="text-2xl font-extrabold text-emerald-800">0</p>
+                                    <span id="stat-persen-lulus" class="text-sm font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">0.0%</span>
+                                </div>
                             </div>
                             <div class="bg-red-50 border border-red-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-red-700 uppercase">Tidak Lulus</p>
-                                <p id="stat-tidak-lulus-siswa" class="text-2xl font-extrabold text-red-800 mt-1">0</p>
+                                <p class="text-xs font-semibold text-red-700 uppercase">Tidak Tuntas (KKM &lt; 70)</p>
+                                <div class="flex items-baseline justify-between mt-1">
+                                    <p id="stat-tidak-lulus-siswa" class="text-2xl font-extrabold text-red-800">0</p>
+                                    <span id="stat-persen-tidak-lulus" class="text-sm font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">0.0%</span>
+                                </div>
                             </div>
-                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-blue-700 uppercase">Rata-Rata Nilai</p>
-                                <p id="stat-rata-nilai-siswa" class="text-2xl font-extrabold text-blue-900 mt-1">0.00</p>
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+                                <p class="text-xs font-semibold text-sky-700 uppercase">Nilai Tertinggi</p>
+                                <p id="stat-nilai-tertinggi" class="text-2xl font-extrabold text-sky-900 mt-1">0.00</p>
+                                <p id="stat-siswa-tertinggi" class="text-[11px] text-sky-700 truncate mt-0.5">-</p>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                                <p class="text-xs font-semibold text-amber-800 uppercase">Nilai Terendah</p>
+                                <p id="stat-nilai-terendah" class="text-2xl font-extrabold text-amber-950 mt-1">0.00</p>
+                                <p id="stat-siswa-terendah" class="text-[11px] text-amber-800 truncate mt-0.5">-</p>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                                <p class="text-xs font-semibold text-indigo-800 uppercase">Persentase Ketuntasan</p>
+                                <p id="stat-persen-tuntas" class="text-2xl font-extrabold text-indigo-950 mt-1">0.0%</p>
+                                <p class="text-[11px] text-indigo-700 mt-0.5">Batas KKM: 70</p>
                             </div>
                         </div>
 
@@ -556,8 +583,8 @@
                             <div class="flex gap-2">
                                 <select id="filter-siswa-status" onchange="renderTabelSiswa()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
                                     <option value="">Semua Status</option>
-                                    <option value="LULUS">LULUS</option>
-                                    <option value="TIDAK LULUS">TIDAK LULUS</option>
+                                    <option value="LULUS">TUNTAS (≥ 70)</option>
+                                    <option value="TIDAK LULUS">TIDAK TUNTAS (&lt; 70)</option>
                                     <option value="DITUNDA">DITUNDA</option>
                                 </select>
                                 <button type="button" onclick="resetFilterSiswa()" class="px-3 py-2 rounded-lg border bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold cursor-pointer shrink-0">Reset</button>
@@ -570,11 +597,12 @@
                                 <thead class="bg-slate-100 text-slate-700">
                                     <tr>
                                         <th class="p-3 border w-10 text-center"><input type="checkbox" id="check-all-siswa" onchange="togglePilihSemua(this, '.chk-siswa')" class="w-4 h-4 accent-emerald-700 cursor-pointer"></th>
+                                        <th class="p-3 border w-20 text-center">Peringkat</th>
                                         <th class="p-3 border">NISN</th>
                                         <th class="p-3 border">Nama Siswa</th>
                                         <th class="p-3 border">Kelas</th>
                                         <th class="p-3 border text-center">Rata-Rata</th>
-                                        <th class="p-3 border text-center">Status</th>
+                                        <th class="p-3 border text-center">Status & Ketuntasan</th>
                                         <th class="p-3 border text-center">Aksi</th>
                                     </tr>
                                 </thead>
@@ -867,6 +895,7 @@
         const SUPABASE_URL = 'https://hlderwdyrbmqujywazgx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_1nDByTor7SRicIRkSDMe8g_8z3Q3xi8';
         const STORAGE_WAKTU_KEY = 'waktu_pengumuman_target';
+        const KKM_BATAS = 70;
 
         function tampilNotif(pesan) {
             const box = document.getElementById('notif-box');
@@ -1107,10 +1136,12 @@
             const logoSrc = data.logo_url || 'https://placehold.co/80x80/ffffff/065f46?text=LOGO';
             document.getElementById('nav-logo').src = logoSrc;
             document.getElementById('hero-logo').src = logoSrc;
+            document.getElementById('aside-logo-madrasah').src = logoSrc;
             document.getElementById('preview-logo-admin').src = logoSrc;
 
             document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah || 'SISTEM KELULUSAN';
             document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
+            document.getElementById('aside-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
             document.getElementById('hero-tahun').innerText = `Pengumuman Kelulusan Tahun Pelajaran ${data.tahun_pelajaran || ''}`;
 
             document.getElementById('edit-nama-madrasah').value = data.nama_madrasah || '';
@@ -1810,31 +1841,84 @@
             }
         }
 
+        function cekTuntasSiswa(rataRata) {
+            const nilai = parseFloat(rataRata);
+            if (isNaN(nilai)) return false;
+            return nilai >= KKM_BATAS;
+        }
+
+        function hitungPeringkatSiswa(daftarSiswa) {
+            const denganRata = daftarSiswa.map(s => {
+                const rataNum = parseFloat(s.rata_rata) || 0;
+                return {
+                    ...s,
+                    _rataNum: rataNum,
+                    _tuntas: cekTuntasSiswa(rataNum)
+                };
+            });
+
+            const urutanNilai = [...denganRata].sort((a, b) => b._rataNum - a._rataNum);
+            const mapRank = new Map();
+            let rankSaatIni = 0;
+            let nilaiSebelumnya = null;
+
+            urutanNilai.forEach((item, idx) => {
+                if (nilaiSebelumnya === null || item._rataNum !== nilaiSebelumnya) {
+                    rankSaatIni = idx + 1;
+                    nilaiSebelumnya = item._rataNum;
+                }
+                mapRank.set(String(item.id ?? item.nisn), rankSaatIni);
+            });
+
+            return denganRata.map(s => ({
+                ...s,
+                peringkat: mapRank.get(String(s.id ?? s.nisn)) || '-'
+            }));
+        }
+
         function updateKartuRingkasanSiswa(daftarSiswa) {
             const total = daftarSiswa.length;
-            let lulus = 0;
-            let tidakLulus = 0;
+            let tuntas = 0;
+            let tidakTuntas = 0;
             let jumlahRata = 0;
             let hitungRata = 0;
+            let tertinggi = null;
+            let terendah = null;
 
             daftarSiswa.forEach(s => {
-                const status = String(s.status_lulus || '').trim().toUpperCase();
-                if (status === 'LULUS') lulus++;
-                if (status === 'TIDAK LULUS') tidakLulus++;
-
                 const rata = parseFloat(s.rata_rata);
                 if (!isNaN(rata)) {
+                    if (cekTuntasSiswa(rata)) tuntas++;
+                    else tidakTuntas++;
+
                     jumlahRata += rata;
                     hitungRata++;
+                    if (tertinggi === null || rata > tertinggi.nilai) {
+                        tertinggi = { nilai: rata, nama: s.nama_siswa || '-' };
+                    }
+                    if (terendah === null || rata < terendah.nilai) {
+                        terendah = { nilai: rata, nama: s.nama_siswa || '-' };
+                    }
                 }
             });
 
             const rataRataKeseluruhan = hitungRata > 0 ? (jumlahRata / hitungRata).toFixed(2) : '0.00';
+            const persenTuntas = total > 0 ? ((tuntas / total) * 100).toFixed(1) : '0.0';
+            const persenTidakTuntas = total > 0 ? ((tidakTuntas / total) * 100).toFixed(1) : '0.0';
 
             document.getElementById('stat-total-siswa').textContent = total;
-            document.getElementById('stat-lulus-siswa').textContent = lulus;
-            document.getElementById('stat-tidak-lulus-siswa').textContent = tidakLulus;
+            document.getElementById('stat-lulus-siswa').textContent = tuntas;
+            document.getElementById('stat-tidak-lulus-siswa').textContent = tidakTuntas;
+            document.getElementById('stat-persen-lulus').textContent = `${persenTuntas}%`;
+            document.getElementById('stat-persen-tidak-lulus').textContent = `${persenTidakTuntas}%`;
+            document.getElementById('stat-persen-tuntas').textContent = `${persenTuntas}%`;
             document.getElementById('stat-rata-nilai-siswa').textContent = rataRataKeseluruhan;
+
+            document.getElementById('stat-nilai-tertinggi').textContent = tertinggi ? tertinggi.nilai.toFixed(2) : '0.00';
+            document.getElementById('stat-siswa-tertinggi').textContent = tertinggi ? tertinggi.nama : '-';
+
+            document.getElementById('stat-nilai-terendah').textContent = terendah ? terendah.nilai.toFixed(2) : '0.00';
+            document.getElementById('stat-siswa-terendah').textContent = terendah ? terendah.nama : '-';
         }
 
         function resetFilterSiswa() {
@@ -1849,15 +1933,22 @@
             const kelasFilter = String(document.getElementById('filter-siswa-kelas')?.value || '').trim();
             const statusFilter = String(document.getElementById('filter-siswa-status')?.value || '').trim().toUpperCase();
 
-            const filtered = globalSiswa.filter(s => {
+            const siswaBerperingkat = hitungPeringkatSiswa(globalSiswa);
+
+            const filtered = siswaBerperingkat.filter(s => {
                 const nama = String(s.nama_siswa || '').toLowerCase();
                 const nisn = String(s.nisn || '').toLowerCase();
                 const kelas = String(s.kelas || '').trim();
                 const status = String(s.status_lulus || '').trim().toUpperCase();
 
+                const cocokFilterStatus = !statusFilter
+                    || status === statusFilter
+                    || (statusFilter === 'LULUS' && s._tuntas)
+                    || (statusFilter === 'TIDAK LULUS' && !s._tuntas);
+
                 return (!q || nama.includes(q) || nisn.includes(q)) &&
                     (!kelasFilter || kelas === kelasFilter) &&
-                    (!statusFilter || status === statusFilter);
+                    cocokFilterStatus;
             });
 
             updateKartuRingkasanSiswa(filtered);
@@ -1866,32 +1957,50 @@
             if (checkAll) checkAll.checked = false;
 
             const info = document.getElementById('info-jumlah-siswa');
-            if (info) info.textContent = `Menampilkan ${filtered.length} dari ${globalSiswa.length} siswa`;
+            if (info) info.textContent = `Menampilkan ${filtered.length} dari ${globalSiswa.length} siswa (KKM: ${KKM_BATAS})`;
 
             const tbody = document.getElementById('tbody-siswa');
             if (!tbody) return;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 border text-center text-slate-500 text-xs">Tidak ada data siswa yang cocok.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="p-6 border text-center text-slate-500 text-xs">Tidak ada data siswa yang cocok.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filtered.map(s => `
+            tbody.innerHTML = filtered.map(s => {
+                const isLulus = String(s.status_lulus || '').trim().toUpperCase() === 'LULUS';
+                const isTuntas = Boolean(s._tuntas);
+                const labelKetuntasan = isTuntas ? `TUNTAS (≥${KKM_BATAS})` : `TIDAK TUNTAS (<${KKM_BATAS})`;
+                const badgeClass = isLulus
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    : 'bg-red-100 text-red-800 border border-red-200';
+                const rankBadge = s.peringkat === 1
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300 font-extrabold'
+                    : 'bg-slate-100 text-slate-700 font-bold';
+
+                return `
                 <tr>
                     <td class="p-2.5 border text-center"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 accent-emerald-700 cursor-pointer"></td>
+                    <td class="p-2.5 border text-center">
+                        <span class="inline-block px-2 py-0.5 rounded-full text-xs ${rankBadge}">#${s.peringkat}</span>
+                    </td>
                     <td class="p-2.5 border font-mono text-xs">${s.nisn}</td>
                     <td class="p-2.5 border font-semibold">${s.nama_siswa}</td>
                     <td class="p-2.5 border">${s.kelas || '-'}</td>
-                    <td class="p-2.5 border text-center font-bold">${s.rata_rata || 0}</td>
+                    <td class="p-2.5 border text-center font-bold">${s._rataNum.toFixed(2)}</td>
                     <td class="p-2.5 border text-center">
-                        <span class="px-2 py-0.5 rounded text-xs font-bold ${s.status_lulus === 'LULUS' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${s.status_lulus}</span>
+                        <div class="flex flex-col items-center gap-0.5">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeClass}">${s.status_lulus}</span>
+                            <span class="text-[10px] font-semibold tracking-wide ${isTuntas ? 'text-emerald-700' : 'text-red-700'}">${labelKetuntasan}</span>
+                        </div>
                     </td>
                     <td class="p-2.5 border text-center space-x-2">
                         <button type="button" onclick="editSiswaById('${s.id}')" class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
                         <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         async function loadDataSiswa() {
@@ -2197,8 +2306,8 @@
             document.getElementById(targetId).classList.remove('hidden');
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
                 btn.className = btn.dataset.target === targetId
-                    ? 'admin-tab-btn bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer'
-                    : 'admin-tab-btn bg-slate-50 text-slate-700 hover:bg-slate-100 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer';
+                    ? 'admin-tab-btn bg-emerald-700 text-white shadow-sm px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition'
+                    : 'admin-tab-btn bg-white text-emerald-950 hover:bg-emerald-100/80 border border-emerald-200/60 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition';
             });
         }
     </script>
