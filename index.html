@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Pengumuman Kelulusan & SKL Digital Madrasah</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -1285,13 +1285,12 @@
 
         async function downloadPDFSKL() {
             if (sedangUnduhSKL) return;
-            if (typeof window.html2canvas !== 'function') {
-                tampilNotif('Pustaka html2canvas belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
-                return;
-            }
+            const adaHtml2Pdf = typeof window.html2pdf === 'function';
+            const adaHtml2Canvas = typeof window.html2canvas === 'function';
             const JsPDFConstructor = ambilKonstruktorJsPDF();
-            if (!JsPDFConstructor) {
-                tampilNotif('Pustaka jsPDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+
+            if (!adaHtml2Pdf && (!adaHtml2Canvas || !JsPDFConstructor)) {
+                tampilNotif('Pustaka pembuat PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
                 return;
             }
 
@@ -1321,7 +1320,6 @@
                 if (kepalaEl) kepalaEl.innerText = globalProfil.kepala_madrasah || '-';
                 if (nipKepalaEl) nipKepalaEl.innerText = globalProfil.nip_kepala || '-';
 
-                // Render di (0, 0) dengan opacity sangat rendah agar koordinat html2canvas selalu akurat
                 hostSementara = document.createElement('div');
                 hostSementara.style.position = 'fixed';
                 hostSementara.style.left = '0';
@@ -1373,45 +1371,72 @@
                 await new Promise(resolve => requestAnimationFrame(resolve));
                 await new Promise(resolve => requestAnimationFrame(resolve));
 
-                const canvas = await window.html2canvas(klon, {
-                    scale: 1.75,
-                    useCORS: true,
-                    allowTaint: false,
-                    logging: false,
-                    backgroundColor: '#ffffff',
-                    scrollX: 0,
-                    scrollY: 0,
-                    width: 740,
-                    windowWidth: 760
-                });
-
-                const imgData = canvas.toDataURL('image/jpeg', 0.95);
-                const pdf = new JsPDFConstructor({
-                    orientation: 'portrait',
-                    unit: 'mm',
-                    format: 'a4'
-                });
-
-                const marginX = 10;
-                const marginY = 8;
-                const maxW = pdf.internal.pageSize.getWidth() - (marginX * 2);
-                const maxH = pdf.internal.pageSize.getHeight() - (marginY * 2);
-                const rasio = canvas.width / canvas.height;
-
-                let renderW = maxW;
-                let renderH = renderW / rasio;
-                if (renderH > maxH) {
-                    renderH = maxH;
-                    renderW = renderH * rasio;
-                }
-
-                const posX = marginX + ((maxW - renderW) / 2);
-                pdf.addImage(imgData, 'JPEG', posX, marginY, renderW, renderH);
-
                 const namaAman = String(siswa.nama_siswa || 'Siswa')
                     .replace(/[^a-zA-Z0-9_-]+/g, '_')
                     .replace(/^_+|_+$/g, '');
-                pdf.save(`SKL_${siswa.nisn}_${namaAman}.pdf`);
+                const namaFile = `SKL_${siswa.nisn}_${namaAman}.pdf`;
+
+                if (adaHtml2Canvas && JsPDFConstructor) {
+                    const canvas = await window.html2canvas(klon, {
+                        scale: 1.75,
+                        useCORS: true,
+                        allowTaint: false,
+                        logging: false,
+                        backgroundColor: '#ffffff',
+                        scrollX: 0,
+                        scrollY: 0,
+                        width: 740,
+                        windowWidth: 760
+                    });
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                    const pdf = new JsPDFConstructor({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+
+                    const marginX = 10;
+                    const marginY = 8;
+                    const maxW = pdf.internal.pageSize.getWidth() - (marginX * 2);
+                    const maxH = pdf.internal.pageSize.getHeight() - (marginY * 2);
+                    const rasio = canvas.width / canvas.height;
+
+                    let renderW = maxW;
+                    let renderH = renderW / rasio;
+                    if (renderH > maxH) {
+                        renderH = maxH;
+                        renderW = renderH * rasio;
+                    }
+
+                    const posX = marginX + ((maxW - renderW) / 2);
+                    pdf.addImage(imgData, 'JPEG', posX, marginY, renderW, renderH);
+                    pdf.save(namaFile);
+                } else {
+                    const opt = {
+                        margin: [8, 8, 8, 8],
+                        filename: namaFile,
+                        image: { type: 'jpeg', quality: 0.95 },
+                        html2canvas: {
+                            scale: 1.5,
+                            useCORS: true,
+                            allowTaint: false,
+                            logging: false,
+                            backgroundColor: '#ffffff',
+                            scrollX: 0,
+                            scrollY: 0,
+                            width: 740,
+                            windowWidth: 760
+                        },
+                        jsPDF: {
+                            unit: 'mm',
+                            format: 'a4',
+                            orientation: 'portrait'
+                        },
+                        pagebreak: { mode: ['css', 'legacy'] }
+                    };
+                    await window.html2pdf().set(opt).from(klon).save();
+                }
             } catch (err) {
                 console.error('Gagal mengunduh PDF SKL:', err);
                 tampilNotif('Gagal mengunduh file PDF SKL. Silakan coba lagi.');
