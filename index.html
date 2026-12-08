@@ -4,20 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Pengumuman Kelulusan & SKL Digital Madrasah</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- SheetJS untuk Baca/Export Excel -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- html2pdf untuk Download SKL PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        /* Styling khusus area cetak SKL */
         #area-skl {
             font-family: 'Times New Roman', Times, serif;
             color: #000;
@@ -58,13 +52,13 @@
     <!-- KONTEN UTAMA -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- ================= VIEW 1: HALAMAN CEK KELULUSAN SISWA ================= -->
+        <!-- VIEW 1: CEK KELULUSAN SISWA -->
         <section id="view-siswa-login" class="max-w-xl mx-auto mt-6">
             <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
                 <div class="bg-gradient-to-r from-emerald-800 to-teal-700 p-6 text-center text-white">
                     <img id="hero-logo" src="https://via.placeholder.com/80" alt="Logo Madrasah" class="h-20 w-20 mx-auto rounded-full bg-white p-1 object-contain shadow-md mb-3">
-                    <h1 id="hero-nama-madrasah" class="text-xl font-bold uppercase">MADRASAH ALIYAH</h1>
-                    <p id="hero-tahun" class="text-emerald-100 text-sm mt-1">Pengumuman Kelulusan Tahun Pelajaran 2025/2026</p>
+                    <h1 id="hero-nama-madrasah" class="text-xl font-bold uppercase">MADRASAH</h1>
+                    <p id="hero-tahun" class="text-emerald-100 text-sm mt-1">Pengumuman Kelulusan</p>
                 </div>
                 <div class="p-6 sm:p-8">
                     <form onsubmit="cekKelulusanSiswa(event)" class="space-y-4">
@@ -76,12 +70,12 @@
                             <i class="fas fa-search"></i> Cek Status Kelulusan
                         </button>
                     </form>
-                    <p class="text-xs text-slate-400 text-center mt-5">Pastikan NISN yang dimasukkan sesuai dengan kartu peserta ujian.</p>
+                    <p class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
                 </div>
             </div>
         </section>
 
-        <!-- ================= VIEW 2: HASIL KELULUSAN & DOWNLOAD SKL SISWA ================= -->
+        <!-- VIEW 2: HASIL KELULUSAN & SKL SISWA -->
         <section id="view-siswa-hasil" class="hidden max-w-4xl mx-auto">
             <div class="flex justify-between items-center mb-4 bg-white p-4 rounded-xl shadow-sm border">
                 <span class="text-sm font-medium text-slate-600">Login sebagai: <strong id="label-siswa-aktif" class="text-emerald-800"></strong></span>
@@ -90,7 +84,6 @@
                 </button>
             </div>
 
-            <!-- Banner Status -->
             <div id="banner-status" class="p-6 rounded-2xl text-white text-center shadow-md mb-6 bg-emerald-700">
                 <p class="text-sm uppercase tracking-widest opacity-90">Berdasarkan Rapat Dewan Guru, Anda Dinyatakan:</p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
@@ -99,12 +92,10 @@
                 </button>
             </div>
 
-            <!-- Preview Dokumen SKL -->
             <div class="bg-white p-4 sm:p-8 rounded-xl shadow-md border overflow-x-auto">
                 <div id="area-skl" class="max-w-[750px] mx-auto p-6 border border-slate-200">
-                    <!-- Kop Surat -->
                     <div class="flex items-center border-b-4 border-double border-black pb-3 mb-4">
-                        <img id="skl-logo" src="" class="w-20 h-20 object-contain mr-4">
+                        <img id="skl-logo" src="" crossorigin="anonymous" class="w-20 h-20 object-contain mr-4">
                         <div class="text-center flex-1">
                             <h3 class="text-sm font-bold uppercase">KEMENTERIAN AGAMA REPUBLIK INDONESIA</h3>
                             <h2 id="skl-nama-madrasah" class="text-xl font-bold uppercase">NAMA MADRASAH</h2>
@@ -159,7 +150,7 @@
 
                     <div class="flex justify-end mt-6 text-sm">
                         <div class="w-64">
-                            <p id="skl-tanggal-ttd">Bagik Papan, 05 Mei 2026</p>
+                            <p id="skl-tanggal-ttd"></p>
                             <p>Kepala Madrasah,</p>
                             <div class="h-16"></div>
                             <p id="skl-kepala" class="font-bold underline"></p>
@@ -170,14 +161,13 @@
             </div>
         </section>
 
-        <!-- ================= VIEW 3: DASHBOARD ADMIN ================= -->
+        <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="bg-white rounded-2xl shadow-sm border p-4 mb-6 flex flex-wrap justify-between items-center gap-4">
                 <div>
                     <h2 class="text-xl font-bold text-emerald-900">Panel Administrator Madrasah</h2>
                     <p class="text-xs text-slate-500">Login sebagai: <span id="admin-active-name" class="font-semibold text-emerald-700"></span></p>
                 </div>
-                <!-- Tab Navigasi Admin -->
                 <div class="flex flex-wrap gap-2">
                     <button onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium" data-target="tab-profil">
                         <i class="fas fa-school mr-1"></i> Identitas & Logo
@@ -197,7 +187,7 @@
                 </div>
             </div>
 
-            <!-- TAB 1: IDENTITAS & LOGO MADRASAH -->
+            <!-- TAB 1: IDENTITAS & LOGO -->
             <div id="tab-profil" class="admin-tab-content bg-white p-6 rounded-2xl shadow-sm border">
                 <h3 class="font-bold text-lg mb-4 border-b pb-2 text-emerald-800">Pengaturan Identitas & Logo Madrasah</h3>
                 <form onsubmit="simpanProfilMadrasah(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -206,7 +196,7 @@
                         <div>
                             <label class="block text-sm font-semibold mb-1">Upload Logo Madrasah Baru (PNG/JPG)</label>
                             <input type="file" id="file-logo" accept="image/*" class="text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
-                            <p class="text-xs text-slate-500 mt-1">Logo otomatis tersimpan di Supabase Storage dan tampil di Kop SKL.</p>
+                            <p class="text-xs text-slate-500 mt-1">Tersimpan di bucket <code>aset_madrasah</code> pada Supabase Storage.</p>
                         </div>
                     </div>
                     <div>
@@ -230,7 +220,7 @@
                         <input type="text" id="edit-alamat" required class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold mb-1">Nama Kepala Madrasah (beserta gelar)</label>
+                        <label class="block text-xs font-semibold mb-1">Nama Kepala Madrasah</label>
                         <input type="text" id="edit-kepala" required class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
@@ -238,12 +228,12 @@
                         <input type="text" id="edit-nip-kepala" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold mb-1">Nomor SK Kelulusan (Untuk Kop SKL)</label>
+                        <label class="block text-xs font-semibold mb-1">Nomor SK Kelulusan</label>
                         <input type="text" id="edit-nomor-sk" required class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Tempat & Tanggal TTD SKL</label>
-                        <input type="text" id="edit-tgl-pengumuman" placeholder="Contoh: Bagik Papan, 05 Mei 2026" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="edit-tgl-pengumuman" required class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div class="md:col-span-2 pt-2">
                         <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow">
@@ -253,7 +243,7 @@
                 </form>
             </div>
 
-            <!-- TAB 2: DATA SISWA & NILAI -->
+            <!-- TAB 2: DATA SISWA -->
             <div id="tab-siswa" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                     <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa & Nilai</h3>
@@ -287,10 +277,10 @@
                 </div>
             </div>
 
-            <!-- TAB 3: DATA MATA PELAJARAN -->
+            <!-- TAB 3: MATA PELAJARAN -->
             <div id="tab-mapel" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
-                    <h3 class="font-bold text-lg text-emerald-800">Daftar Mata Pelajaran (Untuk SKL)</h3>
+                    <h3 class="font-bold text-lg text-emerald-800">Daftar Mata Pelajaran</h3>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="downloadTemplateMapel()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
                             <i class="fas fa-download mr-1"></i> Template Excel Mapel
@@ -301,7 +291,6 @@
                         </label>
                     </div>
                 </div>
-                <!-- Form Tambah Mapel Cepat -->
                 <form onsubmit="tambahMapelManual(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
                     <input type="text" id="mapel-kode" placeholder="Kode (cth: PAI)" required class="border rounded-lg px-3 py-2 text-sm">
                     <input type="text" id="mapel-nama" placeholder="Nama Mata Pelajaran" required class="border rounded-lg px-3 py-2 text-sm sm:col-span-2">
@@ -356,7 +345,7 @@
                 </div>
             </div>
 
-            <!-- TAB 5: KELOLA ADMIN (TANPA MENAMPILKAN PASSWORD) -->
+            <!-- TAB 5: KELOLA ADMIN -->
             <div id="tab-akun" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <h3 class="font-bold text-lg text-emerald-800 mb-4 border-b pb-2">Manajemen Akun Administrator</h3>
                 <form onsubmit="tambahAdminBaru(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded-xl border">
@@ -367,14 +356,13 @@
                         <i class="fas fa-user-plus mr-1"></i> Tambah Admin
                     </button>
                 </form>
-
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left border-collapse">
                         <thead class="bg-slate-100">
                             <tr>
                                 <th class="p-3 border">Nama Lengkap</th>
                                 <th class="p-3 border">Username</th>
-                                <th class="p-3 border">Status Keamanan</th>
+                                <th class="p-3 border">Status Password</th>
                                 <th class="p-3 border text-center">Aksi</th>
                             </tr>
                         </thead>
@@ -383,12 +371,9 @@
                 </div>
             </div>
         </section>
-
     </main>
 
-    <!-- ================= MODALS ================= -->
-
-    <!-- MODAL LOGIN ADMIN (Tanpa bocoran password di UI) -->
+    <!-- MODAL LOGIN ADMIN -->
     <div id="modal-login-admin" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4">
@@ -438,7 +423,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Tanggal Lahir</label>
-                        <input type="text" id="form-siswa-tgl" placeholder="Contoh: 12 Agustus 2008" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="form-siswa-tgl" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Nama Orang Tua / Wali</label>
@@ -446,7 +431,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Kelas / Jurusan</label>
-                        <input type="text" id="form-siswa-kelas" placeholder="XII IPA 1" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="form-siswa-kelas" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-semibold mb-1">Status Kelulusan</label>
@@ -457,15 +442,10 @@
                         </select>
                     </div>
                 </div>
-
-                <!-- Input Nilai Dinamis sesuai Mata Pelajaran -->
                 <div class="border-t pt-3 mt-3">
                     <p class="text-xs font-bold text-emerald-800 mb-2">Input Nilai Mata Pelajaran:</p>
-                    <div id="container-input-nilai-mapel" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-50 rounded-lg border">
-                        <!-- Diisi otomatis via JS -->
-                    </div>
+                    <div id="container-input-nilai-mapel" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-50 rounded-lg border"></div>
                 </div>
-
                 <div class="flex justify-end gap-2 pt-3">
                     <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="px-4 py-2 rounded-lg border text-sm">Batal</button>
                     <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold">Simpan Data Siswa</button>
@@ -492,7 +472,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Jabatan</label>
-                    <input type="text" id="form-guru-jabatan" placeholder="Guru Mapel / Wali Kelas" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <input type="text" id="form-guru-jabatan" class="w-full border rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Mata Pelajaran Diampu</label>
@@ -510,11 +490,7 @@
         &copy; 2026 Sistem Informasi Kelulusan Madrasah. Powered by Supabase & GitHub Pages.
     </footer>
 
-    <!-- ================= JAVASCRIPT LOGIC ================= -->
     <script>
-        // =========================================================================
-        // KONFIGURASI SUPABASE (GANTI DENGAN URL & ANON KEY PROJECT SUPABASE ANDA)
-        // =========================================================================
         const SUPABASE_URL = 'https://hlderwdyrbmqujywazgx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_1nDByTor7SRicIRkSDMe8g_8z3Q3xi8';
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -523,25 +499,17 @@
         let globalMapel = [];
         let globalSiswa = [];
 
-        // Inisialisasi saat halaman dimuat
         document.addEventListener('DOMContentLoaded', async () => {
             await loadProfilMadrasah();
             await loadDataMapel();
             cekSesiLogin();
         });
 
-        // ================= MANAJEMEN SESI (SISWA & ADMIN) =================
         function cekSesiLogin() {
             const adminSession = sessionStorage.getItem('admin_session');
             const siswaSession = sessionStorage.getItem('siswa_session');
-
-            if (adminSession) {
-                const admin = JSON.parse(adminSession);
-                tampilkanDashboardAdmin(admin);
-            } else if (siswaSession) {
-                const siswa = JSON.parse(siswaSession);
-                tampilkanHasilSiswa(siswa);
-            }
+            if (adminSession) tampilkanDashboardAdmin(JSON.parse(adminSession));
+            else if (siswaSession) tampilkanHasilSiswa(JSON.parse(siswaSession));
         }
 
         function logoutSiswa() {
@@ -559,29 +527,27 @@
             document.getElementById('view-siswa-login').classList.remove('hidden');
         }
 
-        // ================= PROFIL & LOGO MADRASAH =================
         async function loadProfilMadrasah() {
-            const { data, error } = await db.from('profil_madrasah').select('*').eq('id', 1).single();
+            const { data } = await db.from('profil_madrasah').select('*').eq('id', 1).single();
             if (data) {
                 globalProfil = data;
-                // Update UI Publik
-                document.getElementById('nav-logo').src = data.logo_url;
-                document.getElementById('hero-logo').src = data.logo_url;
-                document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah;
-                document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah;
-                document.getElementById('hero-tahun').innerText = `Pengumuman Kelulusan Tahun Pelajaran ${data.tahun_pelajaran}`;
+                const logoSrc = data.logo_url || 'https://via.placeholder.com/80?text=LOGO';
+                document.getElementById('nav-logo').src = logoSrc;
+                document.getElementById('hero-logo').src = logoSrc;
+                document.getElementById('preview-logo-admin').src = logoSrc;
+                document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah || 'SISTEM KELULUSAN';
+                document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
+                document.getElementById('hero-tahun').innerText = `Pengumuman Kelulusan Tahun Pelajaran ${data.tahun_pelajaran || ''}`;
 
-                // Isi Form Admin
-                document.getElementById('preview-logo-admin').src = data.logo_url;
-                document.getElementById('edit-nama-madrasah').value = data.nama_madrasah;
-                document.getElementById('edit-tp').value = data.tahun_pelajaran;
-                document.getElementById('edit-nsm').value = data.nsm;
-                document.getElementById('edit-npsn').value = data.npsn;
-                document.getElementById('edit-alamat').value = data.alamat;
-                document.getElementById('edit-kepala').value = data.kepala_madrasah;
-                document.getElementById('edit-nip-kepala').value = data.nip_kepala;
-                document.getElementById('edit-nomor-sk').value = data.nomor_sk_kelulusan;
-                document.getElementById('edit-tgl-pengumuman').value = data.tanggal_pengumuman;
+                document.getElementById('edit-nama-madrasah').value = data.nama_madrasah || '';
+                document.getElementById('edit-tp').value = data.tahun_pelajaran || '';
+                document.getElementById('edit-nsm').value = data.nsm || '';
+                document.getElementById('edit-npsn').value = data.npsn || '';
+                document.getElementById('edit-alamat').value = data.alamat || '';
+                document.getElementById('edit-kepala').value = data.kepala_madrasah || '';
+                document.getElementById('edit-nip-kepala').value = data.nip_kepala || '';
+                document.getElementById('edit-nomor-sk').value = data.nomor_sk_kelulusan || '';
+                document.getElementById('edit-tgl-pengumuman').value = data.tanggal_pengumuman || '';
             }
         }
 
@@ -590,20 +556,21 @@
             let logoUrl = globalProfil.logo_url;
             const fileInput = document.getElementById('file-logo');
 
-            // Jika ada file logo baru yang diupload
             if (fileInput.files.length > 0) {
                 const file = fileInput.files[0];
-                const fileName = `logo_${Date.now()}_${file.name}`;
-                const { data: uploadData, error: uploadErr } = await db.storage
+                const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+                const fileName = `logo_${Date.now()}.${ext}`;
+
+                const { error: uploadErr } = await db.storage
                     .from('aset_madrasah')
-                    .upload(fileName, file, { upsert: true });
+                    .upload(fileName, file, { contentType: file.type || 'image/png', upsert: true });
 
                 if (uploadErr) {
                     alert('Gagal upload logo: ' + uploadErr.message);
                     return;
                 }
                 const { data: publicUrlData } = db.storage.from('aset_madrasah').getPublicUrl(fileName);
-                logoUrl = publicUrlData.publicUrl;
+                logoUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
             }
 
             const payload = {
@@ -619,26 +586,24 @@
                 logo_url: logoUrl
             };
 
-            const { error } = await db.from('profil_madrasah').update(payload).eq('id', 1);
+            const { error } = await db.from('profil_madrasah').upsert({ id: 1, ...payload }, { onConflict: 'id' });
             if (!error) {
-                alert('Identitas & Logo Madrasah berhasil diperbarui!');
+                fileInput.value = '';
+                alert('Identitas & Logo Madrasah berhasil disimpan!');
                 await loadProfilMadrasah();
             } else {
-                alert('Error: ' + error.message);
+                alert('Gagal menyimpan profil: ' + error.message);
             }
         }
 
-        // ================= CEK KELULUSAN & SKL SISWA =================
         async function cekKelulusanSiswa(e) {
             e.preventDefault();
             const nisn = document.getElementById('input-nisn').value.trim();
             const { data, error } = await db.from('siswa').select('*').eq('nisn', nisn).single();
-
             if (error || !data) {
                 alert('NISN tidak ditemukan! Periksa kembali NISN Anda.');
                 return;
             }
-
             sessionStorage.setItem('siswa_session', JSON.stringify(data));
             tampilkanHasilSiswa(data);
         }
@@ -648,22 +613,19 @@
             document.getElementById('view-siswa-hasil').classList.remove('hidden');
             document.getElementById('label-siswa-aktif').innerText = `${siswa.nama_siswa} (${siswa.nisn})`;
 
-            // Banner Status
             const banner = document.getElementById('banner-status');
-            const teksStatus = document.getElementById('teks-status-lulus');
-            teksStatus.innerText = siswa.status_lulus;
+            document.getElementById('teks-status-lulus').innerText = siswa.status_lulus;
             banner.className = `p-6 rounded-2xl text-white text-center shadow-md mb-6 ${
                 siswa.status_lulus === 'LULUS' ? 'bg-emerald-700' : 'bg-red-700'
             }`;
 
-            // Isi Template SKL
-            document.getElementById('skl-logo').src = globalProfil.logo_url;
-            document.getElementById('skl-nama-madrasah').innerText = globalProfil.nama_madrasah;
-            document.querySelectorAll('.skl-nama-madrasah-inline').forEach(el => el.innerText = globalProfil.nama_madrasah);
-            document.getElementById('skl-nsm-npsn').innerText = `NSM: ${globalProfil.nsm} | NPSN: ${globalProfil.npsn}`;
-            document.getElementById('skl-alamat').innerText = globalProfil.alamat;
-            document.getElementById('skl-nomor-surat').innerText = globalProfil.nomor_sk_kelulusan;
-            document.getElementById('skl-tp').innerText = globalProfil.tahun_pelajaran;
+            document.getElementById('skl-logo').src = globalProfil.logo_url || '';
+            document.getElementById('skl-nama-madrasah').innerText = globalProfil.nama_madrasah || '';
+            document.querySelectorAll('.skl-nama-madrasah-inline').forEach(el => el.innerText = globalProfil.nama_madrasah || '');
+            document.getElementById('skl-nsm-npsn').innerText = `NSM: ${globalProfil.nsm || '-'} | NPSN: ${globalProfil.npsn || '-'}`;
+            document.getElementById('skl-alamat').innerText = globalProfil.alamat || '';
+            document.getElementById('skl-nomor-surat').innerText = globalProfil.nomor_sk_kelulusan || '-';
+            document.getElementById('skl-tp').innerText = globalProfil.tahun_pelajaran || '';
 
             document.getElementById('skl-nama-siswa').innerText = siswa.nama_siswa;
             document.getElementById('skl-ttl').innerText = `${siswa.tempat_lahir || '-'}, ${siswa.tanggal_lahir || '-'}`;
@@ -672,7 +634,6 @@
             document.getElementById('skl-kelas').innerText = siswa.kelas || '-';
             document.getElementById('skl-kotak-status').innerText = siswa.status_lulus;
 
-            // Render Tabel Nilai Mapel
             const tbody = document.getElementById('skl-tabel-nilai');
             tbody.innerHTML = '';
             const nilaiObj = siswa.nilai_mapel || {};
@@ -690,33 +651,28 @@
                 `;
             });
 
-            const rata = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
-            document.getElementById('skl-rata-rata').innerText = rata;
-
-            document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman;
-            document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah;
-            document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala;
+            document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
+            document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '';
+            document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '';
+            document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '';
         }
 
         function downloadPDFSKL() {
             const element = document.getElementById('area-skl');
             const siswa = JSON.parse(sessionStorage.getItem('siswa_session'));
-            const opt = {
+            html2pdf().set({
                 margin: 10,
                 filename: `SKL_${siswa.nisn}_${siswa.nama_siswa}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-            html2pdf().set(opt).from(element).save();
+            }).from(element).save();
         }
 
-        // ================= LOGIN & DASHBOARD ADMIN =================
         async function prosesLoginAdmin(e) {
             e.preventDefault();
             const username = document.getElementById('login-admin-user').value.trim();
             const password = document.getElementById('login-admin-pass').value;
-
             const { data, error } = await db.from('admins')
                 .select('id, username, nama_lengkap')
                 .eq('username', username)
@@ -727,7 +683,6 @@
                 alert('Username atau Password Admin salah!');
                 return;
             }
-
             sessionStorage.setItem('admin_session', JSON.stringify(data));
             tutupModal('modal-login-admin');
             document.getElementById('login-admin-pass').value = '';
@@ -738,7 +693,6 @@
             document.getElementById('view-siswa-login').classList.add('hidden');
             document.getElementById('view-siswa-hasil').classList.add('hidden');
             document.getElementById('view-admin').classList.remove('hidden');
-
             document.getElementById('btn-nav-admin-login').classList.add('hidden');
             document.getElementById('btn-nav-logout-admin').classList.remove('hidden');
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
@@ -749,7 +703,6 @@
             await loadDataAdmins();
         }
 
-        // ================= CRUD MATA PELAJARAN =================
         async function loadDataMapel() {
             const { data } = await db.from('mata_pelajaran').select('*').order('urutan', { ascending: true });
             globalMapel = data || [];
@@ -771,10 +724,7 @@
             const kode_mapel = document.getElementById('mapel-kode').value.trim().toUpperCase();
             const nama_mapel = document.getElementById('mapel-nama').value.trim();
             const { error } = await db.from('mata_pelajaran').upsert({ kode_mapel, nama_mapel }, { onConflict: 'kode_mapel' });
-            if (!error) {
-                e.target.reset();
-                loadDataMapel();
-            } else alert(error.message);
+            if (!error) { e.target.reset(); loadDataMapel(); } else alert(error.message);
         }
 
         function downloadTemplateMapel() {
@@ -792,12 +742,10 @@
                     urutan: r.urutan || i + 1
                 }));
                 const { error } = await db.from('mata_pelajaran').upsert(payload, { onConflict: 'kode_mapel' });
-                if (!error) { alert('Data Mapel berhasil diimport!'); loadDataMapel(); }
-                else alert(error.message);
+                if (!error) { alert('Data Mapel berhasil diimport!'); loadDataMapel(); } else alert(error.message);
             });
         }
 
-        // ================= CRUD SISWA (MANUAL & EXCEL) =================
         async function loadDataSiswa() {
             const { data } = await db.from('siswa').select('*').order('nama_siswa', { ascending: true });
             globalSiswa = data || [];
@@ -822,7 +770,6 @@
         function bukaModalTambahSiswa(siswa = null) {
             const container = document.getElementById('container-input-nilai-mapel');
             const existingNilai = siswa?.nilai_mapel || {};
-
             container.innerHTML = globalMapel.map(m => `
                 <div class="flex items-center justify-between bg-white p-2 rounded border">
                     <label class="text-xs font-medium truncate pr-2">${m.nama_mapel}</label>
@@ -838,7 +785,6 @@
             document.getElementById('form-siswa-ortu').value = siswa?.nama_ortu || '';
             document.getElementById('form-siswa-kelas').value = siswa?.kelas || '';
             document.getElementById('form-siswa-status').value = siswa?.status_lulus || 'LULUS';
-
             bukaModal('modal-tambah-siswa');
         }
 
@@ -848,7 +794,6 @@
             e.preventDefault();
             const nilai_mapel = {};
             let total = 0, count = 0;
-
             document.querySelectorAll('.input-nilai-mapel').forEach(inp => {
                 if (inp.value !== '') {
                     const val = parseFloat(inp.value);
@@ -872,26 +817,16 @@
             };
 
             const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
-            if (!error) {
-                tutupModal('modal-tambah-siswa');
-                loadDataSiswa();
-            } else alert(error.message);
+            if (!error) { tutupModal('modal-tambah-siswa'); loadDataSiswa(); } else alert(error.message);
         }
 
         function downloadTemplateSiswa() {
             const sampleRow = {
-                nisn: '0061234567',
-                nis: '23001',
-                nama_siswa: 'Ahmad Zaki',
-                tempat_lahir: 'Lombok Timur',
-                tanggal_lahir: '10 Mei 2008',
-                nama_ortu: 'H. Abdullah',
-                kelas: 'XII IPA 1',
-                status_lulus: 'LULUS'
+                nisn: '0061234567', nis: '23001', nama_siswa: 'Contoh Siswa',
+                tempat_lahir: 'Kota', tanggal_lahir: '01 Januari 2008',
+                nama_ortu: 'Orang Tua', kelas: 'XII', status_lulus: 'LULUS'
             };
-            // Tambahkan kolom kode mapel dinamis ke template Excel
             globalMapel.forEach(m => { sampleRow[m.kode_mapel] = 88; });
-
             const ws = XLSX.utils.json_to_sheet([sampleRow]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'DataSiswa');
@@ -924,18 +859,14 @@
                         rata_rata: count > 0 ? (total / count).toFixed(2) : 0
                     };
                 });
-
                 const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
-                if (!error) { alert('Data Siswa & Nilai berhasil diimport!'); loadDataSiswa(); }
-                else alert(error.message);
+                if (!error) { alert('Data Siswa & Nilai berhasil diimport!'); loadDataSiswa(); } else alert(error.message);
             });
         }
 
-        // ================= CRUD GURU (MANUAL & EXCEL) =================
         async function loadDataGuru() {
             const { data } = await db.from('guru').select('*').order('nama_guru', { ascending: true });
-            const tbody = document.getElementById('tbody-guru');
-            tbody.innerHTML = (data || []).map(g => `
+            document.getElementById('tbody-guru').innerHTML = (data || []).map(g => `
                 <tr>
                     <td class="p-2.5 border text-xs">${g.nip || '-'}</td>
                     <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
@@ -957,15 +888,11 @@
                 mapel_diampu: document.getElementById('form-guru-mapel').value.trim()
             };
             const { error } = await db.from('guru').insert(payload);
-            if (!error) {
-                e.target.reset();
-                tutupModal('modal-tambah-guru');
-                loadDataGuru();
-            } else alert(error.message);
+            if (!error) { e.target.reset(); tutupModal('modal-tambah-guru'); loadDataGuru(); } else alert(error.message);
         }
 
         function downloadTemplateGuru() {
-            const ws = XLSX.utils.json_to_sheet([{ nip: '198501012010011001', nama_guru: 'Endari, S.Si.,Gr.', jabatan: 'Guru Mapel', mapel_diampu: 'Informatika' }]);
+            const ws = XLSX.utils.json_to_sheet([{ nip: '198501012010011001', nama_guru: 'Nama Guru', jabatan: 'Guru Mapel', mapel_diampu: 'Informatika' }]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Guru');
             XLSX.writeFile(wb, 'Template_Data_Guru.xlsx');
@@ -980,21 +907,17 @@
                     mapel_diampu: String(r.mapel_diampu || '')
                 }));
                 const { error } = await db.from('guru').insert(payload);
-                if (!error) { alert('Data Guru berhasil diimport!'); loadDataGuru(); }
-                else alert(error.message);
+                if (!error) { alert('Data Guru berhasil diimport!'); loadDataGuru(); } else alert(error.message);
             });
         }
 
-        // ================= KELOLA AKUN ADMIN (TANPA TAMPILKAN PASSWORD) =================
         async function loadDataAdmins() {
-            // Query HANYA mengambil id, username, dan nama_lengkap (kolom password tidak diambil)
             const { data } = await db.from('admins').select('id, username, nama_lengkap');
-            const tbody = document.getElementById('tbody-admin');
-            tbody.innerHTML = (data || []).map(a => `
+            document.getElementById('tbody-admin').innerHTML = (data || []).map(a => `
                 <tr>
                     <td class="p-2.5 border font-semibold">${a.nama_lengkap}</td>
                     <td class="p-2.5 border font-mono text-xs">${a.username}</td>
-                    <td class="p-2.5 border text-xs text-emerald-700"><i class="fas fa-shield-alt mr-1"></i> Terenkripsi / Tersembunyi</td>
+                    <td class="p-2.5 border text-xs text-emerald-700"><i class="fas fa-shield-alt mr-1"></i> Tersembunyi</td>
                     <td class="p-2.5 border text-center">
                         ${a.username !== 'admin' ? `<button onclick="hapusData('admins', '${a.id}', loadDataAdmins)" class="text-red-600 hover:underline text-xs">Hapus</button>` : '<span class="text-xs text-slate-400">Utama</span>'}
                     </td>
@@ -1010,21 +933,16 @@
                 password: document.getElementById('new-admin-pass').value
             };
             const { error } = await db.from('admins').insert(payload);
-            if (!error) {
-                alert('Admin baru berhasil ditambahkan!');
-                e.target.reset();
-                loadDataAdmins();
-            } else alert('Gagal menambah admin: ' + error.message);
+            if (!error) { alert('Admin baru berhasil ditambahkan!'); e.target.reset(); loadDataAdmins(); }
+            else alert('Gagal menambah admin: ' + error.message);
         }
 
-        // ================= HELPER FUNCTIONS =================
         function bacaFileExcel(file, callback) {
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (evt) => {
                 const wb = XLSX.read(evt.target.result, { type: 'binary' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                callback(rows);
+                callback(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]));
             };
             reader.readAsBinaryString(file);
         }
@@ -1032,20 +950,16 @@
         async function hapusData(tabel, id, reloadFn) {
             if (!confirm('Yakin ingin menghapus data ini?')) return;
             const { error } = await db.from(tabel).delete().eq('id', id);
-            if (!error) reloadFn();
-            else alert(error.message);
+            if (!error) reloadFn(); else alert(error.message);
         }
 
         function switchAdminTab(targetId) {
             document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(targetId).classList.remove('hidden');
-
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-                if (btn.dataset.target === targetId) {
-                    btn.className = 'admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium';
-                } else {
-                    btn.className = 'admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium';
-                }
+                btn.className = btn.dataset.target === targetId
+                    ? 'admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium'
+                    : 'admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium';
             });
         }
 
