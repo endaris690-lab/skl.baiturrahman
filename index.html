@@ -26,6 +26,12 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
+    <!-- NOTIFIKASI LAYAR -->
+    <div id="notif-box" class="hidden fixed top-20 right-4 z-[60] max-w-sm w-full bg-amber-900 text-white px-4 py-3 rounded-xl shadow-lg border border-amber-700 text-sm flex items-start justify-between gap-3">
+        <span id="notif-teks">Pesan</span>
+        <button type="button" id="btn-tutup-notif" class="text-amber-200 hover:text-white font-bold cursor-pointer">&times;</button>
+    </div>
+
     <!-- NAVBAR -->
     <nav class="bg-emerald-800 text-white shadow-md sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -404,9 +410,9 @@
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="font-bold text-lg text-emerald-900"><i class="fas fa-lock mr-2"></i>Login Administrator</h3>
-                <button type="button" onclick="tutupModal('modal-login-admin')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
+                <button type="button" id="btn-tutup-modal-admin" onclick="tutupModal('modal-login-admin')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
-            <form onsubmit="prosesLoginAdmin(event)" class="space-y-4">
+            <form id="form-login-admin" onsubmit="prosesLoginAdmin(event)" class="space-y-4">
                 <div>
                     <label for="login-admin-user" class="block text-xs font-semibold mb-1">Username</label>
                     <input type="text" id="login-admin-user" required autocomplete="off" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
@@ -524,6 +530,35 @@
         const SUPABASE_URL = 'https://hlderwdyrbmqujywazgx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_1nDByTor7SRicIRkSDMe8g_8z3Q3xi8';
 
+        function tampilNotif(pesan) {
+            const box = document.getElementById('notif-box');
+            const teks = document.getElementById('notif-teks');
+            if (box && teks) {
+                teks.textContent = pesan;
+                box.classList.remove('hidden');
+            }
+            try { alert(pesan); } catch (_) {}
+        }
+
+        function tutupNotif() {
+            const box = document.getElementById('notif-box');
+            if (box) box.classList.add('hidden');
+        }
+
+        function bukaModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('hidden');
+            }
+        }
+
+        function tutupModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+            }
+        }
+
         let db = null;
         let supabaseSiap = false;
 
@@ -534,8 +569,6 @@
             if (urlValid && keyValid && window.supabase && typeof window.supabase.createClient === 'function') {
                 db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 supabaseSiap = true;
-            } else {
-                console.warn('Konfigurasi SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi dengan kredensial asli.');
             }
         } catch (err) {
             console.error('Gagal inisialisasi Supabase:', err);
@@ -547,13 +580,22 @@
 
         function pastikanSupabaseSiap() {
             if (!supabaseSiap || !db) {
-                alert('Konfigurasi Supabase belum diisi! Buka index.html lalu ganti SUPABASE_URL dan SUPABASE_ANON_KEY dengan milik proyek Supabase Anda.');
+                tampilNotif('Konfigurasi Supabase belum diisi! Ganti SUPABASE_URL dan SUPABASE_ANON_KEY di index.html.');
                 return false;
             }
             return true;
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            const btnAdmin = document.getElementById('btn-nav-admin-login');
+            if (btnAdmin) {
+                btnAdmin.addEventListener('click', () => bukaModal('modal-login-admin'));
+            }
+            const btnTutupNotif = document.getElementById('btn-tutup-notif');
+            if (btnTutupNotif) {
+                btnTutupNotif.addEventListener('click', tutupNotif);
+            }
+
             if (supabaseSiap) {
                 try { await loadProfilMadrasah(); } catch (err) { console.error('Load profil gagal:', err); }
                 try { await loadDataMapel(); } catch (err) { console.error('Load mapel gagal:', err); }
@@ -633,7 +675,7 @@
                     .upload(fileName, file, { contentType: file.type || 'image/png', upsert: true });
 
                 if (uploadErr) {
-                    alert('Gagal upload logo: ' + uploadErr.message);
+                    tampilNotif('Gagal upload logo: ' + uploadErr.message);
                     return;
                 }
                 const { data: publicUrlData } = db.storage.from('aset_madrasah').getPublicUrl(fileName);
@@ -657,10 +699,10 @@
             const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
             if (!error) {
                 fileInput.value = '';
-                alert('Identitas & Logo Madrasah berhasil disimpan!');
+                tampilNotif('Identitas & Logo Madrasah berhasil disimpan!');
                 await loadProfilMadrasah();
             } else {
-                alert('Gagal menyimpan profil: ' + error.message);
+                tampilNotif('Gagal menyimpan profil: ' + error.message);
             }
         }
 
@@ -670,7 +712,7 @@
 
             const nisn = document.getElementById('input-nisn').value.trim();
             if (!nisn) {
-                alert('Masukkan NISN siswa terlebih dahulu.');
+                tampilNotif('Masukkan NISN siswa terlebih dahulu.');
                 return;
             }
 
@@ -691,11 +733,11 @@
                     .maybeSingle();
 
                 if (error) {
-                    alert('Gagal memeriksa data siswa: ' + error.message);
+                    tampilNotif('Gagal memeriksa data siswa: ' + error.message);
                     return;
                 }
                 if (!data) {
-                    alert('NISN tidak ditemukan! Periksa kembali NISN Anda atau pastikan data siswa sudah diinput.');
+                    tampilNotif('NISN tidak ditemukan! Periksa kembali NISN Anda.');
                     return;
                 }
 
@@ -825,11 +867,11 @@
                 .maybeSingle();
 
             if (error) {
-                alert('Gagal login admin: ' + error.message);
+                tampilNotif('Gagal login admin: ' + error.message);
                 return;
             }
             if (!data) {
-                alert('Username atau Password Admin salah!');
+                tampilNotif('Username atau Password Admin salah!');
                 return;
             }
 
@@ -857,10 +899,7 @@
         async function loadDataMapel() {
             if (!db) return;
             const { data, error } = await db.from('mata_pelajaran').select('*').order('urutan', { ascending: true });
-            if (error) {
-                console.error('Error ambil mata_pelajaran:', error);
-                return;
-            }
+            if (error) return;
             globalMapel = data || [];
             populateSelectMapelGuru();
 
@@ -926,12 +965,12 @@
                 e.target.reset();
                 document.getElementById('mapel-urutan').value = 1;
                 loadDataMapel();
-            } else alert(error.message);
+            } else tampilNotif(error.message);
         }
 
         function downloadTemplateMapel() {
             const ws = XLSX.utils.json_to_sheet([
-                { kode_mapel: 'QUR', nama_mapel: 'Al-Qur''an Hadis', kelompok: 'Wajib A', urutan: 1 },
+                { kode_mapel: 'QUR', nama_mapel: "Al-Qur'an Hadis", kelompok: 'Wajib A', urutan: 1 },
                 { kode_mapel: 'SNB', nama_mapel: 'Seni Budaya', kelompok: 'Wajib B', urutan: 2 },
                 { kode_mapel: 'INF', nama_mapel: 'Informatika', kelompok: 'Peminatan & Lintas Minat', urutan: 3 },
                 { kode_mapel: 'MUL', nama_mapel: 'Bahasa Daerah', kelompok: 'Muatan Lokal', urutan: 4 }
@@ -951,7 +990,7 @@
                     urutan: parseInt(r.urutan, 10) || (i + 1)
                 }));
                 const { error } = await db.from('mata_pelajaran').upsert(payload, { onConflict: 'kode_mapel' });
-                if (!error) { alert('Data Mapel berhasil diimport!'); loadDataMapel(); } else alert(error.message);
+                if (!error) { tampilNotif('Data Mapel berhasil diimport!'); loadDataMapel(); } else tampilNotif(error.message);
                 e.target.value = '';
             });
         }
@@ -1030,7 +1069,7 @@
             };
 
             const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
-            if (!error) { tutupModal('modal-tambah-siswa'); loadDataSiswa(); } else alert(error.message);
+            if (!error) { tutupModal('modal-tambah-siswa'); loadDataSiswa(); } else tampilNotif(error.message);
         }
 
         function downloadTemplateSiswa() {
@@ -1074,7 +1113,7 @@
                     };
                 });
                 const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
-                if (!error) { alert('Data Siswa & Nilai berhasil diimport!'); loadDataSiswa(); } else alert(error.message);
+                if (!error) { tampilNotif('Data Siswa & Nilai berhasil diimport!'); loadDataSiswa(); } else tampilNotif(error.message);
                 e.target.value = '';
             });
         }
@@ -1127,7 +1166,7 @@
                 mapel_diampu: mapelDiampu
             };
             const { error } = await db.from('guru').insert(payload);
-            if (!error) { e.target.reset(); tutupModal('modal-tambah-guru'); loadDataGuru(); } else alert(error.message);
+            if (!error) { e.target.reset(); tutupModal('modal-tambah-guru'); loadDataGuru(); } else tampilNotif(error.message);
         }
 
         function downloadTemplateGuru() {
@@ -1147,7 +1186,7 @@
                     mapel_diampu: String(r.mapel_diampu || '')
                 }));
                 const { error } = await db.from('guru').insert(payload);
-                if (!error) { alert('Data Guru berhasil diimport!'); loadDataGuru(); } else alert(error.message);
+                if (!error) { tampilNotif('Data Guru berhasil diimport!'); loadDataGuru(); } else tampilNotif(error.message);
                 e.target.value = '';
             });
         }
@@ -1177,8 +1216,8 @@
                 password: document.getElementById('new-admin-pass').value
             };
             const { error } = await db.from('admins').insert(payload);
-            if (!error) { alert('Admin baru berhasil ditambahkan!'); e.target.reset(); loadDataAdmins(); }
-            else alert('Gagal menambah admin: ' + error.message);
+            if (!error) { tampilNotif('Admin baru berhasil ditambahkan!'); e.target.reset(); loadDataAdmins(); }
+            else tampilNotif('Gagal menambah admin: ' + error.message);
         }
 
         function togglePilihSemua(masterCheckbox, selector) {
@@ -1191,17 +1230,17 @@
             if (!pastikanSupabaseSiap()) return;
             const ids = Array.from(document.querySelectorAll(`${selector}:checked`)).map(cb => cb.value);
             if (ids.length === 0) {
-                alert('Silakan centang minimal satu data terlebih dahulu.');
+                tampilNotif('Silakan centang minimal satu data terlebih dahulu.');
                 return;
             }
             if (!confirm(`Yakin ingin menghapus ${ids.length} data terpilih?`)) return;
 
             const { error } = await db.from(tabel).delete().in('id', ids);
             if (!error) {
-                alert(`${ids.length} data berhasil dihapus.`);
+                tampilNotif(`${ids.length} data berhasil dihapus.`);
                 reloadFn();
             } else {
-                alert('Gagal menghapus data: ' + error.message);
+                tampilNotif('Gagal menghapus data: ' + error.message);
             }
         }
 
@@ -1219,7 +1258,7 @@
             if (!pastikanSupabaseSiap()) return;
             if (!confirm('Yakin ingin menghapus data ini?')) return;
             const { error } = await db.from(tabel).delete().eq('id', id);
-            if (!error) reloadFn(); else alert(error.message);
+            if (!error) reloadFn(); else tampilNotif(error.message);
         }
 
         function switchAdminTab(targetId) {
@@ -1230,16 +1269,6 @@
                     ? 'admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium cursor-pointer'
                     : 'admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer';
             });
-        }
-
-        function bukaModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.remove('hidden');
-        }
-
-        function tutupModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('hidden');
         }
     </script>
 </body>
