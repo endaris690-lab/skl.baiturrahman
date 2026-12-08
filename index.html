@@ -168,7 +168,7 @@
                         </button>
                     </form>
                     <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Catatan : Jangan Ada Siswa yang Kompi Menggunakan Sepeda Motor, Mencoret-coret Baju, kalau Ada yang Melanggar dan ketahuan Kami Tindak Tegas.</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Catatan : Jangan Ada Siswa Yang Kompoi, Mencoret-Coret Seragam, kalau Dilanggar dan Ketahuan Akan Kami Tindak Tegas.</p>
                 </div>
             </div>
         </section>
@@ -225,12 +225,12 @@
             </div>
 
             <!-- DOKUMEN SKL -->
-            <div class="bg-white p-4 sm:p-8 rounded-xl shadow-md border overflow-x-auto">
+            <div id="wadah-skl" class="bg-white p-4 sm:p-8 rounded-xl shadow-md border overflow-x-auto">
                 <div id="area-skl" class="max-w-[750px] mx-auto p-6 border border-slate-200">
                     <div id="skl-stempel-status" aria-hidden="true">LULUS</div>
 
                     <div class="flex items-center border-b-4 border-double border-black pb-3 mb-4">
-                        <img id="skl-logo" src="" crossorigin="anonymous" class="w-20 h-20 object-contain mr-4">
+                        <img id="skl-logo" src="" crossorigin="anonymous" onerror="this.style.display='none'" class="w-20 h-20 object-contain mr-4">
                         <div class="text-center flex-1">
                             <h3 class="text-sm font-bold uppercase">YAYASAN PONDOK PESANTREN BAITURRAHMAN</h3>
                             <h2 id="skl-nama-madrasah" class="text-xl font-bold uppercase">NAMA MADRASAH</h2>
@@ -1182,7 +1182,11 @@
             }
 
             // 3. Dokumen SKL
-            document.getElementById('skl-logo').src = globalProfil.logo_url || '';
+            const sklLogo = document.getElementById('skl-logo');
+            if (sklLogo) {
+                sklLogo.style.display = '';
+                sklLogo.src = globalProfil.logo_url || '';
+            }
             document.getElementById('skl-nama-madrasah').innerText = globalProfil.nama_madrasah || '';
             document.querySelectorAll('.skl-nama-madrasah-inline').forEach(el => el.innerText = globalProfil.nama_madrasah || '');
             document.getElementById('skl-nsm-npsn').innerText = `NSM: ${globalProfil.nsm || '-'} | NPSN: ${globalProfil.npsn || '-'}`;
@@ -1248,8 +1252,41 @@
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
         }
 
+        async function siapkanLogoUntukPDF(imgEl) {
+            if (!imgEl) return null;
+            const srcAsli = imgEl.getAttribute('src') || '';
+            if (!srcAsli || srcAsli.startsWith('data:')) return srcAsli;
+
+            imgEl.style.display = '';
+            imgEl.crossOrigin = 'anonymous';
+
+            try {
+                const resp = await fetch(srcAsli, { mode: 'cors' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const blob = await resp.blob();
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+                imgEl.src = dataUrl;
+                return srcAsli;
+            } catch (_) {
+                if (!imgEl.complete || imgEl.naturalWidth === 0) {
+                    imgEl.style.display = 'none';
+                }
+                return srcAsli;
+            }
+        }
+
         async function downloadPDFSKL() {
             if (sedangUnduhSKL) return;
+            if (typeof window.html2pdf !== 'function') {
+                tampilNotif('Pustaka html2pdf belum termuat. Periksa koneksi internet atau gunakan cetak browser.');
+                return;
+            }
+
             const element = document.getElementById('area-skl');
             const siswa = JSON.parse(sessionStorage.getItem('siswa_session') || '{}');
             const btn = document.getElementById('btn-download-skl');
@@ -1265,12 +1302,17 @@
             if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
                 await loadProfilMadrasah();
             }
+
             const tglTtdEl = document.getElementById('skl-tanggal-ttd');
             const kepalaEl = document.getElementById('skl-kepala');
             const nipKepalaEl = document.getElementById('skl-nip-kepala');
             if (tglTtdEl) tglTtdEl.innerText = globalProfil.tanggal_pengumuman || '-';
             if (kepalaEl) kepalaEl.innerText = globalProfil.kepala_madrasah || '-';
             if (nipKepalaEl) nipKepalaEl.innerText = globalProfil.nip_kepala || '-';
+
+            const logoEl = document.getElementById('skl-logo');
+            const srcLogoSemula = logoEl ? logoEl.getAttribute('src') : '';
+            await siapkanLogoUntukPDF(logoEl);
 
             const wrapper = element.parentElement;
             const prevScrollLeft = wrapper ? wrapper.scrollLeft : 0;
@@ -1286,56 +1328,70 @@
             const namaAman = String(siswa.nama_siswa || 'Siswa')
                 .replace(/[^a-zA-Z0-9_-]+/g, '_')
                 .replace(/^_+|_+$/g, '');
+            const namaFile = `SKL_${siswa.nisn}_${namaAman}.pdf`;
 
-            try {
-                const canvas = await html2canvas(element, {
-                    scale: 2,
+            const opt = {
+                margin: [6, 8, 6, 8],
+                filename: namaFile,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: {
+                    scale: 1.8,
                     useCORS: true,
+                    allowTaint: false,
+                    logging: false,
                     x: 0,
                     y: 0,
                     scrollX: 0,
                     scrollY: 0,
                     width: lebarTetapPx,
                     windowWidth: lebarTetapPx + 40
-                });
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: 'a4',
+                    orientation: 'portrait'
+                },
+                pagebreak: { mode: ['avoid-all'] }
+            };
 
-                const imgData = canvas.toDataURL('image/jpeg', 0.96);
-
-                const worker = html2pdf().set({
-                    margin: [6, 8, 6, 8],
-                    filename: `SKL_${siswa.nisn}_${namaAman}.pdf`,
-                    image: { type: 'jpeg', quality: 0.96 },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                }).from(element).toPdf();
-
+            try {
+                const worker = window.html2pdf().set(opt).from(element).toPdf();
                 const pdf = await worker.get('pdf');
-                const pageWidth = pdf.internal.pageSize.getWidth() - 16;
-                const pageHeight = pdf.internal.pageSize.getHeight() - 12;
 
-                const imgRatio = canvas.width / canvas.height;
-                let renderW = pageWidth;
-                let renderH = renderW / imgRatio;
+                const totalHalaman = pdf.internal.getNumberOfPages();
+                if (totalHalaman > 1) {
+                    const canvas = await worker.get('canvas');
+                    const imgData = canvas.toDataURL('image/jpeg', 0.96);
+                    const pageW = pdf.internal.pageSize.getWidth() - 16;
+                    const pageH = pdf.internal.pageSize.getHeight() - 12;
+                    const ratio = canvas.width / canvas.height;
 
-                if (renderH > pageHeight) {
-                    renderH = pageHeight;
-                    renderW = renderH * imgRatio;
+                    let renderW = pageW;
+                    let renderH = renderW / ratio;
+                    if (renderH > pageH) {
+                        renderH = pageH;
+                        renderW = renderH * ratio;
+                    }
+                    const offsetX = 8 + (pageW - renderW) / 2;
+                    const offsetY = 6;
+
+                    while (pdf.internal.getNumberOfPages() > 1) {
+                        pdf.deletePage(pdf.internal.getNumberOfPages());
+                    }
+                    pdf.setPage(1);
+                    pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
                 }
 
-                const offsetX = 8 + (pageWidth - renderW) / 2;
-                const offsetY = 6;
-
-                while (pdf.internal.getNumberOfPages() > 1) {
-                    pdf.deletePage(pdf.internal.getNumberOfPages());
-                }
-
-                const blankPdf = new pdf.constructor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-                blankPdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
-                blankPdf.save(`SKL_${siswa.nisn}_${namaAman}.pdf`);
+                await worker.save();
             } catch (err) {
                 console.error('Gagal membuat PDF SKL:', err);
                 tampilNotif('Gagal mengunduh PDF SKL. Silakan coba lagi atau gunakan cetak browser.');
             } finally {
                 element.classList.remove('skl-pdf-mode');
+                if (logoEl && srcLogoSemula) {
+                    logoEl.style.display = '';
+                    logoEl.src = srcLogoSemula;
+                }
                 if (wrapper) wrapper.scrollLeft = prevScrollLeft;
                 window.scrollTo(prevWindowScrollX, window.scrollY);
                 sedangUnduhSKL = false;
