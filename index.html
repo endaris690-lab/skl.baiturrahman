@@ -1247,8 +1247,7 @@
             document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '............................., ....................';
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '(Nama Kepala Madrasah)';
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
-        }
-        async function downloadPDFSKL() {
+        }async function downloadPDFSKL() {
             if (sedangUnduhSKL) return;
             const element = document.getElementById('area-skl');
             const siswa = JSON.parse(sessionStorage.getItem('siswa_session') || '{}');
@@ -1262,6 +1261,17 @@
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin text-red-600"></i> Menyiapkan PDF (1 Halaman)...';
             }
 
+            // Pastikan data profil termuat dan teks tanda tangan terisi
+            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
+                await loadProfilMadrasah();
+            }
+            const tglTtdEl = document.getElementById('skl-tanggal-ttd');
+            const kepalaEl = document.getElementById('skl-kepala');
+            const nipKepalaEl = document.getElementById('skl-nip-kepala');
+            if (tglTtdEl) tglTtdEl.innerText = globalProfil.tanggal_pengumuman || '-';
+            if (kepalaEl) kepalaEl.innerText = globalProfil.kepala_madrasah || '-';
+            if (nipKepalaEl) nipKepalaEl.innerText = globalProfil.nip_kepala || '-';
+
             const wrapper = element.parentElement;
             const prevScrollLeft = wrapper ? wrapper.scrollLeft : 0;
             const prevWindowScrollX = window.scrollX;
@@ -1273,26 +1283,13 @@
             await new Promise(resolve => requestAnimationFrame(resolve));
 
             const lebarTetapPx = 720;
-            const tinggiAreaMm = 273;
-            const pxPerMm = 96 / 25.4;
-            const tinggiTargetPx = tinggiAreaMm * pxPerMm;
-            const tinggiKontenPx = element.scrollHeight;
-
-            const rasioFit = tinggiKontenPx > tinggiTargetPx
-                ? Math.max(0.55, tinggiTargetPx / tinggiKontenPx)
-                : 1;
-
-            const canvasScale = Math.min(2, Math.max(1.25, 1.85 * rasioFit));
             const namaAman = String(siswa.nama_siswa || 'Siswa')
                 .replace(/[^a-zA-Z0-9_-]+/g, '_')
                 .replace(/^_+|_+$/g, '');
 
-            const opt = {
-                margin: [6, 8, 6, 8],
-                filename: `SKL_${siswa.nisn}_${namaAman}.pdf`,
-                image: { type: 'jpeg', quality: 0.96 },
-                html2canvas: {
-                    scale: canvasScale,
+            try {
+                const canvas = await html2canvas(element, {
+                    scale: 2,
                     useCORS: true,
                     x: 0,
                     y: 0,
@@ -1300,25 +1297,45 @@
                     scrollY: 0,
                     width: lebarTetapPx,
                     windowWidth: lebarTetapPx + 40
-                },
-                jsPDF: {
-                    unit: 'mm',
-                    format: 'a4',
-                    orientation: 'portrait'
-                },
-                pagebreak: { mode: ['avoid-all'] }
-            };
+                });
 
-            try {
-                const worker = html2pdf().set(opt).from(element).toPdf();
+                const imgData = canvas.toDataURL('image/jpeg', 0.96);
+                const { jsPDF } = window.jspdf || (window.html2pdf && window.html2pdf.jsPDF ? { jsPDF: window.html2pdf.jsPDF } : {});
+
+                // Gunakan jsPDF dari html2pdf worker agar tidak bergantung variabel global terpisah
+                const worker = html2pdf().set({
+                    margin: [6, 8, 6, 8],
+                    filename: `SKL_${siswa.nisn}_${namaAman}.pdf`,
+                    image: { type: 'jpeg', quality: 0.96 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                }).from(element).toPdf();
+
                 const pdf = await worker.get('pdf');
+                const pageWidth = pdf.internal.pageSize.getWidth() - 16;  // margin kiri+kanan 8mm
+                const pageHeight = pdf.internal.pageSize.getHeight() - 12; // margin atas+bawah 6mm
 
-                const totalHalaman = pdf.internal.getNumberOfPages();
-                for (let i = totalHalaman; i > 1; i--) {
-                    pdf.deletePage(i);
+                const imgRatio = canvas.width / canvas.height;
+                let renderW = pageWidth;
+                let renderH = renderW / imgRatio;
+
+                // Jika tinggi melebihi area cetak 1 halaman A4, kecilkan proporsional agar muat 1 halaman penuh
+                if (renderH > pageHeight) {
+                    renderH = pageHeight;
+                    renderW = renderH * imgRatio;
                 }
 
-                await worker.save();
+                const offsetX = 8 + (pageWidth - renderW) / 2;
+                const offsetY = 6;
+
+                // Bersihkan halaman tambahan jika sempat terbentuk, lalu gambar 1 halaman utuh
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    pdf.deletePage(pdf.internal.getNumberOfPages());
+                }
+
+                // Ganti isi halaman 1 dengan gambar canvas yang sudah diskalakan pas 1 halaman
+                const blankPdf = new pdf.constructor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+                blankPdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
+                blankPdf.save(`SKL_${siswa.nisn}_${namaAman}.pdf`);
             } catch (err) {
                 console.error('Gagal membuat PDF SKL:', err);
                 tampilNotif('Gagal mengunduh PDF SKL. Silakan coba lagi atau gunakan cetak browser.');
