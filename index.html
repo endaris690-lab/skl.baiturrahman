@@ -72,6 +72,28 @@
             #wadah-skl { position: static; overflow: visible !important; border: none !important; padding: 0 !important; }
             #area-skl { position: static !important; width: 100% !important; max-width: 100% !important; border: none !important; padding: 0 !important; }
         }
+        #area-skl th,
+        #area-skl td {
+            vertical-align: middle !important;
+        }
+
+        #area-skl .kol-no,
+        #area-skl .kol-nilai {
+            text-align: center !important;
+        }
+
+        #area-skl .kol-mapel,
+        #area-skl .kol-kelompok,
+        #area-skl .kol-rata-label {
+            text-align: left !important;
+        }
+
+        #skl-kotak-status {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -1204,26 +1226,24 @@
                 if (!daftar || daftar.length === 0) return;
 
                 tbody.innerHTML += `
-                    <tr class="bg-gray-100 font-bold">
-                        <td colspan="3" class="border border-black px-4 py-1 text-left align-middle">${namaKelompok}</td>
-                    </tr>
-                `;
+    <tr class="bg-gray-100 font-bold">
+        <td colspan="3" class="border border-black px-4 py-1 kol-kelompok">${namaKelompok}</td>
+    </tr>
+`;
 
-                daftar.forEach(m => {
-                    const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
-                    const tampilNilai = !isNaN(parsed) ? parsed : '-';
-                    if (!isNaN(parsed)) { total += parsed; count++; }
+daftar.forEach(m => {
+    const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
+    const tampilNilai = !isNaN(parsed) ? parsed : '-';
+    if (!isNaN(parsed)) { total += parsed; count++; }
 
-                    tbody.innerHTML += `
-                        <tr>
-                            <td class="border border-black px-2 py-1 text-center align-middle">${nomorUrut++}</td>
-                            <td class="border border-black px-4 py-1 text-left align-middle">${m.nama_mapel}</td>
-                            <td class="border border-black px-3 py-1 text-center align-middle">${tampilNilai}</td>
-                        </tr>
-                    `;
-                });
-            });
-
+    tbody.innerHTML += `
+        <tr>
+            <td class="border border-black px-2 py-1 kol-no">${nomorUrut++}</td>
+            <td class="border border-black px-4 py-1 kol-mapel">${m.nama_mapel}</td>
+            <td class="border border-black px-3 py-1 kol-nilai">${tampilNilai}</td>
+        </tr>
+    `;
+});
             document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
             document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '-';
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
