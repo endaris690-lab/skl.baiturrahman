@@ -168,7 +168,7 @@
                         </button>
                     </form>
                     <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Catatan : Jangan Ada Siswa Yang Kompoi, Mencoret-Coret Seragam, kalau Dilanggar dan Ketahuan Akan Kami Tindak Tegas.</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : jangan Ada Siswa Yang Kompoi, Mencoret-coret Seragam, Kalau Ada yang Melanggar dan Ketahuan Kami Akan Tidndak Tegas.</p>
                 </div>
             </div>
         </section>
@@ -217,7 +217,7 @@
                 <p class="text-sm uppercase tracking-widest opacity-90">Keterangan Kelulusan Tahun Pelajaran <span id="ket-tp"></span></p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
                 <p id="deskripsi-status-lulus" class="text-sm opacity-95 max-w-xl mx-auto">
-                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
+                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan dDwan Guru, peserta didik dinyatakan lulus.
                 </p>
                 <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="mt-5 bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-3 rounded-full shadow inline-flex items-center gap-2 transition cursor-pointer">
                     <i class="fas fa-file-pdf text-red-600"></i> Download Surat Keterangan Lulus (SKL)
@@ -232,7 +232,7 @@
                     <div class="flex items-center border-b-4 border-double border-black pb-3 mb-4">
                         <img id="skl-logo" src="" crossorigin="anonymous" onerror="this.style.display='none'" class="w-20 h-20 object-contain mr-4">
                         <div class="text-center flex-1">
-                            <h3 class="text-sm font-bold uppercase">YAYASAN PONDOK PESANTREN BAITURRAHMAN</h3>
+                            <h3 class="text-sm font-bold uppercase">YAYASAN PONDOK PESASNTREN BAITURRAHMAN</h3>
                             <h2 id="skl-nama-madrasah" class="text-xl font-bold uppercase">NAMA MADRASAH</h2>
                             <p id="skl-nsm-npsn" class="text-xs">NSM: - | NPSN: -</p>
                             <p id="skl-alamat" class="text-xs italic">Alamat Madrasah</p>
@@ -1252,35 +1252,7 @@
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
         }
 
-        async function siapkanLogoUntukPDF(imgEl) {
-            if (!imgEl) return null;
-            const srcAsli = imgEl.getAttribute('src') || '';
-            if (!srcAsli || srcAsli.startsWith('data:')) return srcAsli;
-
-            imgEl.style.display = '';
-            imgEl.crossOrigin = 'anonymous';
-
-            try {
-                const resp = await fetch(srcAsli, { mode: 'cors' });
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                const blob = await resp.blob();
-                const dataUrl = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => resolve(reader.result);
-                    reader.onerror = reject;
-                    reader.readAsDataURL(blob);
-                });
-                imgEl.src = dataUrl;
-                return srcAsli;
-            } catch (_) {
-                if (!imgEl.complete || imgEl.naturalWidth === 0) {
-                    imgEl.style.display = 'none';
-                }
-                return srcAsli;
-            }
-        }
-
-       async function ubahGambarKeDataURL(imgEl) {
+        async function ubahGambarKeDataURL(imgEl) {
             if (!imgEl) return '';
             const src = (imgEl.getAttribute('src') || '').trim();
             if (!src) return '';
@@ -1327,7 +1299,6 @@
                     await loadProfilMadrasah();
                 }
 
-                // Pastikan teks tanda tangan pada sumber mutakhir sebelum dikloning
                 const tglTtdEl = document.getElementById('skl-tanggal-ttd');
                 const kepalaEl = document.getElementById('skl-kepala');
                 const nipKepalaEl = document.getElementById('skl-nip-kepala');
@@ -1335,7 +1306,6 @@
                 if (kepalaEl) kepalaEl.innerText = globalProfil.kepala_madrasah || '-';
                 if (nipKepalaEl) nipKepalaEl.innerText = globalProfil.nip_kepala || '-';
 
-                // Buat wadah kloning terisolasi agar tidak terpengaruh scroll atau lebar layar
                 hostSementara = document.createElement('div');
                 hostSementara.style.position = 'fixed';
                 hostSementara.style.left = '-10000px';
@@ -1362,12 +1332,10 @@
                 klon.style.fontSize = '12.5px';
                 klon.style.lineHeight = '1.35';
 
-                // Sembunyikan watermark absolut agar tidak tumpang tindih dengan teks tabel
                 klon.querySelectorAll('#skl-stempel-status, [id^="skl-stempel-status"]').forEach(el => {
                     el.remove();
                 });
 
-                // Konversi logo ke data URL agar aman dari blokir CORS saat render kanvas
                 const logoKlon = klon.querySelector('img');
                 if (logoKlon) {
                     const dataUrlLogo = await ubahGambarKeDataURL(logoKlon);
@@ -1379,7 +1347,6 @@
                     }
                 }
 
-                // Cegah baris tabel terpotong di tengah baris
                 klon.querySelectorAll('tr').forEach(tr => {
                     tr.style.breakInside = 'avoid';
                     tr.style.pageBreakInside = 'avoid';
