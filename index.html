@@ -1273,10 +1273,25 @@
             }
         }
 
+        function ambilKonstruktorJsPDF() {
+            if (window.jspdf && typeof window.jspdf.jsPDF === 'function') {
+                return window.jspdf.jsPDF;
+            }
+            if (typeof window.jsPDF === 'function') {
+                return window.jsPDF;
+            }
+            return null;
+        }
+
         async function downloadPDFSKL() {
             if (sedangUnduhSKL) return;
-            if (typeof window.html2pdf !== 'function') {
-                tampilNotif('Pustaka html2pdf belum termuat. Silakan muat ulang halaman atau gunakan cetak browser.');
+            if (typeof window.html2canvas !== 'function') {
+                tampilNotif('Pustaka html2canvas belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+                return;
+            }
+            const JsPDFConstructor = ambilKonstruktorJsPDF();
+            if (!JsPDFConstructor) {
+                tampilNotif('Pustaka jsPDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
                 return;
             }
 
@@ -1306,13 +1321,15 @@
                 if (kepalaEl) kepalaEl.innerText = globalProfil.kepala_madrasah || '-';
                 if (nipKepalaEl) nipKepalaEl.innerText = globalProfil.nip_kepala || '-';
 
+                // Render di (0, 0) dengan opacity sangat rendah agar koordinat html2canvas selalu akurat
                 hostSementara = document.createElement('div');
                 hostSementara.style.position = 'fixed';
-                hostSementara.style.left = '-10000px';
+                hostSementara.style.left = '0';
                 hostSementara.style.top = '0';
                 hostSementara.style.width = '760px';
                 hostSementara.style.background = '#ffffff';
-                hostSementara.style.zIndex = '-1';
+                hostSementara.style.opacity = '0.01';
+                hostSementara.style.zIndex = '99999';
                 hostSementara.style.pointerEvents = 'none';
 
                 const klon = sumber.cloneNode(true);
@@ -1323,14 +1340,14 @@
                 klon.style.minWidth = '740px';
                 klon.style.maxWidth = '740px';
                 klon.style.margin = '0 auto';
-                klon.style.padding = '16px 22px';
+                klon.style.padding = '14px 20px';
                 klon.style.border = 'none';
                 klon.style.overflow = 'visible';
                 klon.style.background = '#ffffff';
                 klon.style.color = '#000000';
                 klon.style.fontFamily = "'Times New Roman', Times, serif";
-                klon.style.fontSize = '12.5px';
-                klon.style.lineHeight = '1.35';
+                klon.style.fontSize = '12px';
+                klon.style.lineHeight = '1.3';
 
                 klon.querySelectorAll('#skl-stempel-status, [id^="skl-stempel-status"]').forEach(el => {
                     el.remove();
@@ -1347,46 +1364,54 @@
                     }
                 }
 
-                klon.querySelectorAll('tr').forEach(tr => {
-                    tr.style.breakInside = 'avoid';
-                    tr.style.pageBreakInside = 'avoid';
-                });
-
                 hostSementara.appendChild(klon);
                 document.body.appendChild(hostSementara);
 
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
                 await new Promise(resolve => requestAnimationFrame(resolve));
                 await new Promise(resolve => requestAnimationFrame(resolve));
+
+                const canvas = await window.html2canvas(klon, {
+                    scale: 1.75,
+                    useCORS: true,
+                    allowTaint: false,
+                    logging: false,
+                    backgroundColor: '#ffffff',
+                    scrollX: 0,
+                    scrollY: 0,
+                    width: 740,
+                    windowWidth: 760
+                });
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const pdf = new JsPDFConstructor({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const marginX = 10;
+                const marginY = 8;
+                const maxW = pdf.internal.pageSize.getWidth() - (marginX * 2);
+                const maxH = pdf.internal.pageSize.getHeight() - (marginY * 2);
+                const rasio = canvas.width / canvas.height;
+
+                let renderW = maxW;
+                let renderH = renderW / rasio;
+                if (renderH > maxH) {
+                    renderH = maxH;
+                    renderW = renderH * rasio;
+                }
+
+                const posX = marginX + ((maxW - renderW) / 2);
+                pdf.addImage(imgData, 'JPEG', posX, marginY, renderW, renderH);
 
                 const namaAman = String(siswa.nama_siswa || 'Siswa')
                     .replace(/[^a-zA-Z0-9_-]+/g, '_')
                     .replace(/^_+|_+$/g, '');
-                const namaFile = `SKL_${siswa.nisn}_${namaAman}.pdf`;
-
-                const opt = {
-                    margin: [8, 8, 8, 8],
-                    filename: namaFile,
-                    image: { type: 'jpeg', quality: 0.95 },
-                    html2canvas: {
-                        scale: 1.5,
-                        useCORS: true,
-                        allowTaint: false,
-                        logging: false,
-                        backgroundColor: '#ffffff',
-                        scrollX: 0,
-                        scrollY: 0,
-                        width: 740,
-                        windowWidth: 760
-                    },
-                    jsPDF: {
-                        unit: 'mm',
-                        format: 'a4',
-                        orientation: 'portrait'
-                    },
-                    pagebreak: { mode: ['css', 'legacy'] }
-                };
-
-                await window.html2pdf().set(opt).from(klon).save();
+                pdf.save(`SKL_${siswa.nisn}_${namaAman}.pdf`);
             } catch (err) {
                 console.error('Gagal mengunduh PDF SKL:', err);
                 tampilNotif('Gagal mengunduh file PDF SKL. Silakan coba lagi.');
