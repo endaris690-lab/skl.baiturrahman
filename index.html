@@ -55,11 +55,84 @@
         }
 
         @media print {
-            @page { size: A4 portrait; margin: 10mm; }
-            body * { visibility: hidden; }
-            #wadah-skl, #area-skl, #area-skl * { visibility: visible; }
-            #wadah-skl { position: static; overflow: visible !important; border: none !important; padding: 0 !important; }
-            #area-skl { position: static !important; width: 100% !important; max-width: 100% !important; border: none !important; padding: 0 !important; }
+            @page {
+                size: A4 portrait;
+                margin: 8mm 10mm;
+            }
+
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+
+            /* Sembunyikan seluruh navigasi, modal, footer, dan bagian non-SKL agar tidak memakan tinggi halaman */
+            nav, footer, #notif-box,
+            #view-siswa-login, #view-admin,
+            #view-siswa-hasil > :not(#wadah-skl),
+            #wadah-skl > :not(#area-skl) {
+                display: none !important;
+            }
+
+            #view-siswa-hasil,
+            #wadah-skl {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+
+            #area-skl {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 4px 8px !important;
+                border: none !important;
+                box-shadow: none !important;
+                font-size: 11px !important;
+                line-height: 1.25 !important;
+                overflow: hidden !important;
+            }
+
+            /* Padatkan jarak antar elemen agar muat 1 lembar A4 */
+            #area-skl .mb-4 { margin-bottom: 6px !important; }
+            #area-skl .mb-3 { margin-bottom: 5px !important; }
+            #area-skl .mb-2 { margin-bottom: 3px !important; }
+            #area-skl .mb-5 { margin-bottom: 8px !important; }
+            #area-skl .my-4 { margin-top: 6px !important; margin-bottom: 6px !important; }
+            #area-skl .my-3 { margin-top: 5px !important; margin-bottom: 5px !important; }
+            #area-skl .mt-6 { margin-top: 10px !important; }
+            #area-skl .h-16 { height: 38px !important; }
+
+            #area-skl th,
+            #area-skl td {
+                padding-top: 2px !important;
+                padding-bottom: 2px !important;
+                font-size: 10.5px !important;
+                line-height: 1.2 !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            #area-skl tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            #skl-stempel-status {
+                font-size: 28px !important;
+                padding: 6px 18px !important;
+                top: 45% !important;
+            }
         }
     </style>
 </head>
