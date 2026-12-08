@@ -1143,7 +1143,11 @@
             return 'KELOMPOK C (PEMINATAN & LINTAS MINAT)';
         }
 
-        function tampilkanHasilSiswa(siswa) {
+        async function tampilkanHasilSiswa(siswa) {
+            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
+                await loadProfilMadrasah();
+            }
+
             document.getElementById('view-siswa-login').classList.add('hidden');
             document.getElementById('view-siswa-hasil').classList.remove('hidden');
             document.getElementById('label-siswa-aktif').innerText = `${siswa.nama_siswa} (${siswa.nisn})`;
@@ -1240,11 +1244,10 @@
             });
 
             document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
-            document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '';
-            document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '';
-            document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '';
+            document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '............................., ....................';
+            document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '(Nama Kepala Madrasah)';
+            document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
         }
-
         async function downloadPDFSKL() {
             if (sedangUnduhSKL) return;
             const element = document.getElementById('area-skl');
