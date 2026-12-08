@@ -10,6 +10,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -23,6 +24,30 @@
             background: #fff;
         }
 
+        /* Perataan sel tabel nilai & kotak status SKL */
+        #area-skl th,
+        #area-skl td {
+            vertical-align: middle !important;
+        }
+
+        #area-skl .kol-no,
+        #area-skl .kol-nilai {
+            text-align: center !important;
+        }
+
+        #area-skl .kol-mapel,
+        #area-skl .kol-kelompok,
+        #area-skl .kol-rata-label {
+            text-align: left !important;
+        }
+
+        #skl-kotak-status {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
+
         #skl-stempel-status {
             position: absolute;
             top: 46%;
@@ -31,14 +56,14 @@
             pointer-events: none;
             user-select: none;
             z-index: 10;
-            opacity: 0.16;
+            opacity: 0.14;
             border: 4px double currentColor;
             border-radius: 10px;
-            padding: 8px 26px;
+            padding: 6px 22px;
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 40px;
+            font-size: 34px;
             font-weight: 900;
-            letter-spacing: 6px;
+            letter-spacing: 5px;
             text-transform: uppercase;
             white-space: nowrap;
             -webkit-print-color-adjust: exact;
@@ -69,7 +94,6 @@
                 overflow: visible !important;
             }
 
-            /* Sembunyikan seluruh navigasi, modal, footer, dan bagian non-SKL agar tidak memakan tinggi halaman */
             nav, footer, #notif-box,
             #view-siswa-login, #view-admin,
             #view-siswa-hasil > :not(#wadah-skl),
@@ -103,7 +127,6 @@
                 overflow: hidden !important;
             }
 
-            /* Padatkan jarak antar elemen agar muat 1 lembar A4 */
             #area-skl .mb-4 { margin-bottom: 6px !important; }
             #area-skl .mb-3 { margin-bottom: 5px !important; }
             #area-skl .mb-2 { margin-bottom: 3px !important; }
@@ -111,7 +134,6 @@
             #area-skl .my-4 { margin-top: 6px !important; margin-bottom: 6px !important; }
             #area-skl .my-3 { margin-top: 5px !important; margin-bottom: 5px !important; }
             #area-skl .mt-6 { margin-top: 10px !important; }
-            #area-skl .h-16 { height: 38px !important; }
 
             #area-skl th,
             #area-skl td {
@@ -129,8 +151,8 @@
             }
 
             #skl-stempel-status {
-                font-size: 28px !important;
-                padding: 6px 18px !important;
+                font-size: 26px !important;
+                padding: 5px 16px !important;
                 top: 45% !important;
             }
         }
@@ -262,7 +284,7 @@
                 <p class="text-sm uppercase tracking-widest opacity-90">Keterangan Kelulusan Tahun Pelajaran <span id="ket-tp"></span></p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
                 <p id="deskripsi-status-lulus" class="text-sm opacity-95 max-w-xl mx-auto">
-                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah Dewan Gguru, peserta didik dinyatakan lulus.
+                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
                 </p>
                 <div class="mt-5 flex flex-wrap justify-center gap-3">
                     <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-3 rounded-full shadow inline-flex items-center gap-2 transition cursor-pointer">
@@ -310,7 +332,7 @@
                         Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp"></span> dan hasil rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
                     </p>
 
-                    <div class="border-2 border-black py-2 text-center font-bold text-lg tracking-widest my-3 uppercase" id="skl-kotak-status">
+                    <div class="border-2 border-black py-2 px-4 font-bold text-lg tracking-widest my-3 uppercase" id="skl-kotak-status">
                         LULUS
                     </div>
 
@@ -319,25 +341,33 @@
                     <table class="w-full border-collapse border border-black text-xs mb-5">
                         <thead>
                             <tr class="bg-gray-100">
-                                <th class="border border-black px-2 py-1.5 w-10 text-center">No</th>
-                                <th class="border border-black px-3 py-1.5 text-left">Mata Pelajaran</th>
-                                <th class="border border-black px-2 py-1.5 w-24 text-center">Nilai</th>
+                                <th class="border border-black px-2 py-1.5 w-12 kol-no">No</th>
+                                <th class="border border-black px-4 py-1.5 kol-mapel">Mata Pelajaran</th>
+                                <th class="border border-black px-3 py-1.5 w-24 kol-nilai">Nilai</th>
                             </tr>
                         </thead>
                         <tbody id="skl-tabel-nilai"></tbody>
                         <tfoot>
                             <tr class="font-bold bg-gray-50">
-                                <td colspan="2" class="border border-black px-3 py-1.5 text-right">Rata-Rata Nilai</td>
-                                <td id="skl-rata-rata" class="border border-black px-2 py-1.5 text-center">0</td>
+                                <td colspan="2" class="border border-black px-4 py-1.5 kol-rata-label">Rata-Rata Nilai</td>
+                                <td id="skl-rata-rata" class="border border-black px-3 py-1.5 kol-nilai">0</td>
                             </tr>
                         </tfoot>
                     </table>
 
-                    <div class="flex justify-end mt-6 text-sm">
-                        <div class="w-64">
+                    <!-- QR VALIDASI SISWA & TANDA TANGAN KEPALA MADRASAH -->
+                    <div class="flex justify-between items-end mt-6 text-sm gap-4">
+                        <div class="text-center">
+                            <div id="skl-qr-code" class="w-20 h-20 mx-auto border border-slate-300 p-1 bg-white flex items-center justify-center"></div>
+                            <span class="block text-[10px] text-slate-600 mt-1">Validasi SKL</span>
+                        </div>
+
+                        <div class="w-64 text-left">
                             <p id="skl-tanggal-ttd"></p>
                             <p>Kepala Madrasah,</p>
-                            <div class="h-16"></div>
+                            <div class="h-16 flex items-center justify-start my-1">
+                                <img id="skl-ttd" src="" crossorigin="anonymous" onerror="this.style.display='none'" alt="TTD Kepala Madrasah" class="hidden max-h-16 w-auto object-contain">
+                            </div>
                             <p id="skl-kepala" class="font-bold underline"></p>
                             <p>NIP. <span id="skl-nip-kepala"></span></p>
                         </div>
@@ -383,16 +413,25 @@
                 <div class="flex-1 min-w-0 w-full">
                     <!-- TAB 1: IDENTITAS -->
                     <div id="tab-profil" class="admin-tab-content bg-white p-6 rounded-2xl shadow-sm border">
-                        <h3 class="font-bold text-lg mb-4 border-b pb-2 text-emerald-800">Pengaturan Identitas & Logo Madrasah</h3>
+                        <h3 class="font-bold text-lg mb-4 border-b pb-2 text-emerald-800">Pengaturan Identitas, Logo & Tanda Tangan Madrasah</h3>
                         <form onsubmit="simpanProfilMadrasah(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="md:col-span-2 flex items-center gap-4 bg-slate-50 p-4 rounded-xl border">
-                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=LOGO" class="w-20 h-20 object-contain bg-white border rounded-lg p-1">
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border">
+                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=LOGO" class="w-16 h-16 object-contain bg-white border rounded-lg p-1 shrink-0">
                                 <div>
-                                    <label class="block text-sm font-semibold mb-1">Upload Logo Madrasah Baru (PNG/JPG)</label>
-                                    <input type="file" id="file-logo" accept="image/*" class="text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
-                                    <p class="text-xs text-slate-500 mt-1">Tersimpan di bucket <code>aset_madrasah</code> pada Supabase Storage.</p>
+                                    <label class="block text-xs font-semibold mb-1">Upload Logo Madrasah (PNG/JPG)</label>
+                                    <input type="file" id="file-logo" accept="image/*" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
                                 </div>
                             </div>
+
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border">
+                                <img id="preview-ttd-admin" src="" alt="Preview TTD" class="hidden h-16 w-24 object-contain bg-white border rounded-lg p-1 shrink-0">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">Upload Tanda Tangan Kepala Madrasah (PNG Transparan)</label>
+                                    <input type="file" id="file-ttd" accept="image/*" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
+                                    <p class="text-[11px] text-slate-500 mt-1">Opsional. QR validasi siswa tetap muncul otomatis.</p>
+                                </div>
+                            </div>
+
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Nama Madrasah</label>
                                 <input type="text" id="edit-nama-madrasah" required class="w-full border rounded-lg px-3 py-2 text-sm">
@@ -1035,6 +1074,31 @@
             renderCountdownSiswa();
         }
 
+        async function uploadFileKeAsetMadrasah(inputEl, awalanNama) {
+            if (!inputEl || !inputEl.files || inputEl.files.length === 0) return null;
+
+            const file = inputEl.files[0];
+            const ekstensi = (file.name.split('.').pop() || 'png').toLowerCase();
+            const namaFile = `${awalanNama}_${Date.now()}.${ekstensi}`;
+
+            const { error: uploadErr } = await db.storage
+                .from('aset_madrasah')
+                .upload(namaFile, file, {
+                    contentType: file.type || 'image/png',
+                    upsert: true
+                });
+
+            if (uploadErr) {
+                throw new Error(`Gagal upload ${awalanNama}: ${uploadErr.message}`);
+            }
+
+            const { data: publicUrlData } = db.storage
+                .from('aset_madrasah')
+                .getPublicUrl(namaFile);
+
+            return `${publicUrlData.publicUrl}?v=${Date.now()}`;
+        }
+
         async function loadProfilMadrasah() {
             if (!db) return;
             const { data, error } = await db.from('profil_madrasah').select('*').eq('id', 1).maybeSingle();
@@ -1045,6 +1109,17 @@
             document.getElementById('nav-logo').src = logoSrc;
             document.getElementById('hero-logo').src = logoSrc;
             document.getElementById('preview-logo-admin').src = logoSrc;
+
+            const prevTtd = document.getElementById('preview-ttd-admin');
+            if (prevTtd) {
+                if (data.ttd_url) {
+                    prevTtd.src = data.ttd_url;
+                    prevTtd.classList.remove('hidden');
+                } else {
+                    prevTtd.classList.add('hidden');
+                }
+            }
+
             document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah || 'SISTEM KELULUSAN';
             document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
             document.getElementById('hero-tahun').innerText = `Pengumuman Kelulusan Tahun Pelajaran ${data.tahun_pelajaran || ''}`;
@@ -1072,24 +1147,21 @@
             const waktuPengumuman = document.getElementById('edit-waktu-pengumuman')?.value || '';
             simpanTargetPengumuman(waktuPengumuman);
 
+            const fileLogo = document.getElementById('file-logo');
+            const fileTtd = document.getElementById('file-ttd');
+
             let logoUrl = globalProfil.logo_url || '';
-            const fileInput = document.getElementById('file-logo');
+            let ttdUrl = globalProfil.ttd_url || '';
 
-            if (fileInput.files.length > 0) {
-                const file = fileInput.files[0];
-                const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-                const fileName = `logo_${Date.now()}.${ext}`;
+            try {
+                const logoBaru = await uploadFileKeAsetMadrasah(fileLogo, 'logo');
+                if (logoBaru) logoUrl = logoBaru;
 
-                const { error: uploadErr } = await db.storage
-                    .from('aset_madrasah')
-                    .upload(fileName, file, { contentType: file.type || 'image/png', upsert: true });
-
-                if (uploadErr) {
-                    tampilNotif('Gagal upload logo: ' + uploadErr.message);
-                    return;
-                }
-                const { data: publicUrlData } = db.storage.from('aset_madrasah').getPublicUrl(fileName);
-                logoUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+                const ttdBaru = await uploadFileKeAsetMadrasah(fileTtd, 'ttd_kepala');
+                if (ttdBaru) ttdUrl = ttdBaru;
+            } catch (err) {
+                tampilNotif(err.message);
+                return;
             }
 
             const payload = {
@@ -1103,14 +1175,16 @@
                 nip_kepala: document.getElementById('edit-nip-kepala').value.trim(),
                 nomor_sk_kelulusan: document.getElementById('edit-nomor-sk').value.trim(),
                 tanggal_pengumuman: document.getElementById('edit-tgl-pengumuman').value.trim(),
-                logo_url: logoUrl
+                logo_url: logoUrl,
+                ttd_url: ttdUrl
             };
 
             const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
             if (!error) {
-                fileInput.value = '';
+                if (fileLogo) fileLogo.value = '';
+                if (fileTtd) fileTtd.value = '';
                 renderCountdownSiswa();
-                tampilNotif('Identitas & Logo Madrasah berhasil disimpan!');
+                tampilNotif('Identitas, Logo & Tanda Tangan Madrasah berhasil disimpan!');
                 await loadProfilMadrasah();
             } else {
                 tampilNotif('Gagal menyimpan profil: ' + error.message);
@@ -1185,6 +1259,43 @@
             if (!match) return NaN;
             const parsed = parseFloat(match[0].replace(',', '.'));
             return Number.isFinite(parsed) ? parsed : NaN;
+        }
+
+        function renderQRdanTTD(siswa) {
+            const wadahQR = document.getElementById('skl-qr-code');
+            if (wadahQR && typeof window.QRCode === 'function') {
+                wadahQR.innerHTML = '';
+                const nisn = String(siswa?.nisn || '-').trim();
+                const status = String(siswa?.status_lulus || '-').trim().toUpperCase();
+                const nama = String(siswa?.nama_siswa || '').trim();
+                const teksQR = [
+                    `NISN: ${nisn}`,
+                    `STATUS: ${status}`,
+                    nama ? `NAMA: ${nama}` : ''
+                ].filter(Boolean).join('\n');
+
+                new window.QRCode(wadahQR, {
+                    text: teksQR,
+                    width: 70,
+                    height: 70,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: window.QRCode.CorrectLevel.M
+                });
+            }
+
+            const imgTTD = document.getElementById('skl-ttd');
+            if (imgTTD) {
+                if (globalProfil && globalProfil.ttd_url) {
+                    imgTTD.src = globalProfil.ttd_url;
+                    imgTTD.classList.remove('hidden');
+                    imgTTD.style.display = 'inline-block';
+                } else {
+                    imgTTD.src = '';
+                    imgTTD.classList.add('hidden');
+                    imgTTD.style.display = 'none';
+                }
+            }
         }
 
         async function tampilkanHasilSiswa(siswa) {
@@ -1268,7 +1379,7 @@
 
                 tbody.innerHTML += `
                     <tr class="bg-gray-100 font-bold">
-                        <td colspan="3" class="border border-black px-3 py-1 text-left">${namaKelompok}</td>
+                        <td colspan="3" class="border border-black px-4 py-1 kol-kelompok">${namaKelompok}</td>
                     </tr>
                 `;
 
@@ -1279,9 +1390,9 @@
 
                     tbody.innerHTML += `
                         <tr>
-                            <td class="border border-black px-2 py-1 text-center">${nomorUrut++}</td>
-                            <td class="border border-black px-3 py-1">${m.nama_mapel}</td>
-                            <td class="border border-black px-2 py-1 text-center">${tampilNilai}</td>
+                            <td class="border border-black px-2 py-1 kol-no">${nomorUrut++}</td>
+                            <td class="border border-black px-4 py-1 kol-mapel">${m.nama_mapel}</td>
+                            <td class="border border-black px-3 py-1 kol-nilai">${tampilNilai}</td>
                         </tr>
                     `;
                 });
@@ -1291,6 +1402,8 @@
             document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '-';
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
+
+            renderQRdanTTD(siswa);
         }
 
         async function ubahGambarKeDataURL(imgEl) {
@@ -1388,18 +1501,53 @@
                 klon.style.fontSize = '12px';
                 klon.style.lineHeight = '1.3';
 
+                klon.querySelectorAll('th, td').forEach(cell => {
+                    cell.style.verticalAlign = 'middle';
+                });
+                klon.querySelectorAll('.kol-no, .kol-nilai').forEach(cell => {
+                    cell.style.textAlign = 'center';
+                });
+                klon.querySelectorAll('.kol-mapel, .kol-kelompok, .kol-rata-label').forEach(cell => {
+                    cell.style.textAlign = 'left';
+                });
+                const kotakStatusKlon = klon.querySelector('#skl-kotak-status');
+                if (kotakStatusKlon) {
+                    kotakStatusKlon.style.display = 'flex';
+                    kotakStatusKlon.style.alignItems = 'center';
+                    kotakStatusKlon.style.justifyContent = 'center';
+                    kotakStatusKlon.style.textAlign = 'center';
+                }
+
                 klon.querySelectorAll('#skl-stempel-status, [id^="skl-stempel-status"]').forEach(el => {
                     el.remove();
                 });
 
-                const logoKlon = klon.querySelector('img');
-                if (logoKlon) {
-                    const dataUrlLogo = await ubahGambarKeDataURL(logoKlon);
-                    if (dataUrlLogo) {
-                        logoKlon.setAttribute('src', dataUrlLogo);
-                        logoKlon.style.display = 'inline-block';
+                const canvasAsliQR = sumber.querySelector('#skl-qr-code canvas');
+                const wadahKlonQR = klon.querySelector('#skl-qr-code');
+                if (canvasAsliQR && wadahKlonQR) {
+                    wadahKlonQR.innerHTML = '';
+                    const imgQR = document.createElement('img');
+                    imgQR.src = canvasAsliQR.toDataURL('image/png');
+                    imgQR.alt = 'QR Validasi SKL';
+                    imgQR.style.width = '70px';
+                    imgQR.style.height = '70px';
+                    imgQR.style.objectFit = 'contain';
+                    wadahKlonQR.appendChild(imgQR);
+                }
+
+                const semuaImgKlon = klon.querySelectorAll('img');
+                for (const imgEl of semuaImgKlon) {
+                    const srcImg = (imgEl.getAttribute('src') || '').trim();
+                    if (!srcImg || imgEl.classList.contains('hidden') || imgEl.style.display === 'none') {
+                        imgEl.remove();
+                        continue;
+                    }
+                    const dataUrlImg = await ubahGambarKeDataURL(imgEl);
+                    if (dataUrlImg) {
+                        imgEl.setAttribute('src', dataUrlImg);
+                        imgEl.style.display = 'inline-block';
                     } else {
-                        logoKlon.remove();
+                        imgEl.remove();
                     }
                 }
 
