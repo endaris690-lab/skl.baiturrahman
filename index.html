@@ -129,7 +129,7 @@
                         LULUS
                     </div>
 
-                    <p class="text-sm mb-2">Dengan daftar nilai ujian madrasah sebagai berikut:</p>
+                    <p class="text-sm mb-2">Dengan daftar nilai ujian madrasah (Struktur Kurikulum 2013) sebagai berikut:</p>
 
                     <table class="w-full border-collapse border border-black text-xs mb-5">
                         <thead>
@@ -280,8 +280,14 @@
             <!-- TAB 3: MATA PELAJARAN -->
             <div id="tab-mapel" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
-                    <h3 class="font-bold text-lg text-emerald-800">Daftar Mata Pelajaran</h3>
+                    <div>
+                        <h3 class="font-bold text-lg text-emerald-800">Daftar Mata Pelajaran (Struktur K13)</h3>
+                        <p class="text-xs text-slate-500">Kelompok: Wajib A (PAI/Umum), Wajib B, Peminatan & Lintas Minat, atau Muatan Lokal.</p>
+                    </div>
                     <div class="flex flex-wrap gap-2">
+                        <button onclick="hapusTerpilih('mata_pelajaran', '.chk-mapel', loadDataMapel)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                            <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
+                        </button>
                         <button onclick="downloadTemplateMapel()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
                             <i class="fas fa-download mr-1"></i> Template Excel Mapel
                         </button>
@@ -291,19 +297,33 @@
                         </label>
                     </div>
                 </div>
-                <form onsubmit="tambahMapelManual(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
-                    <input type="text" id="mapel-kode" placeholder="Kode (cth: PAI)" required class="border rounded-lg px-3 py-2 text-sm">
+
+                <form onsubmit="tambahMapelManual(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
+                    <input type="text" id="mapel-kode" placeholder="Kode (cth: QUR)" required class="border rounded-lg px-3 py-2 text-sm">
                     <input type="text" id="mapel-nama" placeholder="Nama Mata Pelajaran" required class="border rounded-lg px-3 py-2 text-sm sm:col-span-2">
+                    <select id="mapel-kelompok" class="border rounded-lg px-3 py-2 text-sm bg-white">
+                        <option value="Wajib A">Wajib A (PAI / Umum)</option>
+                        <option value="Wajib B">Wajib B (Kewilayahan / Seni / PJOK)</option>
+                        <option value="Peminatan & Lintas Minat">Peminatan & Lintas Minat</option>
+                        <option value="Muatan Lokal">Muatan Lokal (Mulok)</option>
+                    </select>
+                    <input type="number" id="mapel-urutan" placeholder="Urutan" value="1" min="1" class="border rounded-lg px-3 py-2 text-sm">
                     <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-4 py-2 text-sm font-semibold">
-                        <i class="fas fa-plus"></i> Tambah Mapel
+                        <i class="fas fa-plus"></i> Tambah
                     </button>
                 </form>
+
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left border-collapse">
                         <thead class="bg-slate-100">
                             <tr>
-                                <th class="p-3 border w-28">Kode</th>
+                                <th class="p-3 border w-10 text-center">
+                                    <input type="checkbox" id="check-all-mapel" onchange="togglePilihSemua(this, '.chk-mapel')" class="w-4 h-4 accent-emerald-700 cursor-pointer">
+                                </th>
+                                <th class="p-3 border w-24">Kode</th>
                                 <th class="p-3 border">Nama Mata Pelajaran</th>
+                                <th class="p-3 border w-48">Kelompok K13</th>
+                                <th class="p-3 border w-20 text-center">Urut</th>
                                 <th class="p-3 border w-24 text-center">Aksi</th>
                             </tr>
                         </thead>
@@ -315,8 +335,11 @@
             <!-- TAB 4: DATA GURU -->
             <div id="tab-guru" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
-                    <h3 class="font-bold text-lg text-emerald-800">Data Pendidik / Guru Madrasah</h3>
+                    <h3 class="font-bold text-lg text-emerald-800">Data Pendidik / Dewan Guru Madrasah</h3>
                     <div class="flex flex-wrap gap-2">
+                        <button onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                            <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
+                        </button>
                         <button onclick="downloadTemplateGuru()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
                             <i class="fas fa-download mr-1"></i> Template Excel Guru
                         </button>
@@ -324,7 +347,7 @@
                             <i class="fas fa-file-excel mr-1"></i> Upload Excel Guru
                             <input type="file" accept=".xlsx, .xls, .csv" onchange="uploadExcelGuru(event)" class="hidden">
                         </label>
-                        <button onclick="bukaModal('modal-tambah-guru')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button onclick="bukaModalTambahGuru()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-semibold">
                             <i class="fas fa-plus mr-1"></i> Tambah Guru Manual
                         </button>
                     </div>
@@ -333,11 +356,14 @@
                     <table class="w-full text-sm text-left border-collapse">
                         <thead class="bg-slate-100">
                             <tr>
+                                <th class="p-3 border w-10 text-center">
+                                    <input type="checkbox" id="check-all-guru" onchange="togglePilihSemua(this, '.chk-guru')" class="w-4 h-4 accent-emerald-700 cursor-pointer">
+                                </th>
                                 <th class="p-3 border">NIP / NUPTK</th>
                                 <th class="p-3 border">Nama Guru</th>
                                 <th class="p-3 border">Jabatan</th>
                                 <th class="p-3 border">Mapel Diampu</th>
-                                <th class="p-3 border text-center">Aksi</th>
+                                <th class="p-3 border w-24 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-guru"></tbody>
@@ -454,7 +480,7 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH GURU MANUAL -->
+    <!-- MODAL TAMBAH GURU MANUAL (PILIH MAPEL DARI DATA MAPEL) -->
     <div id="modal-tambah-guru" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4 border-b pb-2">
@@ -472,11 +498,14 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Jabatan</label>
-                    <input type="text" id="form-guru-jabatan" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <input type="text" id="form-guru-jabatan" placeholder="Guru Mapel / Wali Kelas" class="w-full border rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Mata Pelajaran Diampu</label>
-                    <input type="text" id="form-guru-mapel" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <select id="form-guru-mapel-select" onchange="toggleInputMapelGuruLainnya()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                        <option value="">-- Pilih Mata Pelajaran --</option>
+                    </select>
+                    <input type="text" id="form-guru-mapel-custom" placeholder="Ketik nama mapel jika tidak ada di daftar..." class="hidden mt-2 w-full border rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div class="flex justify-end gap-2 pt-3">
                     <button type="button" onclick="tutupModal('modal-tambah-guru')" class="px-4 py-2 rounded-lg border text-sm">Batal</button>
@@ -608,6 +637,21 @@
             tampilkanHasilSiswa(data);
         }
 
+        // Kategorisasi kelompok K13 untuk SKL
+        function klasifikasiKelompokK13(kelompokRaw) {
+            const k = String(kelompokRaw || '').trim().toLowerCase();
+            if (k.includes('wajib a') || k.includes('pai') || k === 'a' || k === 'umum') {
+                return 'KELOMPOK A (WAJIB / PAI & UMUM)';
+            }
+            if (k.includes('wajib b') || k === 'b' || k.includes('kewilayahan') || k.includes('seni') || k.includes('pjok')) {
+                return 'KELOMPOK B (WAJIB / KEWILAYAHAN)';
+            }
+            if (k.includes('mulok') || k.includes('muatan lokal')) {
+                return 'MUATAN LOKAL (MULOK)';
+            }
+            return 'KELOMPOK C (PEMINATAN & LINTAS MINAT)';
+        }
+
         function tampilkanHasilSiswa(siswa) {
             document.getElementById('view-siswa-login').classList.add('hidden');
             document.getElementById('view-siswa-hasil').classList.remove('hidden');
@@ -634,21 +678,51 @@
             document.getElementById('skl-kelas').innerText = siswa.kelas || '-';
             document.getElementById('skl-kotak-status').innerText = siswa.status_lulus;
 
+            // Kelompokkan mapel sesuai struktur K13
+            const urutanKelompok = [
+                'KELOMPOK A (WAJIB / PAI & UMUM)',
+                'KELOMPOK B (WAJIB / KEWILAYAHAN)',
+                'KELOMPOK C (PEMINATAN & LINTAS MINAT)',
+                'MUATAN LOKAL (MULOK)'
+            ];
+
+            const grupMapel = {};
+            urutanKelompok.forEach(g => { grupMapel[g] = []; });
+
+            globalMapel.forEach(m => {
+                const kat = klasifikasiKelompokK13(m.kelompok);
+                grupMapel[kat].push(m);
+            });
+
             const tbody = document.getElementById('skl-tabel-nilai');
             tbody.innerHTML = '';
             const nilaiObj = siswa.nilai_mapel || {};
-            let total = 0, count = 0;
+            let total = 0, count = 0, nomorUrut = 1;
 
-            globalMapel.forEach((m, idx) => {
-                const nilai = nilaiObj[m.kode_mapel] !== undefined ? parseFloat(nilaiObj[m.kode_mapel]) : '-';
-                if (!isNaN(nilai)) { total += nilai; count++; }
+            urutanKelompok.forEach(namaKelompok => {
+                const daftar = grupMapel[namaKelompok];
+                if (!daftar || daftar.length === 0) return;
+
                 tbody.innerHTML += `
-                    <tr>
-                        <td class="border border-black px-2 py-1 text-center">${idx + 1}</td>
-                        <td class="border border-black px-3 py-1">${m.nama_mapel}</td>
-                        <td class="border border-black px-2 py-1 text-center">${nilai}</td>
+                    <tr class="bg-gray-100 font-bold">
+                        <td colspan="3" class="border border-black px-3 py-1 text-left">${namaKelompok}</td>
                     </tr>
                 `;
+
+                daftar.forEach(m => {
+                    const rawNilai = nilaiObj[m.kode_mapel];
+                    const parsed = rawNilai !== undefined && rawNilai !== '' ? parseFloat(rawNilai) : NaN;
+                    const tampilNilai = !isNaN(parsed) ? parsed : '-';
+                    if (!isNaN(parsed)) { total += parsed; count++; }
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="border border-black px-2 py-1 text-center">${nomorUrut++}</td>
+                            <td class="border border-black px-3 py-1">${m.nama_mapel}</td>
+                            <td class="border border-black px-2 py-1 text-center">${tampilNilai}</td>
+                        </tr>
+                    `;
+                });
             });
 
             document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
@@ -703,15 +777,27 @@
             await loadDataAdmins();
         }
 
+        // ================= MATA PELAJARAN =================
         async function loadDataMapel() {
             const { data } = await db.from('mata_pelajaran').select('*').order('urutan', { ascending: true });
             globalMapel = data || [];
+            populateSelectMapelGuru();
+
+            const checkAll = document.getElementById('check-all-mapel');
+            if (checkAll) checkAll.checked = false;
+
             const tbody = document.getElementById('tbody-mapel');
             if (!tbody) return;
+
             tbody.innerHTML = globalMapel.map(m => `
                 <tr>
+                    <td class="p-2.5 border text-center">
+                        <input type="checkbox" value="${m.id}" class="chk-mapel w-4 h-4 accent-emerald-700 cursor-pointer">
+                    </td>
                     <td class="p-2.5 border font-mono text-xs font-bold">${m.kode_mapel}</td>
                     <td class="p-2.5 border">${m.nama_mapel}</td>
+                    <td class="p-2.5 border text-xs font-medium text-emerald-800">${m.kelompok || 'Wajib A'}</td>
+                    <td class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
                     <td class="p-2.5 border text-center">
                         <button onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 hover:underline text-xs">Hapus</button>
                     </td>
@@ -719,19 +805,57 @@
             `).join('');
         }
 
+        function populateSelectMapelGuru() {
+            const select = document.getElementById('form-guru-mapel-select');
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>`;
+            globalMapel.forEach(m => {
+                select.innerHTML += `<option value="${m.nama_mapel}">${m.nama_mapel} (${m.kode_mapel})</option>`;
+            });
+            select.innerHTML += `<option value="__MANUAL__">+ Input Manual / Lainnya</option>`;
+            if (currentVal) select.value = currentVal;
+        }
+
+        function toggleInputMapelGuruLainnya() {
+            const select = document.getElementById('form-guru-mapel-select');
+            const customInp = document.getElementById('form-guru-mapel-custom');
+            if (select.value === '__MANUAL__') {
+                customInp.classList.remove('hidden');
+                customInp.required = true;
+            } else {
+                customInp.classList.add('hidden');
+                customInp.required = false;
+                customInp.value = '';
+            }
+        }
+
         async function tambahMapelManual(e) {
             e.preventDefault();
             const kode_mapel = document.getElementById('mapel-kode').value.trim().toUpperCase();
             const nama_mapel = document.getElementById('mapel-nama').value.trim();
-            const { error } = await db.from('mata_pelajaran').upsert({ kode_mapel, nama_mapel }, { onConflict: 'kode_mapel' });
-            if (!error) { e.target.reset(); loadDataMapel(); } else alert(error.message);
+            const kelompok = document.getElementById('mapel-kelompok').value;
+            const urutan = parseInt(document.getElementById('mapel-urutan').value, 10) || 1;
+
+            const { error } = await db.from('mata_pelajaran')
+                .upsert({ kode_mapel, nama_mapel, kelompok, urutan }, { onConflict: 'kode_mapel' });
+            if (!error) {
+                e.target.reset();
+                document.getElementById('mapel-urutan').value = 1;
+                loadDataMapel();
+            } else alert(error.message);
         }
 
         function downloadTemplateMapel() {
-            const ws = XLSX.utils.json_to_sheet([{ kode_mapel: 'PAI', nama_mapel: 'Pendidikan Agama Islam', urutan: 1 }]);
+            const ws = XLSX.utils.json_to_sheet([
+                { kode_mapel: 'QUR', nama_mapel: 'Al-Qur''an Hadis', kelompok: 'Wajib A', urutan: 1 },
+                { kode_mapel: 'SNB', nama_mapel: 'Seni Budaya', kelompok: 'Wajib B', urutan: 2 },
+                { kode_mapel: 'INF', nama_mapel: 'Informatika', kelompok: 'Peminatan & Lintas Minat', urutan: 3 },
+                { kode_mapel: 'MUL', nama_mapel: 'Bahasa Daerah', kelompok: 'Muatan Lokal', urutan: 4 }
+            ]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Mapel');
-            XLSX.writeFile(wb, 'Template_Mata_Pelajaran.xlsx');
+            XLSX.writeFile(wb, 'Template_Mata_Pelajaran_K13.xlsx');
         }
 
         function uploadExcelMapel(e) {
@@ -739,13 +863,16 @@
                 const payload = rows.map((r, i) => ({
                     kode_mapel: String(r.kode_mapel).trim().toUpperCase(),
                     nama_mapel: String(r.nama_mapel).trim(),
-                    urutan: r.urutan || i + 1
+                    kelompok: String(r.kelompok || 'Wajib A').trim(),
+                    urutan: parseInt(r.urutan, 10) || (i + 1)
                 }));
                 const { error } = await db.from('mata_pelajaran').upsert(payload, { onConflict: 'kode_mapel' });
                 if (!error) { alert('Data Mapel berhasil diimport!'); loadDataMapel(); } else alert(error.message);
+                e.target.value = '';
             });
         }
 
+        // ================= SISWA =================
         async function loadDataSiswa() {
             const { data } = await db.from('siswa').select('*').order('nama_siswa', { ascending: true });
             globalSiswa = data || [];
@@ -772,7 +899,7 @@
             const existingNilai = siswa?.nilai_mapel || {};
             container.innerHTML = globalMapel.map(m => `
                 <div class="flex items-center justify-between bg-white p-2 rounded border">
-                    <label class="text-xs font-medium truncate pr-2">${m.nama_mapel}</label>
+                    <label class="text-xs font-medium truncate pr-2">${m.nama_mapel} <span class="text-slate-400">(${m.kelompok || 'K13'})</span></label>
                     <input type="number" step="0.01" data-kode="${m.kode_mapel}" value="${existingNilai[m.kode_mapel] ?? ''}" placeholder="0-100" class="input-nilai-mapel w-20 border rounded px-2 py-1 text-xs text-right">
                 </div>
             `).join('');
@@ -861,13 +988,32 @@
                 });
                 const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
                 if (!error) { alert('Data Siswa & Nilai berhasil diimport!'); loadDataSiswa(); } else alert(error.message);
+                e.target.value = '';
             });
+        }
+
+        // ================= GURU =================
+        function bukaModalTambahGuru() {
+            populateSelectMapelGuru();
+            document.getElementById('form-guru-nip').value = '';
+            document.getElementById('form-guru-nama').value = '';
+            document.getElementById('form-guru-jabatan').value = '';
+            document.getElementById('form-guru-mapel-select').value = '';
+            document.getElementById('form-guru-mapel-custom').value = '';
+            document.getElementById('form-guru-mapel-custom').classList.add('hidden');
+            bukaModal('modal-tambah-guru');
         }
 
         async function loadDataGuru() {
             const { data } = await db.from('guru').select('*').order('nama_guru', { ascending: true });
+            const checkAll = document.getElementById('check-all-guru');
+            if (checkAll) checkAll.checked = false;
+
             document.getElementById('tbody-guru').innerHTML = (data || []).map(g => `
                 <tr>
+                    <td class="p-2.5 border text-center">
+                        <input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 accent-emerald-700 cursor-pointer">
+                    </td>
                     <td class="p-2.5 border text-xs">${g.nip || '-'}</td>
                     <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
                     <td class="p-2.5 border">${g.jabatan || '-'}</td>
@@ -881,11 +1027,15 @@
 
         async function simpanGuruManual(e) {
             e.preventDefault();
+            const selectVal = document.getElementById('form-guru-mapel-select').value;
+            const customVal = document.getElementById('form-guru-mapel-custom').value.trim();
+            const mapelDiampu = selectVal === '__MANUAL__' ? customVal : selectVal;
+
             const payload = {
                 nip: document.getElementById('form-guru-nip').value.trim(),
                 nama_guru: document.getElementById('form-guru-nama').value.trim(),
                 jabatan: document.getElementById('form-guru-jabatan').value.trim(),
-                mapel_diampu: document.getElementById('form-guru-mapel').value.trim()
+                mapel_diampu: mapelDiampu
             };
             const { error } = await db.from('guru').insert(payload);
             if (!error) { e.target.reset(); tutupModal('modal-tambah-guru'); loadDataGuru(); } else alert(error.message);
@@ -908,9 +1058,11 @@
                 }));
                 const { error } = await db.from('guru').insert(payload);
                 if (!error) { alert('Data Guru berhasil diimport!'); loadDataGuru(); } else alert(error.message);
+                e.target.value = '';
             });
         }
 
+        // ================= KELOLA ADMIN =================
         async function loadDataAdmins() {
             const { data } = await db.from('admins').select('id, username, nama_lengkap');
             document.getElementById('tbody-admin').innerHTML = (data || []).map(a => `
@@ -935,6 +1087,30 @@
             const { error } = await db.from('admins').insert(payload);
             if (!error) { alert('Admin baru berhasil ditambahkan!'); e.target.reset(); loadDataAdmins(); }
             else alert('Gagal menambah admin: ' + error.message);
+        }
+
+        // ================= HELPER & HAPUS CENTANG =================
+        function togglePilihSemua(masterCheckbox, selector) {
+            document.querySelectorAll(selector).forEach(cb => {
+                cb.checked = masterCheckbox.checked;
+            });
+        }
+
+        async function hapusTerpilih(tabel, selector, reloadFn) {
+            const ids = Array.from(document.querySelectorAll(`${selector}:checked`)).map(cb => cb.value);
+            if (ids.length === 0) {
+                alert('Silakan centang minimal satu data terlebih dahulu.');
+                return;
+            }
+            if (!confirm(`Yakin ingin menghapus ${ids.length} data terpilih?`)) return;
+
+            const { error } = await db.from(tabel).delete().in('id', ids);
+            if (!error) {
+                alert(`${ids.length} data berhasil dihapus.`);
+                reloadFn();
+            } else {
+                alert('Gagal menghapus data: ' + error.message);
+            }
         }
 
         function bacaFileExcel(file, callback) {
