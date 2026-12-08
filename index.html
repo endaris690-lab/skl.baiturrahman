@@ -235,7 +235,7 @@
                         </button>
                     </form>
                     <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas..</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas.</p>
                 </div>
             </div>
         </section>
@@ -284,7 +284,7 @@
                 <p class="text-sm uppercase tracking-widest opacity-90">Keterangan Kelulusan Tahun Pelajaran <span id="ket-tp"></span></p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
                 <p id="deskripsi-status-lulus" class="text-sm opacity-95 max-w-xl mx-auto">
-                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah Dewan Guru, peserta didik dinyatakan lulus.
+                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
                 </p>
                 <div class="mt-5 flex flex-wrap justify-center gap-3">
                     <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-3 rounded-full shadow inline-flex items-center gap-2 transition cursor-pointer">
@@ -355,14 +355,13 @@
                         </tfoot>
                     </table>
 
-                    <!-- PENGESAHAN BARCODE / QR KEPALA MADRASAH -->
+                    <!-- TANDA TANGAN KEPALA MADRASAH MENGGUNAKAN BARCODE / QR -->
                     <div class="flex justify-end mt-6 text-sm">
                         <div class="w-64 text-left">
                             <p id="skl-tanggal-ttd"></p>
                             <p>Kepala Madrasah,</p>
-                            <div class="flex items-center gap-3 my-2">
-                                <div id="skl-qr-code" class="w-20 h-20 border border-slate-300 p-1 bg-white flex items-center justify-center shrink-0"></div>
-                                <span class="text-[10px] text-slate-600 leading-tight">Scan barcode/QR untuk validasi data kelulusan &amp; pengesahan</span>
+                            <div class="my-1.5 flex items-center justify-start">
+                                <div id="skl-qr-code" class="w-20 h-20 border border-slate-300 p-1 bg-white flex items-center justify-center"></div>
                             </div>
                             <p id="skl-kepala" class="font-bold underline"></p>
                             <p>NIP. <span id="skl-nip-kepala"></span></p>
@@ -416,7 +415,7 @@
                                 <div>
                                     <label class="block text-xs font-semibold mb-1">Upload Logo Madrasah (PNG/JPG)</label>
                                     <input type="file" id="file-logo" accept="image/*" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
-                                    <p class="text-[11px] text-slate-500 mt-1">Pengesahan Kepala Madrasah di SKL menggunakan barcode/QR otomatis per siswa.</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">Tanda tangan Kepala Madrasah pada SKL otomatis digenerate sebagai barcode/QR per siswa.</p>
                                 </div>
                             </div>
 
@@ -1212,27 +1211,28 @@
             return Number.isFinite(parsed) ? parsed : NaN;
         }
 
-        function renderBarcodePengesahanSiswa(siswa) {
+        function renderBarcodeTandaTanganKepala(siswa) {
             const wadahQR = document.getElementById('skl-qr-code');
             if (!wadahQR || typeof window.QRCode !== 'function') return;
 
             wadahQR.innerHTML = '';
             const nisn = String(siswa?.nisn || '-').trim();
-            const nama = String(siswa?.nama_siswa || '').trim();
             const status = String(siswa?.status_lulus || '-').trim().toUpperCase();
             const kepala = String(globalProfil?.kepala_madrasah || '').trim();
+            const nip = String(globalProfil?.nip_kepala || '').trim();
             const noSk = String(globalProfil?.nomor_sk_kelulusan || '').trim();
 
-            const teksQR = [
+            const teksBarcode = [
+                `TTD KEPALA MADRASAH`,
+                kepala ? `NAMA: ${kepala}` : '',
+                nip ? `NIP: ${nip}` : '',
+                noSk ? `NO SK: ${noSk}` : '',
                 `NISN: ${nisn}`,
-                `STATUS: ${status}`,
-                nama ? `NAMA: ${nama}` : '',
-                kepala ? `KEPALA: ${kepala}` : '',
-                noSk ? `NO SK: ${noSk}` : ''
+                `STATUS: ${status}`
             ].filter(Boolean).join('\n');
 
             new window.QRCode(wadahQR, {
-                text: teksQR,
+                text: teksBarcode,
                 width: 70,
                 height: 70,
                 colorDark: '#000000',
@@ -1346,7 +1346,7 @@
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
 
-            renderBarcodePengesahanSiswa(siswa);
+            renderBarcodeTandaTanganKepala(siswa);
         }
 
         async function ubahGambarKeDataURL(imgEl) {
@@ -1471,7 +1471,7 @@
                     wadahKlonQR.innerHTML = '';
                     const imgQR = document.createElement('img');
                     imgQR.src = canvasAsliQR.toDataURL('image/png');
-                    imgQR.alt = 'QR Pengesahan SKL';
+                    imgQR.alt = 'Barcode TTD Kepala Madrasah';
                     imgQR.style.width = '70px';
                     imgQR.style.height = '70px';
                     imgQR.style.objectFit = 'contain';
