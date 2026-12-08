@@ -23,6 +23,17 @@
             background: #fff;
         }
 
+        #area-skl th,
+        #area-skl td {
+            vertical-align: middle;
+        }
+
+        #skl-kotak-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         #skl-stempel-status {
             position: absolute;
             top: 46%;
@@ -237,7 +248,7 @@
                         Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp"></span> dan hasil rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
                     </p>
 
-                    <div class="border-2 border-black py-2 text-center font-bold text-lg tracking-widest my-3 uppercase" id="skl-kotak-status">
+                    <div class="border-2 border-black py-2 px-4 text-center align-middle font-bold text-lg tracking-widest my-3 uppercase" id="skl-kotak-status">
                         LULUS
                     </div>
 
@@ -246,20 +257,19 @@
                     <table class="w-full border-collapse border border-black text-xs mb-5">
                         <thead>
                             <tr class="bg-gray-100">
-                                <th class="border border-black px-2 py-1.5 w-10 text-center">No</th>
-                                <th class="border border-black px-3 py-1.5 text-left">Mata Pelajaran</th>
-                                <th class="border border-black px-2 py-1.5 w-24 text-center">Nilai</th>
+                                <th class="border border-black px-2 py-1.5 w-12 text-center align-middle">No</th>
+                                <th class="border border-black px-4 py-1.5 text-left align-middle">Mata Pelajaran</th>
+                                <th class="border border-black px-3 py-1.5 w-24 text-center align-middle">Nilai</th>
                             </tr>
                         </thead>
                         <tbody id="skl-tabel-nilai"></tbody>
                         <tfoot>
                             <tr class="font-bold bg-gray-50">
-                                <td colspan="2" class="border border-black px-3 py-1.5 text-right">Rata-Rata Nilai</td>
-                                <td id="skl-rata-rata" class="border border-black px-2 py-1.5 text-center">0</td>
+                                <td colspan="2" class="border border-black px-4 py-1.5 text-left align-middle">Rata-Rata Nilai</td>
+                                <td id="skl-rata-rata" class="border border-black px-3 py-1.5 text-center align-middle">0</td>
                             </tr>
                         </tfoot>
                     </table>
-
                     <div class="flex justify-end mt-6 text-sm">
                         <div class="w-64">
                             <p id="skl-tanggal-ttd"></p>
@@ -1195,7 +1205,7 @@
 
                 tbody.innerHTML += `
                     <tr class="bg-gray-100 font-bold">
-                        <td colspan="3" class="border border-black px-3 py-1 text-left">${namaKelompok}</td>
+                        <td colspan="3" class="border border-black px-4 py-1 text-left align-middle">${namaKelompok}</td>
                     </tr>
                 `;
 
@@ -1206,9 +1216,9 @@
 
                     tbody.innerHTML += `
                         <tr>
-                            <td class="border border-black px-2 py-1 text-center">${nomorUrut++}</td>
-                            <td class="border border-black px-3 py-1">${m.nama_mapel}</td>
-                            <td class="border border-black px-2 py-1 text-center">${tampilNilai}</td>
+                            <td class="border border-black px-2 py-1 text-center align-middle">${nomorUrut++}</td>
+                            <td class="border border-black px-4 py-1 text-left align-middle">${m.nama_mapel}</td>
+                            <td class="border border-black px-3 py-1 text-center align-middle">${tampilNilai}</td>
                         </tr>
                     `;
                 });
