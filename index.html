@@ -31,17 +31,17 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <div class="flex items-center space-x-3">
-                    <img id="nav-logo" src="https://via.placeholder.com/40" alt="Logo" class="h-10 w-10 rounded-full bg-white object-contain p-0.5">
+                    <img id="nav-logo" src="https://placehold.co/40x40/ffffff/065f46?text=LOGO" alt="Logo" class="h-10 w-10 rounded-full bg-white object-contain p-0.5">
                     <div>
                         <span id="nav-nama-madrasah" class="font-bold text-lg tracking-wide block leading-tight">SISTEM KELULUSAN</span>
                         <span class="text-xs text-emerald-200">Portal Pengumuman & SKL Online</span>
                     </div>
                 </div>
                 <div class="flex items-center space-x-3">
-                    <button id="btn-nav-admin-login" onclick="bukaModal('modal-login-admin')" class="text-sm bg-emerald-700 hover:bg-emerald-600 px-3 py-2 rounded-lg transition flex items-center gap-2">
+                    <button type="button" id="btn-nav-admin-login" onclick="bukaModal('modal-login-admin')" class="text-sm bg-emerald-700 hover:bg-emerald-600 px-3 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer">
                         <i class="fas fa-user-shield"></i> <span class="hidden sm:inline">Login Admin</span>
                     </button>
-                    <button id="btn-nav-logout-admin" onclick="logoutAdmin()" class="hidden text-sm bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg transition flex items-center gap-2">
+                    <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="hidden text-sm bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer">
                         <i class="fas fa-sign-out-alt"></i> Logout Admin
                     </button>
                 </div>
@@ -56,17 +56,17 @@
         <section id="view-siswa-login" class="max-w-xl mx-auto mt-6">
             <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
                 <div class="bg-gradient-to-r from-emerald-800 to-teal-700 p-6 text-center text-white">
-                    <img id="hero-logo" src="https://via.placeholder.com/80" alt="Logo Madrasah" class="h-20 w-20 mx-auto rounded-full bg-white p-1 object-contain shadow-md mb-3">
+                    <img id="hero-logo" src="https://placehold.co/80x80/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="h-20 w-20 mx-auto rounded-full bg-white p-1 object-contain shadow-md mb-3">
                     <h1 id="hero-nama-madrasah" class="text-xl font-bold uppercase">MADRASAH</h1>
                     <p id="hero-tahun" class="text-emerald-100 text-sm mt-1">Pengumuman Kelulusan</p>
                 </div>
                 <div class="p-6 sm:p-8">
-                    <form onsubmit="cekKelulusanSiswa(event)" class="space-y-4">
+                    <form id="form-cek-siswa" onsubmit="cekKelulusanSiswa(event)" class="space-y-4">
                         <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Masukkan NISN Siswa</label>
+                            <label for="input-nisn" class="block text-sm font-semibold text-slate-700 mb-1">Masukkan NISN Siswa</label>
                             <input type="text" id="input-nisn" required placeholder="Contoh: 0065432198" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-lg tracking-wider">
                         </div>
-                        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl shadow transition flex justify-center items-center gap-2">
+                        <button type="submit" id="btn-cek-siswa" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl shadow transition flex justify-center items-center gap-2 cursor-pointer">
                             <i class="fas fa-search"></i> Cek Status Kelulusan
                         </button>
                     </form>
@@ -79,7 +79,7 @@
         <section id="view-siswa-hasil" class="hidden max-w-4xl mx-auto">
             <div class="flex justify-between items-center mb-4 bg-white p-4 rounded-xl shadow-sm border">
                 <span class="text-sm font-medium text-slate-600">Login sebagai: <strong id="label-siswa-aktif" class="text-emerald-800"></strong></span>
-                <button onclick="logoutSiswa()" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition">
+                <button type="button" onclick="logoutSiswa()" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition cursor-pointer">
                     <i class="fas fa-sign-out-alt"></i> Logout Siswa
                 </button>
             </div>
@@ -87,7 +87,7 @@
             <div id="banner-status" class="p-6 rounded-2xl text-white text-center shadow-md mb-6 bg-emerald-700">
                 <p class="text-sm uppercase tracking-widest opacity-90">Berdasarkan Rapat Dewan Guru, Anda Dinyatakan:</p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
-                <button onclick="downloadPDFSKL()" class="mt-3 bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-2.5 rounded-full shadow inline-flex items-center gap-2 transition">
+                <button type="button" onclick="downloadPDFSKL()" class="mt-3 bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-2.5 rounded-full shadow inline-flex items-center gap-2 transition cursor-pointer">
                     <i class="fas fa-file-pdf text-red-600"></i> Download Surat Keterangan Lulus (PDF)
                 </button>
             </div>
@@ -169,19 +169,19 @@
                     <p class="text-xs text-slate-500">Login sebagai: <span id="admin-active-name" class="font-semibold text-emerald-700"></span></p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium" data-target="tab-profil">
+                    <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium cursor-pointer" data-target="tab-profil">
                         <i class="fas fa-school mr-1"></i> Identitas & Logo
                     </button>
-                    <button onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium" data-target="tab-siswa">
+                    <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer" data-target="tab-siswa">
                         <i class="fas fa-user-graduate mr-1"></i> Data Siswa & Nilai
                     </button>
-                    <button onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium" data-target="tab-mapel">
+                    <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer" data-target="tab-mapel">
                         <i class="fas fa-book mr-1"></i> Mata Pelajaran
                     </button>
-                    <button onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium" data-target="tab-guru">
+                    <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer" data-target="tab-guru">
                         <i class="fas fa-chalkboard-teacher mr-1"></i> Data Guru
                     </button>
-                    <button onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium" data-target="tab-akun">
+                    <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer" data-target="tab-akun">
                         <i class="fas fa-users-cog mr-1"></i> Kelola Admin
                     </button>
                 </div>
@@ -192,7 +192,7 @@
                 <h3 class="font-bold text-lg mb-4 border-b pb-2 text-emerald-800">Pengaturan Identitas & Logo Madrasah</h3>
                 <form onsubmit="simpanProfilMadrasah(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="md:col-span-2 flex items-center gap-4 bg-slate-50 p-4 rounded-xl border">
-                        <img id="preview-logo-admin" src="" class="w-20 h-20 object-contain bg-white border rounded-lg p-1">
+                        <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=LOGO" class="w-20 h-20 object-contain bg-white border rounded-lg p-1">
                         <div>
                             <label class="block text-sm font-semibold mb-1">Upload Logo Madrasah Baru (PNG/JPG)</label>
                             <input type="file" id="file-logo" accept="image/*" class="text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
@@ -236,7 +236,7 @@
                         <input type="text" id="edit-tgl-pengumuman" required class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div class="md:col-span-2 pt-2">
-                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow">
+                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow cursor-pointer">
                             <i class="fas fa-save mr-1"></i> Simpan Perubahan Identitas
                         </button>
                     </div>
@@ -248,14 +248,14 @@
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                     <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa & Nilai</h3>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="downloadTemplateSiswa()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="downloadTemplateSiswa()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-download mr-1"></i> Template Excel Siswa
                         </button>
                         <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-file-excel mr-1"></i> Upload Excel Siswa
                             <input type="file" accept=".xlsx, .xls, .csv" onchange="uploadExcelSiswa(event)" class="hidden">
                         </label>
-                        <button onclick="bukaModalTambahSiswa()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="bukaModalTambahSiswa()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-plus mr-1"></i> Tambah Siswa Manual
                         </button>
                     </div>
@@ -285,10 +285,10 @@
                         <p class="text-xs text-slate-500">Kelompok: Wajib A (PAI/Umum), Wajib B, Peminatan & Lintas Minat, atau Muatan Lokal.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="hapusTerpilih('mata_pelajaran', '.chk-mapel', loadDataMapel)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="hapusTerpilih('mata_pelajaran', '.chk-mapel', loadDataMapel)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
                         </button>
-                        <button onclick="downloadTemplateMapel()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="downloadTemplateMapel()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-download mr-1"></i> Template Excel Mapel
                         </button>
                         <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
@@ -308,7 +308,7 @@
                         <option value="Muatan Lokal">Muatan Lokal (Mulok)</option>
                     </select>
                     <input type="number" id="mapel-urutan" placeholder="Urutan" value="1" min="1" class="border rounded-lg px-3 py-2 text-sm">
-                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-4 py-2 text-sm font-semibold">
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer">
                         <i class="fas fa-plus"></i> Tambah
                     </button>
                 </form>
@@ -337,17 +337,17 @@
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                     <h3 class="font-bold text-lg text-emerald-800">Data Pendidik / Dewan Guru Madrasah</h3>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
                         </button>
-                        <button onclick="downloadTemplateGuru()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="downloadTemplateGuru()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-download mr-1"></i> Template Excel Guru
                         </button>
                         <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-file-excel mr-1"></i> Upload Excel Guru
                             <input type="file" accept=".xlsx, .xls, .csv" onchange="uploadExcelGuru(event)" class="hidden">
                         </label>
-                        <button onclick="bukaModalTambahGuru()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-plus mr-1"></i> Tambah Guru Manual
                         </button>
                     </div>
@@ -378,7 +378,7 @@
                     <input type="text" id="new-admin-nama" placeholder="Nama Lengkap Admin" required class="border rounded-lg px-3 py-2 text-sm">
                     <input type="text" id="new-admin-user" placeholder="Username Baru" required class="border rounded-lg px-3 py-2 text-sm">
                     <input type="password" id="new-admin-pass" placeholder="Password Baru" required class="border rounded-lg px-3 py-2 text-sm">
-                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-4 py-2 text-sm font-semibold">
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer">
                         <i class="fas fa-user-plus mr-1"></i> Tambah Admin
                     </button>
                 </form>
@@ -404,18 +404,18 @@
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="font-bold text-lg text-emerald-900"><i class="fas fa-lock mr-2"></i>Login Administrator</h3>
-                <button onclick="tutupModal('modal-login-admin')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="tutupModal('modal-login-admin')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="prosesLoginAdmin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold mb-1">Username</label>
+                    <label for="login-admin-user" class="block text-xs font-semibold mb-1">Username</label>
                     <input type="text" id="login-admin-user" required autocomplete="off" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold mb-1">Password</label>
+                    <label for="login-admin-pass" class="block text-xs font-semibold mb-1">Password</label>
                     <input type="password" id="login-admin-pass" required class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
                 </div>
-                <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl font-semibold text-sm">
+                <button type="submit" id="btn-submit-login-admin" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl font-semibold text-sm cursor-pointer">
                     Masuk ke Dashboard
                 </button>
             </form>
@@ -427,7 +427,7 @@
         <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-8">
             <div class="flex justify-between items-center mb-4 border-b pb-2">
                 <h3 class="font-bold text-lg text-emerald-900">Tambah / Edit Data Siswa Manual</h3>
-                <button onclick="tutupModal('modal-tambah-siswa')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="simpanSiswaManual(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -473,19 +473,19 @@
                     <div id="container-input-nilai-mapel" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-50 rounded-lg border"></div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3">
-                    <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="px-4 py-2 rounded-lg border text-sm">Batal</button>
-                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold">Simpan Data Siswa</button>
+                    <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Data Siswa</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL TAMBAH GURU MANUAL (PILIH MAPEL DARI DATA MAPEL) -->
+    <!-- MODAL TAMBAH GURU MANUAL -->
     <div id="modal-tambah-guru" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4 border-b pb-2">
                 <h3 class="font-bold text-lg text-emerald-900">Tambah Data Guru Manual</h3>
-                <button onclick="tutupModal('modal-tambah-guru')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="tutupModal('modal-tambah-guru')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="simpanGuruManual(event)" class="space-y-3">
                 <div>
@@ -508,8 +508,8 @@
                     <input type="text" id="form-guru-mapel-custom" placeholder="Ketik nama mapel jika tidak ada di daftar..." class="hidden mt-2 w-full border rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div class="flex justify-end gap-2 pt-3">
-                    <button type="button" onclick="tutupModal('modal-tambah-guru')" class="px-4 py-2 rounded-lg border text-sm">Batal</button>
-                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold">Simpan Guru</button>
+                    <button type="button" onclick="tutupModal('modal-tambah-guru')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Guru</button>
                 </div>
             </form>
         </div>
@@ -520,25 +520,56 @@
     </footer>
 
     <script>
+        // GANTI DENGAN URL & ANON KEY ASLI PROYEK SUPABASE ANDA
         const SUPABASE_URL = 'https://hlderwdyrbmqujywazgx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_1nDByTor7SRicIRkSDMe8g_8z3Q3xi8';
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let db = null;
+        let supabaseSiap = false;
+
+        try {
+            const urlValid = typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PROJECT-ID-ANDA');
+            const keyValid = typeof SUPABASE_ANON_KEY === 'string' && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('ANON-PUBLIC-KEY-ANDA');
+
+            if (urlValid && keyValid && window.supabase && typeof window.supabase.createClient === 'function') {
+                db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                supabaseSiap = true;
+            } else {
+                console.warn('Konfigurasi SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi dengan kredensial asli.');
+            }
+        } catch (err) {
+            console.error('Gagal inisialisasi Supabase:', err);
+        }
 
         let globalProfil = {};
         let globalMapel = [];
         let globalSiswa = [];
 
+        function pastikanSupabaseSiap() {
+            if (!supabaseSiap || !db) {
+                alert('Konfigurasi Supabase belum diisi! Buka index.html lalu ganti SUPABASE_URL dan SUPABASE_ANON_KEY dengan milik proyek Supabase Anda.');
+                return false;
+            }
+            return true;
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
-            await loadProfilMadrasah();
-            await loadDataMapel();
+            if (supabaseSiap) {
+                try { await loadProfilMadrasah(); } catch (err) { console.error('Load profil gagal:', err); }
+                try { await loadDataMapel(); } catch (err) { console.error('Load mapel gagal:', err); }
+            }
             cekSesiLogin();
         });
 
         function cekSesiLogin() {
-            const adminSession = sessionStorage.getItem('admin_session');
-            const siswaSession = sessionStorage.getItem('siswa_session');
-            if (adminSession) tampilkanDashboardAdmin(JSON.parse(adminSession));
-            else if (siswaSession) tampilkanHasilSiswa(JSON.parse(siswaSession));
+            try {
+                const adminSession = sessionStorage.getItem('admin_session');
+                const siswaSession = sessionStorage.getItem('siswa_session');
+                if (adminSession) tampilkanDashboardAdmin(JSON.parse(adminSession));
+                else if (siswaSession) tampilkanHasilSiswa(JSON.parse(siswaSession));
+            } catch (err) {
+                console.error('Cek sesi gagal:', err);
+            }
         }
 
         function logoutSiswa() {
@@ -557,10 +588,15 @@
         }
 
         async function loadProfilMadrasah() {
-            const { data } = await db.from('profil_madrasah').select('*').eq('id', 1).single();
+            if (!db) return;
+            const { data, error } = await db.from('profil_madrasah').select('*').eq('id', 1).maybeSingle();
+            if (error) {
+                console.error('Error ambil profil_madrasah:', error);
+                return;
+            }
             if (data) {
                 globalProfil = data;
-                const logoSrc = data.logo_url || 'https://via.placeholder.com/80?text=LOGO';
+                const logoSrc = data.logo_url || 'https://placehold.co/80x80/ffffff/065f46?text=LOGO';
                 document.getElementById('nav-logo').src = logoSrc;
                 document.getElementById('hero-logo').src = logoSrc;
                 document.getElementById('preview-logo-admin').src = logoSrc;
@@ -582,7 +618,9 @@
 
         async function simpanProfilMadrasah(e) {
             e.preventDefault();
-            let logoUrl = globalProfil.logo_url;
+            if (!pastikanSupabaseSiap()) return;
+
+            let logoUrl = globalProfil.logo_url || '';
             const fileInput = document.getElementById('file-logo');
 
             if (fileInput.files.length > 0) {
@@ -603,19 +641,20 @@
             }
 
             const payload = {
-                nama_madrasah: document.getElementById('edit-nama-madrasah').value,
-                tahun_pelajaran: document.getElementById('edit-tp').value,
-                nsm: document.getElementById('edit-nsm').value,
-                npsn: document.getElementById('edit-npsn').value,
-                alamat: document.getElementById('edit-alamat').value,
-                kepala_madrasah: document.getElementById('edit-kepala').value,
-                nip_kepala: document.getElementById('edit-nip-kepala').value,
-                nomor_sk_kelulusan: document.getElementById('edit-nomor-sk').value,
-                tanggal_pengumuman: document.getElementById('edit-tgl-pengumuman').value,
+                id: 1,
+                nama_madrasah: document.getElementById('edit-nama-madrasah').value.trim(),
+                tahun_pelajaran: document.getElementById('edit-tp').value.trim(),
+                nsm: document.getElementById('edit-nsm').value.trim(),
+                npsn: document.getElementById('edit-npsn').value.trim(),
+                alamat: document.getElementById('edit-alamat').value.trim(),
+                kepala_madrasah: document.getElementById('edit-kepala').value.trim(),
+                nip_kepala: document.getElementById('edit-nip-kepala').value.trim(),
+                nomor_sk_kelulusan: document.getElementById('edit-nomor-sk').value.trim(),
+                tanggal_pengumuman: document.getElementById('edit-tgl-pengumuman').value.trim(),
                 logo_url: logoUrl
             };
 
-            const { error } = await db.from('profil_madrasah').upsert({ id: 1, ...payload }, { onConflict: 'id' });
+            const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
             if (!error) {
                 fileInput.value = '';
                 alert('Identitas & Logo Madrasah berhasil disimpan!');
@@ -627,17 +666,47 @@
 
         async function cekKelulusanSiswa(e) {
             e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
             const nisn = document.getElementById('input-nisn').value.trim();
-            const { data, error } = await db.from('siswa').select('*').eq('nisn', nisn).single();
-            if (error || !data) {
-                alert('NISN tidak ditemukan! Periksa kembali NISN Anda.');
+            if (!nisn) {
+                alert('Masukkan NISN siswa terlebih dahulu.');
                 return;
             }
-            sessionStorage.setItem('siswa_session', JSON.stringify(data));
-            tampilkanHasilSiswa(data);
+
+            const btn = document.getElementById('btn-cek-siswa');
+            const teksAsli = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memeriksa...';
+
+            try {
+                if (globalMapel.length === 0) {
+                    await loadDataMapel();
+                }
+
+                const { data, error } = await db
+                    .from('siswa')
+                    .select('*')
+                    .eq('nisn', nisn)
+                    .maybeSingle();
+
+                if (error) {
+                    alert('Gagal memeriksa data siswa: ' + error.message);
+                    return;
+                }
+                if (!data) {
+                    alert('NISN tidak ditemukan! Periksa kembali NISN Anda atau pastikan data siswa sudah diinput.');
+                    return;
+                }
+
+                sessionStorage.setItem('siswa_session', JSON.stringify(data));
+                tampilkanHasilSiswa(data);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = teksAsli;
+            }
         }
 
-        // Kategorisasi kelompok K13 untuk SKL
         function klasifikasiKelompokK13(kelompokRaw) {
             const k = String(kelompokRaw || '').trim().toLowerCase();
             if (k.includes('wajib a') || k.includes('pai') || k === 'a' || k === 'umum') {
@@ -678,7 +747,6 @@
             document.getElementById('skl-kelas').innerText = siswa.kelas || '-';
             document.getElementById('skl-kotak-status').innerText = siswa.status_lulus;
 
-            // Kelompokkan mapel sesuai struktur K13
             const urutanKelompok = [
                 'KELOMPOK A (WAJIB / PAI & UMUM)',
                 'KELOMPOK B (WAJIB / KEWILAYAHAN)',
@@ -745,18 +813,26 @@
 
         async function prosesLoginAdmin(e) {
             e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
             const username = document.getElementById('login-admin-user').value.trim();
             const password = document.getElementById('login-admin-pass').value;
+
             const { data, error } = await db.from('admins')
                 .select('id, username, nama_lengkap')
                 .eq('username', username)
                 .eq('password', password)
-                .single();
+                .maybeSingle();
 
-            if (error || !data) {
+            if (error) {
+                alert('Gagal login admin: ' + error.message);
+                return;
+            }
+            if (!data) {
                 alert('Username atau Password Admin salah!');
                 return;
             }
+
             sessionStorage.setItem('admin_session', JSON.stringify(data));
             tutupModal('modal-login-admin');
             document.getElementById('login-admin-pass').value = '';
@@ -771,15 +847,20 @@
             document.getElementById('btn-nav-logout-admin').classList.remove('hidden');
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
 
+            await loadProfilMadrasah();
             await loadDataSiswa();
             await loadDataMapel();
             await loadDataGuru();
             await loadDataAdmins();
         }
 
-        // ================= MATA PELAJARAN =================
         async function loadDataMapel() {
-            const { data } = await db.from('mata_pelajaran').select('*').order('urutan', { ascending: true });
+            if (!db) return;
+            const { data, error } = await db.from('mata_pelajaran').select('*').order('urutan', { ascending: true });
+            if (error) {
+                console.error('Error ambil mata_pelajaran:', error);
+                return;
+            }
             globalMapel = data || [];
             populateSelectMapelGuru();
 
@@ -799,7 +880,7 @@
                     <td class="p-2.5 border text-xs font-medium text-emerald-800">${m.kelompok || 'Wajib A'}</td>
                     <td class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
                     <td class="p-2.5 border text-center">
-                        <button onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 hover:underline text-xs">Hapus</button>
+                        <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
                     </td>
                 </tr>
             `).join('');
@@ -832,6 +913,8 @@
 
         async function tambahMapelManual(e) {
             e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
             const kode_mapel = document.getElementById('mapel-kode').value.trim().toUpperCase();
             const nama_mapel = document.getElementById('mapel-nama').value.trim();
             const kelompok = document.getElementById('mapel-kelompok').value;
@@ -859,6 +942,7 @@
         }
 
         function uploadExcelMapel(e) {
+            if (!pastikanSupabaseSiap()) return;
             bacaFileExcel(e.target.files[0], async (rows) => {
                 const payload = rows.map((r, i) => ({
                     kode_mapel: String(r.kode_mapel).trim().toUpperCase(),
@@ -872,8 +956,8 @@
             });
         }
 
-        // ================= SISWA =================
         async function loadDataSiswa() {
+            if (!db) return;
             const { data } = await db.from('siswa').select('*').order('nama_siswa', { ascending: true });
             globalSiswa = data || [];
             const tbody = document.getElementById('tbody-siswa');
@@ -887,8 +971,8 @@
                         <span class="px-2 py-0.5 rounded text-xs font-bold ${s.status_lulus === 'LULUS' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${s.status_lulus}</span>
                     </td>
                     <td class="p-2.5 border text-center space-x-2">
-                        <button onclick='editSiswaModal(${JSON.stringify(s)})' class="text-blue-600 hover:underline text-xs">Edit</button>
-                        <button onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:underline text-xs">Hapus</button>
+                        <button type="button" onclick='editSiswaModal(${JSON.stringify(s)})' class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
+                        <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
                     </td>
                 </tr>
             `).join('');
@@ -919,6 +1003,8 @@
 
         async function simpanSiswaManual(e) {
             e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
             const nilai_mapel = {};
             let total = 0, count = 0;
             document.querySelectorAll('.input-nilai-mapel').forEach(inp => {
@@ -961,6 +1047,7 @@
         }
 
         function uploadExcelSiswa(e) {
+            if (!pastikanSupabaseSiap()) return;
             bacaFileExcel(e.target.files[0], async (rows) => {
                 const payload = rows.map(r => {
                     const nilai_mapel = {};
@@ -992,7 +1079,6 @@
             });
         }
 
-        // ================= GURU =================
         function bukaModalTambahGuru() {
             populateSelectMapelGuru();
             document.getElementById('form-guru-nip').value = '';
@@ -1005,6 +1091,7 @@
         }
 
         async function loadDataGuru() {
+            if (!db) return;
             const { data } = await db.from('guru').select('*').order('nama_guru', { ascending: true });
             const checkAll = document.getElementById('check-all-guru');
             if (checkAll) checkAll.checked = false;
@@ -1019,7 +1106,7 @@
                     <td class="p-2.5 border">${g.jabatan || '-'}</td>
                     <td class="p-2.5 border">${g.mapel_diampu || '-'}</td>
                     <td class="p-2.5 border text-center">
-                        <button onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 hover:underline text-xs">Hapus</button>
+                        <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
                     </td>
                 </tr>
             `).join('');
@@ -1027,6 +1114,8 @@
 
         async function simpanGuruManual(e) {
             e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
             const selectVal = document.getElementById('form-guru-mapel-select').value;
             const customVal = document.getElementById('form-guru-mapel-custom').value.trim();
             const mapelDiampu = selectVal === '__MANUAL__' ? customVal : selectVal;
@@ -1049,6 +1138,7 @@
         }
 
         function uploadExcelGuru(e) {
+            if (!pastikanSupabaseSiap()) return;
             bacaFileExcel(e.target.files[0], async (rows) => {
                 const payload = rows.map(r => ({
                     nip: String(r.nip || ''),
@@ -1062,8 +1152,8 @@
             });
         }
 
-        // ================= KELOLA ADMIN =================
         async function loadDataAdmins() {
+            if (!db) return;
             const { data } = await db.from('admins').select('id, username, nama_lengkap');
             document.getElementById('tbody-admin').innerHTML = (data || []).map(a => `
                 <tr>
@@ -1071,7 +1161,7 @@
                     <td class="p-2.5 border font-mono text-xs">${a.username}</td>
                     <td class="p-2.5 border text-xs text-emerald-700"><i class="fas fa-shield-alt mr-1"></i> Tersembunyi</td>
                     <td class="p-2.5 border text-center">
-                        ${a.username !== 'admin' ? `<button onclick="hapusData('admins', '${a.id}', loadDataAdmins)" class="text-red-600 hover:underline text-xs">Hapus</button>` : '<span class="text-xs text-slate-400">Utama</span>'}
+                        ${a.username !== 'admin' ? `<button type="button" onclick="hapusData('admins', '${a.id}', loadDataAdmins)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>` : '<span class="text-xs text-slate-400">Utama</span>'}
                     </td>
                 </tr>
             `).join('');
@@ -1079,6 +1169,8 @@
 
         async function tambahAdminBaru(e) {
             e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
             const payload = {
                 nama_lengkap: document.getElementById('new-admin-nama').value.trim(),
                 username: document.getElementById('new-admin-user').value.trim(),
@@ -1089,7 +1181,6 @@
             else alert('Gagal menambah admin: ' + error.message);
         }
 
-        // ================= HELPER & HAPUS CENTANG =================
         function togglePilihSemua(masterCheckbox, selector) {
             document.querySelectorAll(selector).forEach(cb => {
                 cb.checked = masterCheckbox.checked;
@@ -1097,6 +1188,7 @@
         }
 
         async function hapusTerpilih(tabel, selector, reloadFn) {
+            if (!pastikanSupabaseSiap()) return;
             const ids = Array.from(document.querySelectorAll(`${selector}:checked`)).map(cb => cb.value);
             if (ids.length === 0) {
                 alert('Silakan centang minimal satu data terlebih dahulu.');
@@ -1124,6 +1216,7 @@
         }
 
         async function hapusData(tabel, id, reloadFn) {
+            if (!pastikanSupabaseSiap()) return;
             if (!confirm('Yakin ingin menghapus data ini?')) return;
             const { error } = await db.from(tabel).delete().eq('id', id);
             if (!error) reloadFn(); else alert(error.message);
@@ -1134,13 +1227,20 @@
             document.getElementById(targetId).classList.remove('hidden');
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
                 btn.className = btn.dataset.target === targetId
-                    ? 'admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium'
-                    : 'admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium';
+                    ? 'admin-tab-btn bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium cursor-pointer'
+                    : 'admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer';
             });
         }
 
-        function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function bukaModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function tutupModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
     </script>
 </body>
 </html>
