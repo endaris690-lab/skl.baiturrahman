@@ -235,7 +235,7 @@
                         </button>
                     </form>
                     <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas.</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas..</p>
                 </div>
             </div>
         </section>
@@ -284,7 +284,7 @@
                 <p class="text-sm uppercase tracking-widest opacity-90">Keterangan Kelulusan Tahun Pelajaran <span id="ket-tp"></span></p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
                 <p id="deskripsi-status-lulus" class="text-sm opacity-95 max-w-xl mx-auto">
-                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
+                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah Dewan Guru, peserta didik dinyatakan lulus.
                 </p>
                 <div class="mt-5 flex flex-wrap justify-center gap-3">
                     <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-3 rounded-full shadow inline-flex items-center gap-2 transition cursor-pointer">
@@ -355,18 +355,14 @@
                         </tfoot>
                     </table>
 
-                    <!-- QR VALIDASI SISWA & TANDA TANGAN KEPALA MADRASAH -->
-                    <div class="flex justify-between items-end mt-6 text-sm gap-4">
-                        <div class="text-center">
-                            <div id="skl-qr-code" class="w-20 h-20 mx-auto border border-slate-300 p-1 bg-white flex items-center justify-center"></div>
-                            <span class="block text-[10px] text-slate-600 mt-1">Validasi SKL</span>
-                        </div>
-
+                    <!-- PENGESAHAN BARCODE / QR KEPALA MADRASAH -->
+                    <div class="flex justify-end mt-6 text-sm">
                         <div class="w-64 text-left">
                             <p id="skl-tanggal-ttd"></p>
                             <p>Kepala Madrasah,</p>
-                            <div class="h-16 flex items-center justify-start my-1">
-                                <img id="skl-ttd" src="" crossorigin="anonymous" onerror="this.style.display='none'" alt="TTD Kepala Madrasah" class="hidden max-h-16 w-auto object-contain">
+                            <div class="flex items-center gap-3 my-2">
+                                <div id="skl-qr-code" class="w-20 h-20 border border-slate-300 p-1 bg-white flex items-center justify-center shrink-0"></div>
+                                <span class="text-[10px] text-slate-600 leading-tight">Scan barcode/QR untuk validasi data kelulusan &amp; pengesahan</span>
                             </div>
                             <p id="skl-kepala" class="font-bold underline"></p>
                             <p>NIP. <span id="skl-nip-kepala"></span></p>
@@ -413,22 +409,14 @@
                 <div class="flex-1 min-w-0 w-full">
                     <!-- TAB 1: IDENTITAS -->
                     <div id="tab-profil" class="admin-tab-content bg-white p-6 rounded-2xl shadow-sm border">
-                        <h3 class="font-bold text-lg mb-4 border-b pb-2 text-emerald-800">Pengaturan Identitas, Logo & Tanda Tangan Madrasah</h3>
+                        <h3 class="font-bold text-lg mb-4 border-b pb-2 text-emerald-800">Pengaturan Identitas & Logo Madrasah</h3>
                         <form onsubmit="simpanProfilMadrasah(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border">
+                            <div class="md:col-span-2 flex items-center gap-4 bg-slate-50 p-4 rounded-xl border">
                                 <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=LOGO" class="w-16 h-16 object-contain bg-white border rounded-lg p-1 shrink-0">
                                 <div>
                                     <label class="block text-xs font-semibold mb-1">Upload Logo Madrasah (PNG/JPG)</label>
                                     <input type="file" id="file-logo" accept="image/*" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border">
-                                <img id="preview-ttd-admin" src="" alt="Preview TTD" class="hidden h-16 w-24 object-contain bg-white border rounded-lg p-1 shrink-0">
-                                <div>
-                                    <label class="block text-xs font-semibold mb-1">Upload Tanda Tangan Kepala Madrasah (PNG Transparan)</label>
-                                    <input type="file" id="file-ttd" accept="image/*" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
-                                    <p class="text-[11px] text-slate-500 mt-1">Opsional. QR validasi siswa tetap muncul otomatis.</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">Pengesahan Kepala Madrasah di SKL menggunakan barcode/QR otomatis per siswa.</p>
                                 </div>
                             </div>
 
@@ -1074,31 +1062,6 @@
             renderCountdownSiswa();
         }
 
-        async function uploadFileKeAsetMadrasah(inputEl, awalanNama) {
-            if (!inputEl || !inputEl.files || inputEl.files.length === 0) return null;
-
-            const file = inputEl.files[0];
-            const ekstensi = (file.name.split('.').pop() || 'png').toLowerCase();
-            const namaFile = `${awalanNama}_${Date.now()}.${ekstensi}`;
-
-            const { error: uploadErr } = await db.storage
-                .from('aset_madrasah')
-                .upload(namaFile, file, {
-                    contentType: file.type || 'image/png',
-                    upsert: true
-                });
-
-            if (uploadErr) {
-                throw new Error(`Gagal upload ${awalanNama}: ${uploadErr.message}`);
-            }
-
-            const { data: publicUrlData } = db.storage
-                .from('aset_madrasah')
-                .getPublicUrl(namaFile);
-
-            return `${publicUrlData.publicUrl}?v=${Date.now()}`;
-        }
-
         async function loadProfilMadrasah() {
             if (!db) return;
             const { data, error } = await db.from('profil_madrasah').select('*').eq('id', 1).maybeSingle();
@@ -1109,16 +1072,6 @@
             document.getElementById('nav-logo').src = logoSrc;
             document.getElementById('hero-logo').src = logoSrc;
             document.getElementById('preview-logo-admin').src = logoSrc;
-
-            const prevTtd = document.getElementById('preview-ttd-admin');
-            if (prevTtd) {
-                if (data.ttd_url) {
-                    prevTtd.src = data.ttd_url;
-                    prevTtd.classList.remove('hidden');
-                } else {
-                    prevTtd.classList.add('hidden');
-                }
-            }
 
             document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah || 'SISTEM KELULUSAN';
             document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
@@ -1147,21 +1100,21 @@
             const waktuPengumuman = document.getElementById('edit-waktu-pengumuman')?.value || '';
             simpanTargetPengumuman(waktuPengumuman);
 
-            const fileLogo = document.getElementById('file-logo');
-            const fileTtd = document.getElementById('file-ttd');
-
             let logoUrl = globalProfil.logo_url || '';
-            let ttdUrl = globalProfil.ttd_url || '';
+            const fileLogo = document.getElementById('file-logo');
+            if (fileLogo && fileLogo.files.length > 0) {
+                const file = fileLogo.files[0];
+                const namaFile = `logo_${Date.now()}.${file.name.split('.').pop()}`;
+                const { error: uploadErr } = await db.storage
+                    .from('aset_madrasah')
+                    .upload(namaFile, file, { contentType: file.type, upsert: true });
 
-            try {
-                const logoBaru = await uploadFileKeAsetMadrasah(fileLogo, 'logo');
-                if (logoBaru) logoUrl = logoBaru;
-
-                const ttdBaru = await uploadFileKeAsetMadrasah(fileTtd, 'ttd_kepala');
-                if (ttdBaru) ttdUrl = ttdBaru;
-            } catch (err) {
-                tampilNotif(err.message);
-                return;
+                if (uploadErr) {
+                    tampilNotif('Gagal upload logo: ' + uploadErr.message);
+                    return;
+                }
+                const { data: publicUrlData } = db.storage.from('aset_madrasah').getPublicUrl(namaFile);
+                logoUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
             }
 
             const payload = {
@@ -1175,16 +1128,14 @@
                 nip_kepala: document.getElementById('edit-nip-kepala').value.trim(),
                 nomor_sk_kelulusan: document.getElementById('edit-nomor-sk').value.trim(),
                 tanggal_pengumuman: document.getElementById('edit-tgl-pengumuman').value.trim(),
-                logo_url: logoUrl,
-                ttd_url: ttdUrl
+                logo_url: logoUrl
             };
 
             const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
             if (!error) {
                 if (fileLogo) fileLogo.value = '';
-                if (fileTtd) fileTtd.value = '';
                 renderCountdownSiswa();
-                tampilNotif('Identitas, Logo & Tanda Tangan Madrasah berhasil disimpan!');
+                tampilNotif('Identitas & Logo Madrasah berhasil disimpan!');
                 await loadProfilMadrasah();
             } else {
                 tampilNotif('Gagal menyimpan profil: ' + error.message);
@@ -1261,41 +1212,33 @@
             return Number.isFinite(parsed) ? parsed : NaN;
         }
 
-        function renderQRdanTTD(siswa) {
+        function renderBarcodePengesahanSiswa(siswa) {
             const wadahQR = document.getElementById('skl-qr-code');
-            if (wadahQR && typeof window.QRCode === 'function') {
-                wadahQR.innerHTML = '';
-                const nisn = String(siswa?.nisn || '-').trim();
-                const status = String(siswa?.status_lulus || '-').trim().toUpperCase();
-                const nama = String(siswa?.nama_siswa || '').trim();
-                const teksQR = [
-                    `NISN: ${nisn}`,
-                    `STATUS: ${status}`,
-                    nama ? `NAMA: ${nama}` : ''
-                ].filter(Boolean).join('\n');
+            if (!wadahQR || typeof window.QRCode !== 'function') return;
 
-                new window.QRCode(wadahQR, {
-                    text: teksQR,
-                    width: 70,
-                    height: 70,
-                    colorDark: '#000000',
-                    colorLight: '#ffffff',
-                    correctLevel: window.QRCode.CorrectLevel.M
-                });
-            }
+            wadahQR.innerHTML = '';
+            const nisn = String(siswa?.nisn || '-').trim();
+            const nama = String(siswa?.nama_siswa || '').trim();
+            const status = String(siswa?.status_lulus || '-').trim().toUpperCase();
+            const kepala = String(globalProfil?.kepala_madrasah || '').trim();
+            const noSk = String(globalProfil?.nomor_sk_kelulusan || '').trim();
 
-            const imgTTD = document.getElementById('skl-ttd');
-            if (imgTTD) {
-                if (globalProfil && globalProfil.ttd_url) {
-                    imgTTD.src = globalProfil.ttd_url;
-                    imgTTD.classList.remove('hidden');
-                    imgTTD.style.display = 'inline-block';
-                } else {
-                    imgTTD.src = '';
-                    imgTTD.classList.add('hidden');
-                    imgTTD.style.display = 'none';
-                }
-            }
+            const teksQR = [
+                `NISN: ${nisn}`,
+                `STATUS: ${status}`,
+                nama ? `NAMA: ${nama}` : '',
+                kepala ? `KEPALA: ${kepala}` : '',
+                noSk ? `NO SK: ${noSk}` : ''
+            ].filter(Boolean).join('\n');
+
+            new window.QRCode(wadahQR, {
+                text: teksQR,
+                width: 70,
+                height: 70,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: window.QRCode.CorrectLevel.M
+            });
         }
 
         async function tampilkanHasilSiswa(siswa) {
@@ -1403,7 +1346,7 @@
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
 
-            renderQRdanTTD(siswa);
+            renderBarcodePengesahanSiswa(siswa);
         }
 
         async function ubahGambarKeDataURL(imgEl) {
@@ -1528,26 +1471,22 @@
                     wadahKlonQR.innerHTML = '';
                     const imgQR = document.createElement('img');
                     imgQR.src = canvasAsliQR.toDataURL('image/png');
-                    imgQR.alt = 'QR Validasi SKL';
+                    imgQR.alt = 'QR Pengesahan SKL';
                     imgQR.style.width = '70px';
                     imgQR.style.height = '70px';
                     imgQR.style.objectFit = 'contain';
                     wadahKlonQR.appendChild(imgQR);
                 }
 
-                const semuaImgKlon = klon.querySelectorAll('img');
-                for (const imgEl of semuaImgKlon) {
-                    const srcImg = (imgEl.getAttribute('src') || '').trim();
-                    if (!srcImg || imgEl.classList.contains('hidden') || imgEl.style.display === 'none') {
-                        imgEl.remove();
-                        continue;
-                    }
-                    const dataUrlImg = await ubahGambarKeDataURL(imgEl);
-                    if (dataUrlImg) {
-                        imgEl.setAttribute('src', dataUrlImg);
-                        imgEl.style.display = 'inline-block';
+                const logoKlon = klon.querySelector('#skl-logo');
+                if (logoKlon) {
+                    const srcLogo = (logoKlon.getAttribute('src') || '').trim();
+                    const dataUrlLogo = srcLogo ? await ubahGambarKeDataURL(logoKlon) : '';
+                    if (dataUrlLogo) {
+                        logoKlon.setAttribute('src', dataUrlLogo);
+                        logoKlon.style.display = 'inline-block';
                     } else {
-                        imgEl.remove();
+                        logoKlon.remove();
                     }
                 }
 
