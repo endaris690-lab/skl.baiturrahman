@@ -13,150 +13,187 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    #area-skl {
+        position: relative;
+        overflow: hidden;
+        font-family: 'Times New Roman', Times, serif;
+        color: #000;
+        background: #fff;
+    }
+
+    #area-skl th,
+    #area-skl td {
+        vertical-align: middle !important;
+    }
+
+    #area-skl .kol-no,
+    #area-skl .kol-nilai {
+        text-align: center !important;
+    }
+
+    #area-skl .kol-mapel,
+    #area-skl .kol-kelompok,
+    #area-skl .kol-rata-label {
+        text-align: left !important;
+    }
+
+    #skl-kotak-status {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+
+    #skl-stempel-status {
+        position: absolute;
+        top: 46%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-18deg);
+        pointer-events: none;
+        user-select: none;
+        z-index: 10;
+        opacity: 0.14;
+        border: 4px double currentColor;
+        border-radius: 10px;
+        padding: 6px 22px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 34px;
+        font-weight: 900;
+        letter-spacing: 5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    #skl-stempel-status::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        border: 1px dashed currentColor;
+        border-radius: 6px;
+        pointer-events: none;
+    }
+
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 6mm 9mm;
+        }
+
+        html, body {
+            width: 100% !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
+
+        nav, footer, #notif-box,
+        #view-siswa-login, #view-admin,
+        #view-siswa-hasil > :not(#wadah-skl),
+        #wadah-skl > :not(#area-skl) {
+            display: none !important;
+        }
+
+        #view-siswa-hasil,
+        #wadah-skl {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
 
         #area-skl {
-            position: relative;
-            overflow: hidden;
-            font-family: 'Times New Roman', Times, serif;
-            color: #000;
-            background: #fff;
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 4px !important;
+            border: none !important;
+            box-shadow: none !important;
+            font-size: 10.5px !important;
+            line-height: 1.18 !important;
+            overflow: hidden !important;
         }
 
-        /* Perataan sel tabel nilai & kotak status SKL */
-        #area-skl th,
-        #area-skl td {
-            vertical-align: middle !important;
+        /* Padatkan jarak kop, identitas, status, tabel, dan tanda tangan */
+        #area-skl .flex.items-center.border-b-4 {
+            padding-bottom: 6px !important;
+            margin-bottom: 6px !important;
         }
 
-        #area-skl .kol-no,
-        #area-skl .kol-nilai {
-            text-align: center !important;
+        #skl-logo {
+            width: 56px !important;
+            height: 56px !important;
+            margin-right: 10px !important;
         }
 
-        #area-skl .kol-mapel,
-        #area-skl .kol-kelompok,
-        #area-skl .kol-rata-label {
-            text-align: left !important;
+        #area-skl .mb-5,
+        #area-skl .mb-4,
+        #area-skl .mb-3,
+        #area-skl .mb-2 {
+            margin-bottom: 4px !important;
+        }
+
+        #area-skl .my-4,
+        #area-skl .my-3 {
+            margin-top: 4px !important;
+            margin-bottom: 4px !important;
+        }
+
+        #area-skl .mt-6 {
+            margin-top: 6px !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
 
         #skl-kotak-status {
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            text-align: center !important;
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+            font-size: 13px !important;
+        }
+
+        #area-skl th,
+        #area-skl td {
+            padding-top: 1.5px !important;
+            padding-bottom: 1.5px !important;
+            font-size: 9.8px !important;
+            line-height: 1.15 !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        #area-skl tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        #skl-qr-code,
+        #skl-qr-code img,
+        #skl-qr-code canvas {
+            width: 58px !important;
+            height: 58px !important;
+            max-width: 58px !important;
+            max-height: 58px !important;
         }
 
         #skl-stempel-status {
-            position: absolute;
-            top: 46%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(-18deg);
-            pointer-events: none;
-            user-select: none;
-            z-index: 10;
-            opacity: 0.14;
-            border: 4px double currentColor;
-            border-radius: 10px;
-            padding: 6px 22px;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 34px;
-            font-weight: 900;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            white-space: nowrap;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
+            font-size: 24px !important;
+            padding: 4px 14px !important;
+            top: 46% !important;
         }
-
-        #skl-stempel-status::after {
-            content: "";
-            position: absolute;
-            inset: 3px;
-            border: 1px dashed currentColor;
-            border-radius: 6px;
-            pointer-events: none;
-        }
-
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 8mm 10mm;
-            }
-
-            html, body {
-                width: 100% !important;
-                height: auto !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-                overflow: visible !important;
-            }
-
-            nav, footer, #notif-box,
-            #view-siswa-login, #view-admin,
-            #view-siswa-hasil > :not(#wadah-skl),
-            #wadah-skl > :not(#area-skl) {
-                display: none !important;
-            }
-
-            #view-siswa-hasil,
-            #wadah-skl {
-                display: block !important;
-                width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                border: none !important;
-                box-shadow: none !important;
-                background: #ffffff !important;
-                overflow: visible !important;
-            }
-
-            #area-skl {
-                display: block !important;
-                position: static !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 4px 8px !important;
-                border: none !important;
-                box-shadow: none !important;
-                font-size: 11px !important;
-                line-height: 1.25 !important;
-                overflow: hidden !important;
-            }
-
-            #area-skl .mb-4 { margin-bottom: 6px !important; }
-            #area-skl .mb-3 { margin-bottom: 5px !important; }
-            #area-skl .mb-2 { margin-bottom: 3px !important; }
-            #area-skl .mb-5 { margin-bottom: 8px !important; }
-            #area-skl .my-4 { margin-top: 6px !important; margin-bottom: 6px !important; }
-            #area-skl .my-3 { margin-top: 5px !important; margin-bottom: 5px !important; }
-            #area-skl .mt-6 { margin-top: 10px !important; }
-
-            #area-skl th,
-            #area-skl td {
-                padding-top: 2px !important;
-                padding-bottom: 2px !important;
-                font-size: 10.5px !important;
-                line-height: 1.2 !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-            }
-
-            #area-skl tr {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-            }
-
-            #skl-stempel-status {
-                font-size: 26px !important;
-                padding: 5px 16px !important;
-                top: 45% !important;
-            }
-        }
-    </style>
+    }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
