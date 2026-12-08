@@ -249,11 +249,14 @@
                 </form>
             </div>
 
-            <!-- TAB 2: DATA SISWA -->
+            <!-- TAB 2: DATA SISWA (DENGAN HAPUS MASSAL CENTANG) -->
             <div id="tab-siswa" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                     <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa & Nilai</h3>
                     <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="hapusTerpilih('siswa', '.chk-siswa', loadDataSiswa)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+                            <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
+                        </button>
                         <button type="button" onclick="downloadTemplateSiswa()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                             <i class="fas fa-download mr-1"></i> Template Excel Siswa
                         </button>
@@ -270,6 +273,9 @@
                     <table class="w-full text-sm text-left border-collapse">
                         <thead class="bg-slate-100 text-slate-700">
                             <tr>
+                                <th class="p-3 border w-10 text-center">
+                                    <input type="checkbox" id="check-all-siswa" onchange="togglePilihSemua(this, '.chk-siswa')" class="w-4 h-4 accent-emerald-700 cursor-pointer">
+                                </th>
                                 <th class="p-3 border">NISN</th>
                                 <th class="p-3 border">Nama Siswa</th>
                                 <th class="p-3 border">Kelas</th>
@@ -283,7 +289,7 @@
                 </div>
             </div>
 
-            <!-- TAB 3: MATA PELAJARAN -->
+            <!-- TAB 3: MATA PELAJARAN (TAMBAH, EDIT, HAPUS MASSAL CENTANG) -->
             <div id="tab-mapel" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                     <div>
@@ -330,7 +336,7 @@
                                 <th class="p-3 border">Nama Mata Pelajaran</th>
                                 <th class="p-3 border w-48">Kelompok K13</th>
                                 <th class="p-3 border w-20 text-center">Urut</th>
-                                <th class="p-3 border w-24 text-center">Aksi</th>
+                                <th class="p-3 border w-28 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-mapel"></tbody>
@@ -338,7 +344,7 @@
                 </div>
             </div>
 
-            <!-- TAB 4: DATA GURU -->
+            <!-- TAB 4: DATA GURU (TAMBAH, EDIT, HAPUS MASSAL CENTANG) -->
             <div id="tab-guru" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                     <h3 class="font-bold text-lg text-emerald-800">Data Pendidik / Dewan Guru Madrasah</h3>
@@ -369,7 +375,7 @@
                                 <th class="p-3 border">Nama Guru</th>
                                 <th class="p-3 border">Jabatan</th>
                                 <th class="p-3 border">Mapel Diampu</th>
-                                <th class="p-3 border w-24 text-center">Aksi</th>
+                                <th class="p-3 border w-28 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-guru"></tbody>
@@ -486,14 +492,53 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH GURU MANUAL -->
+    <!-- MODAL EDIT MATA PELAJARAN -->
+    <div id="modal-edit-mapel" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="font-bold text-lg text-emerald-900">Edit Mata Pelajaran</h3>
+                <button type="button" onclick="tutupModal('modal-edit-mapel')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="simpanEditMapel(event)" class="space-y-3">
+                <input type="hidden" id="edit-mapel-id">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Kode Mapel</label>
+                    <input type="text" id="edit-mapel-kode" required class="w-full border rounded-lg px-3 py-2 text-sm uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nama Mata Pelajaran</label>
+                    <input type="text" id="edit-mapel-nama" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Kelompok K13</label>
+                    <select id="edit-mapel-kelompok" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                        <option value="Wajib A">Wajib A (PAI / Umum)</option>
+                        <option value="Wajib B">Wajib B (Kewilayahan / Seni / PJOK)</option>
+                        <option value="Peminatan & Lintas Minat">Peminatan & Lintas Minat</option>
+                        <option value="Muatan Lokal">Muatan Lokal (Mulok)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Urutan Tampil</label>
+                    <input type="number" id="edit-mapel-urutan" min="1" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="tutupModal('modal-edit-mapel')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT GURU MANUAL -->
     <div id="modal-tambah-guru" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4 border-b pb-2">
-                <h3 class="font-bold text-lg text-emerald-900">Tambah Data Guru Manual</h3>
+                <h3 id="judul-modal-guru" class="font-bold text-lg text-emerald-900">Tambah Data Guru Manual</h3>
                 <button type="button" onclick="tutupModal('modal-tambah-guru')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="simpanGuruManual(event)" class="space-y-3">
+                <input type="hidden" id="form-guru-id">
                 <div>
                     <label class="block text-xs font-semibold mb-1">NIP / NUPTK</label>
                     <input type="text" id="form-guru-nip" class="w-full border rounded-lg px-3 py-2 text-sm">
@@ -547,16 +592,12 @@
 
         function bukaModal(id) {
             const el = document.getElementById(id);
-            if (el) {
-                el.classList.remove('hidden');
-            }
+            if (el) el.classList.remove('hidden');
         }
 
         function tutupModal(id) {
             const el = document.getElementById(id);
-            if (el) {
-                el.classList.add('hidden');
-            }
+            if (el) el.classList.add('hidden');
         }
 
         let db = null;
@@ -577,6 +618,7 @@
         let globalProfil = {};
         let globalMapel = [];
         let globalSiswa = [];
+        let globalGuru = [];
 
         function pastikanSupabaseSiap() {
             if (!supabaseSiap || !db) {
@@ -588,13 +630,9 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             const btnAdmin = document.getElementById('btn-nav-admin-login');
-            if (btnAdmin) {
-                btnAdmin.addEventListener('click', () => bukaModal('modal-login-admin'));
-            }
+            if (btnAdmin) btnAdmin.addEventListener('click', () => bukaModal('modal-login-admin'));
             const btnTutupNotif = document.getElementById('btn-tutup-notif');
-            if (btnTutupNotif) {
-                btnTutupNotif.addEventListener('click', tutupNotif);
-            }
+            if (btnTutupNotif) btnTutupNotif.addEventListener('click', tutupNotif);
 
             if (supabaseSiap) {
                 try { await loadProfilMadrasah(); } catch (err) { console.error('Load profil gagal:', err); }
@@ -632,30 +670,26 @@
         async function loadProfilMadrasah() {
             if (!db) return;
             const { data, error } = await db.from('profil_madrasah').select('*').eq('id', 1).maybeSingle();
-            if (error) {
-                console.error('Error ambil profil_madrasah:', error);
-                return;
-            }
-            if (data) {
-                globalProfil = data;
-                const logoSrc = data.logo_url || 'https://placehold.co/80x80/ffffff/065f46?text=LOGO';
-                document.getElementById('nav-logo').src = logoSrc;
-                document.getElementById('hero-logo').src = logoSrc;
-                document.getElementById('preview-logo-admin').src = logoSrc;
-                document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah || 'SISTEM KELULUSAN';
-                document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
-                document.getElementById('hero-tahun').innerText = `Pengumuman Kelulusan Tahun Pelajaran ${data.tahun_pelajaran || ''}`;
+            if (error || !data) return;
 
-                document.getElementById('edit-nama-madrasah').value = data.nama_madrasah || '';
-                document.getElementById('edit-tp').value = data.tahun_pelajaran || '';
-                document.getElementById('edit-nsm').value = data.nsm || '';
-                document.getElementById('edit-npsn').value = data.npsn || '';
-                document.getElementById('edit-alamat').value = data.alamat || '';
-                document.getElementById('edit-kepala').value = data.kepala_madrasah || '';
-                document.getElementById('edit-nip-kepala').value = data.nip_kepala || '';
-                document.getElementById('edit-nomor-sk').value = data.nomor_sk_kelulusan || '';
-                document.getElementById('edit-tgl-pengumuman').value = data.tanggal_pengumuman || '';
-            }
+            globalProfil = data;
+            const logoSrc = data.logo_url || 'https://placehold.co/80x80/ffffff/065f46?text=LOGO';
+            document.getElementById('nav-logo').src = logoSrc;
+            document.getElementById('hero-logo').src = logoSrc;
+            document.getElementById('preview-logo-admin').src = logoSrc;
+            document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah || 'SISTEM KELULUSAN';
+            document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
+            document.getElementById('hero-tahun').innerText = `Pengumuman Kelulusan Tahun Pelajaran ${data.tahun_pelajaran || ''}`;
+
+            document.getElementById('edit-nama-madrasah').value = data.nama_madrasah || '';
+            document.getElementById('edit-tp').value = data.tahun_pelajaran || '';
+            document.getElementById('edit-nsm').value = data.nsm || '';
+            document.getElementById('edit-npsn').value = data.npsn || '';
+            document.getElementById('edit-alamat').value = data.alamat || '';
+            document.getElementById('edit-kepala').value = data.kepala_madrasah || '';
+            document.getElementById('edit-nip-kepala').value = data.nip_kepala || '';
+            document.getElementById('edit-nomor-sk').value = data.nomor_sk_kelulusan || '';
+            document.getElementById('edit-tgl-pengumuman').value = data.tanggal_pengumuman || '';
         }
 
         async function simpanProfilMadrasah(e) {
@@ -722,15 +756,8 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memeriksa...';
 
             try {
-                if (globalMapel.length === 0) {
-                    await loadDataMapel();
-                }
-
-                const { data, error } = await db
-                    .from('siswa')
-                    .select('*')
-                    .eq('nisn', nisn)
-                    .maybeSingle();
+                if (globalMapel.length === 0) await loadDataMapel();
+                const { data, error } = await db.from('siswa').select('*').eq('nisn', nisn).maybeSingle();
 
                 if (error) {
                     tampilNotif('Gagal memeriksa data siswa: ' + error.message);
@@ -800,8 +827,7 @@
             urutanKelompok.forEach(g => { grupMapel[g] = []; });
 
             globalMapel.forEach(m => {
-                const kat = klasifikasiKelompokK13(m.kelompok);
-                grupMapel[kat].push(m);
+                grupMapel[klasifikasiKelompokK13(m.kelompok)].push(m);
             });
 
             const tbody = document.getElementById('skl-tabel-nilai');
@@ -896,6 +922,7 @@
             await loadDataAdmins();
         }
 
+        // ================= MATA PELAJARAN (TAMBAH, EDIT, HAPUS CENTANG) =================
         async function loadDataMapel() {
             if (!db) return;
             const { data, error } = await db.from('mata_pelajaran').select('*').order('urutan', { ascending: true });
@@ -918,11 +945,45 @@
                     <td class="p-2.5 border">${m.nama_mapel}</td>
                     <td class="p-2.5 border text-xs font-medium text-emerald-800">${m.kelompok || 'Wajib A'}</td>
                     <td class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
-                    <td class="p-2.5 border text-center">
+                    <td class="p-2.5 border text-center space-x-2">
+                        <button type="button" onclick="bukaModalEditMapel('${m.id}')" class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
                         <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
                     </td>
                 </tr>
             `).join('');
+        }
+
+        function bukaModalEditMapel(id) {
+            const m = globalMapel.find(item => String(item.id) === String(id));
+            if (!m) return;
+            document.getElementById('edit-mapel-id').value = m.id;
+            document.getElementById('edit-mapel-kode').value = m.kode_mapel || '';
+            document.getElementById('edit-mapel-nama').value = m.nama_mapel || '';
+            document.getElementById('edit-mapel-kelompok').value = m.kelompok || 'Wajib A';
+            document.getElementById('edit-mapel-urutan').value = m.urutan ?? 1;
+            bukaModal('modal-edit-mapel');
+        }
+
+        async function simpanEditMapel(e) {
+            e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
+            const id = document.getElementById('edit-mapel-id').value;
+            const payload = {
+                kode_mapel: document.getElementById('edit-mapel-kode').value.trim().toUpperCase(),
+                nama_mapel: document.getElementById('edit-mapel-nama').value.trim(),
+                kelompok: document.getElementById('edit-mapel-kelompok').value,
+                urutan: parseInt(document.getElementById('edit-mapel-urutan').value, 10) || 1
+            };
+
+            const { error } = await db.from('mata_pelajaran').update(payload).eq('id', id);
+            if (!error) {
+                tutupModal('modal-edit-mapel');
+                tampilNotif('Mata pelajaran berhasil diperbarui!');
+                await loadDataMapel();
+            } else {
+                tampilNotif('Gagal mengedit mapel: ' + error.message);
+            }
         }
 
         function populateSelectMapelGuru() {
@@ -995,13 +1056,21 @@
             });
         }
 
+        // ================= SISWA (EDIT + HAPUS MASSAL CENTANG) =================
         async function loadDataSiswa() {
             if (!db) return;
             const { data } = await db.from('siswa').select('*').order('nama_siswa', { ascending: true });
             globalSiswa = data || [];
+
+            const checkAll = document.getElementById('check-all-siswa');
+            if (checkAll) checkAll.checked = false;
+
             const tbody = document.getElementById('tbody-siswa');
             tbody.innerHTML = globalSiswa.map(s => `
                 <tr>
+                    <td class="p-2.5 border text-center">
+                        <input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 accent-emerald-700 cursor-pointer">
+                    </td>
                     <td class="p-2.5 border font-mono text-xs">${s.nisn}</td>
                     <td class="p-2.5 border font-semibold">${s.nama_siswa}</td>
                     <td class="p-2.5 border">${s.kelas || '-'}</td>
@@ -1010,11 +1079,16 @@
                         <span class="px-2 py-0.5 rounded text-xs font-bold ${s.status_lulus === 'LULUS' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${s.status_lulus}</span>
                     </td>
                     <td class="p-2.5 border text-center space-x-2">
-                        <button type="button" onclick='editSiswaModal(${JSON.stringify(s)})' class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
+                        <button type="button" onclick="editSiswaById('${s.id}')" class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
                         <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
                     </td>
                 </tr>
             `).join('');
+        }
+
+        function editSiswaById(id) {
+            const s = globalSiswa.find(item => String(item.id) === String(id));
+            if (s) bukaModalTambahSiswa(s);
         }
 
         function bukaModalTambahSiswa(siswa = null) {
@@ -1037,8 +1111,6 @@
             document.getElementById('form-siswa-status').value = siswa?.status_lulus || 'LULUS';
             bukaModal('modal-tambah-siswa');
         }
-
-        function editSiswaModal(siswa) { bukaModalTambahSiswa(siswa); }
 
         async function simpanSiswaManual(e) {
             e.preventDefault();
@@ -1118,24 +1190,56 @@
             });
         }
 
-        function bukaModalTambahGuru() {
+        // ================= GURU (TAMBAH, EDIT, HAPUS CENTANG) =================
+        function bukaModalTambahGuru(guru = null) {
             populateSelectMapelGuru();
-            document.getElementById('form-guru-nip').value = '';
-            document.getElementById('form-guru-nama').value = '';
-            document.getElementById('form-guru-jabatan').value = '';
-            document.getElementById('form-guru-mapel-select').value = '';
-            document.getElementById('form-guru-mapel-custom').value = '';
-            document.getElementById('form-guru-mapel-custom').classList.add('hidden');
+            document.getElementById('judul-modal-guru').innerText = guru ? 'Edit Data Guru' : 'Tambah Data Guru Manual';
+            document.getElementById('form-guru-id').value = guru?.id || '';
+            document.getElementById('form-guru-nip').value = guru?.nip || '';
+            document.getElementById('form-guru-nama').value = guru?.nama_guru || '';
+            document.getElementById('form-guru-jabatan').value = guru?.jabatan || '';
+
+            const select = document.getElementById('form-guru-mapel-select');
+            const customInp = document.getElementById('form-guru-mapel-custom');
+            const mapelVal = guru?.mapel_diampu || '';
+
+            if (!mapelVal) {
+                select.value = '';
+                customInp.value = '';
+                customInp.classList.add('hidden');
+                customInp.required = false;
+            } else {
+                const adaDiDaftar = Array.from(select.options).some(opt => opt.value === mapelVal);
+                if (adaDiDaftar) {
+                    select.value = mapelVal;
+                    customInp.value = '';
+                    customInp.classList.add('hidden');
+                    customInp.required = false;
+                } else {
+                    select.value = '__MANUAL__';
+                    customInp.value = mapelVal;
+                    customInp.classList.remove('hidden');
+                    customInp.required = true;
+                }
+            }
+
             bukaModal('modal-tambah-guru');
+        }
+
+        function editGuruById(id) {
+            const g = globalGuru.find(item => String(item.id) === String(id));
+            if (g) bukaModalTambahGuru(g);
         }
 
         async function loadDataGuru() {
             if (!db) return;
             const { data } = await db.from('guru').select('*').order('nama_guru', { ascending: true });
+            globalGuru = data || [];
+
             const checkAll = document.getElementById('check-all-guru');
             if (checkAll) checkAll.checked = false;
 
-            document.getElementById('tbody-guru').innerHTML = (data || []).map(g => `
+            document.getElementById('tbody-guru').innerHTML = globalGuru.map(g => `
                 <tr>
                     <td class="p-2.5 border text-center">
                         <input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 accent-emerald-700 cursor-pointer">
@@ -1144,7 +1248,8 @@
                     <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
                     <td class="p-2.5 border">${g.jabatan || '-'}</td>
                     <td class="p-2.5 border">${g.mapel_diampu || '-'}</td>
-                    <td class="p-2.5 border text-center">
+                    <td class="p-2.5 border text-center space-x-2">
+                        <button type="button" onclick="editGuruById('${g.id}')" class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
                         <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
                     </td>
                 </tr>
@@ -1155,6 +1260,7 @@
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
 
+            const id = document.getElementById('form-guru-id').value;
             const selectVal = document.getElementById('form-guru-mapel-select').value;
             const customVal = document.getElementById('form-guru-mapel-custom').value.trim();
             const mapelDiampu = selectVal === '__MANUAL__' ? customVal : selectVal;
@@ -1165,8 +1271,18 @@
                 jabatan: document.getElementById('form-guru-jabatan').value.trim(),
                 mapel_diampu: mapelDiampu
             };
-            const { error } = await db.from('guru').insert(payload);
-            if (!error) { e.target.reset(); tutupModal('modal-tambah-guru'); loadDataGuru(); } else tampilNotif(error.message);
+
+            const res = id
+                ? await db.from('guru').update(payload).eq('id', id)
+                : await db.from('guru').insert(payload);
+
+            if (!res.error) {
+                tutupModal('modal-tambah-guru');
+                tampilNotif(id ? 'Data guru berhasil diperbarui!' : 'Data guru berhasil ditambahkan!');
+                loadDataGuru();
+            } else {
+                tampilNotif(res.error.message);
+            }
         }
 
         function downloadTemplateGuru() {
@@ -1191,6 +1307,7 @@
             });
         }
 
+        // ================= KELOLA ADMIN =================
         async function loadDataAdmins() {
             if (!db) return;
             const { data } = await db.from('admins').select('id, username, nama_lengkap');
