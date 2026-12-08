@@ -1280,120 +1280,153 @@
             }
         }
 
+       async function ubahGambarKeDataURL(imgEl) {
+            if (!imgEl) return '';
+            const src = (imgEl.getAttribute('src') || '').trim();
+            if (!src) return '';
+            if (src.startsWith('data:')) return src;
+
+            try {
+                const resp = await fetch(src, { mode: 'cors', cache: 'no-cache' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const blob = await resp.blob();
+                return await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            } catch (_) {
+                return '';
+            }
+        }
+
         async function downloadPDFSKL() {
             if (sedangUnduhSKL) return;
             if (typeof window.html2pdf !== 'function') {
-                tampilNotif('Pustaka html2pdf belum termuat. Periksa koneksi internet atau gunakan cetak browser.');
+                tampilNotif('Pustaka html2pdf belum termuat. Silakan muat ulang halaman atau gunakan cetak browser.');
                 return;
             }
 
-            const element = document.getElementById('area-skl');
+            const sumber = document.getElementById('area-skl');
             const siswa = JSON.parse(sessionStorage.getItem('siswa_session') || '{}');
             const btn = document.getElementById('btn-download-skl');
-            if (!element || !siswa.nisn) return;
+            if (!sumber || !siswa.nisn) return;
 
             sedangUnduhSKL = true;
             const labelAsli = btn ? btn.innerHTML : '';
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin text-red-600"></i> Menyiapkan PDF (1 Halaman)...';
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin text-red-600"></i> Mengunduh PDF...';
             }
 
-            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
-                await loadProfilMadrasah();
-            }
-
-            const tglTtdEl = document.getElementById('skl-tanggal-ttd');
-            const kepalaEl = document.getElementById('skl-kepala');
-            const nipKepalaEl = document.getElementById('skl-nip-kepala');
-            if (tglTtdEl) tglTtdEl.innerText = globalProfil.tanggal_pengumuman || '-';
-            if (kepalaEl) kepalaEl.innerText = globalProfil.kepala_madrasah || '-';
-            if (nipKepalaEl) nipKepalaEl.innerText = globalProfil.nip_kepala || '-';
-
-            const logoEl = document.getElementById('skl-logo');
-            const srcLogoSemula = logoEl ? logoEl.getAttribute('src') : '';
-            await siapkanLogoUntukPDF(logoEl);
-
-            const wrapper = element.parentElement;
-            const prevScrollLeft = wrapper ? wrapper.scrollLeft : 0;
-            const prevWindowScrollX = window.scrollX;
-            if (wrapper) wrapper.scrollLeft = 0;
-            window.scrollTo(0, window.scrollY);
-
-            element.classList.add('skl-pdf-mode');
-            await new Promise(resolve => requestAnimationFrame(resolve));
-            await new Promise(resolve => requestAnimationFrame(resolve));
-
-            const lebarTetapPx = 720;
-            const namaAman = String(siswa.nama_siswa || 'Siswa')
-                .replace(/[^a-zA-Z0-9_-]+/g, '_')
-                .replace(/^_+|_+$/g, '');
-            const namaFile = `SKL_${siswa.nisn}_${namaAman}.pdf`;
-
-            const opt = {
-                margin: [6, 8, 6, 8],
-                filename: namaFile,
-                image: { type: 'jpeg', quality: 0.96 },
-                html2canvas: {
-                    scale: 1.8,
-                    useCORS: true,
-                    allowTaint: false,
-                    logging: false,
-                    x: 0,
-                    y: 0,
-                    scrollX: 0,
-                    scrollY: 0,
-                    width: lebarTetapPx,
-                    windowWidth: lebarTetapPx + 40
-                },
-                jsPDF: {
-                    unit: 'mm',
-                    format: 'a4',
-                    orientation: 'portrait'
-                },
-                pagebreak: { mode: ['avoid-all'] }
-            };
+            let hostSementara = null;
 
             try {
-                const worker = window.html2pdf().set(opt).from(element).toPdf();
-                const pdf = await worker.get('pdf');
-
-                const totalHalaman = pdf.internal.getNumberOfPages();
-                if (totalHalaman > 1) {
-                    const canvas = await worker.get('canvas');
-                    const imgData = canvas.toDataURL('image/jpeg', 0.96);
-                    const pageW = pdf.internal.pageSize.getWidth() - 16;
-                    const pageH = pdf.internal.pageSize.getHeight() - 12;
-                    const ratio = canvas.width / canvas.height;
-
-                    let renderW = pageW;
-                    let renderH = renderW / ratio;
-                    if (renderH > pageH) {
-                        renderH = pageH;
-                        renderW = renderH * ratio;
-                    }
-                    const offsetX = 8 + (pageW - renderW) / 2;
-                    const offsetY = 6;
-
-                    while (pdf.internal.getNumberOfPages() > 1) {
-                        pdf.deletePage(pdf.internal.getNumberOfPages());
-                    }
-                    pdf.setPage(1);
-                    pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
+                if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
+                    await loadProfilMadrasah();
                 }
 
-                await worker.save();
+                // Pastikan teks tanda tangan pada sumber mutakhir sebelum dikloning
+                const tglTtdEl = document.getElementById('skl-tanggal-ttd');
+                const kepalaEl = document.getElementById('skl-kepala');
+                const nipKepalaEl = document.getElementById('skl-nip-kepala');
+                if (tglTtdEl) tglTtdEl.innerText = globalProfil.tanggal_pengumuman || '-';
+                if (kepalaEl) kepalaEl.innerText = globalProfil.kepala_madrasah || '-';
+                if (nipKepalaEl) nipKepalaEl.innerText = globalProfil.nip_kepala || '-';
+
+                // Buat wadah kloning terisolasi agar tidak terpengaruh scroll atau lebar layar
+                hostSementara = document.createElement('div');
+                hostSementara.style.position = 'fixed';
+                hostSementara.style.left = '-10000px';
+                hostSementara.style.top = '0';
+                hostSementara.style.width = '760px';
+                hostSementara.style.background = '#ffffff';
+                hostSementara.style.zIndex = '-1';
+                hostSementara.style.pointerEvents = 'none';
+
+                const klon = sumber.cloneNode(true);
+                klon.removeAttribute('id');
+                klon.classList.remove('skl-pdf-mode');
+                klon.style.position = 'static';
+                klon.style.width = '740px';
+                klon.style.minWidth = '740px';
+                klon.style.maxWidth = '740px';
+                klon.style.margin = '0 auto';
+                klon.style.padding = '16px 22px';
+                klon.style.border = 'none';
+                klon.style.overflow = 'visible';
+                klon.style.background = '#ffffff';
+                klon.style.color = '#000000';
+                klon.style.fontFamily = "'Times New Roman', Times, serif";
+                klon.style.fontSize = '12.5px';
+                klon.style.lineHeight = '1.35';
+
+                // Sembunyikan watermark absolut agar tidak tumpang tindih dengan teks tabel
+                klon.querySelectorAll('#skl-stempel-status, [id^="skl-stempel-status"]').forEach(el => {
+                    el.remove();
+                });
+
+                // Konversi logo ke data URL agar aman dari blokir CORS saat render kanvas
+                const logoKlon = klon.querySelector('img');
+                if (logoKlon) {
+                    const dataUrlLogo = await ubahGambarKeDataURL(logoKlon);
+                    if (dataUrlLogo) {
+                        logoKlon.setAttribute('src', dataUrlLogo);
+                        logoKlon.style.display = 'inline-block';
+                    } else {
+                        logoKlon.remove();
+                    }
+                }
+
+                // Cegah baris tabel terpotong di tengah baris
+                klon.querySelectorAll('tr').forEach(tr => {
+                    tr.style.breakInside = 'avoid';
+                    tr.style.pageBreakInside = 'avoid';
+                });
+
+                hostSementara.appendChild(klon);
+                document.body.appendChild(hostSementara);
+
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                await new Promise(resolve => requestAnimationFrame(resolve));
+
+                const namaAman = String(siswa.nama_siswa || 'Siswa')
+                    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                    .replace(/^_+|_+$/g, '');
+                const namaFile = `SKL_${siswa.nisn}_${namaAman}.pdf`;
+
+                const opt = {
+                    margin: [8, 8, 8, 8],
+                    filename: namaFile,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: {
+                        scale: 1.5,
+                        useCORS: true,
+                        allowTaint: false,
+                        logging: false,
+                        backgroundColor: '#ffffff',
+                        scrollX: 0,
+                        scrollY: 0,
+                        width: 740,
+                        windowWidth: 760
+                    },
+                    jsPDF: {
+                        unit: 'mm',
+                        format: 'a4',
+                        orientation: 'portrait'
+                    },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                };
+
+                await window.html2pdf().set(opt).from(klon).save();
             } catch (err) {
-                console.error('Gagal membuat PDF SKL:', err);
-                tampilNotif('Gagal mengunduh PDF SKL. Silakan coba lagi atau gunakan cetak browser.');
+                console.error('Gagal mengunduh PDF SKL:', err);
+                tampilNotif('Gagal mengunduh file PDF SKL. Silakan coba lagi.');
             } finally {
-                element.classList.remove('skl-pdf-mode');
-                if (logoEl && srcLogoSemula) {
-                    logoEl.style.display = '';
-                    logoEl.src = srcLogoSemula;
+                if (hostSementara && hostSementara.parentNode) {
+                    hostSementara.parentNode.removeChild(hostSementara);
                 }
-                if (wrapper) wrapper.scrollLeft = prevScrollLeft;
-                window.scrollTo(prevWindowScrollX, window.scrollY);
                 sedangUnduhSKL = false;
                 if (btn) {
                     btn.disabled = false;
