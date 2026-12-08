@@ -62,7 +62,6 @@
             font-size: 12px;
             line-height: 1.3;
         }
-        }
         #area-skl.skl-pdf-mode h2 {
             font-size: 17px;
             line-height: 1.2;
@@ -168,8 +167,8 @@
                             <i class="fas fa-search"></i> Cek Status Kelulusan
                         </button>
                     </form>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN Anda Benar.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Catatan :  Dilarang Kompoi, Mencoret-Coret Baju, Kalau Ketahuan Kami Akan Tindak Tegas.</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Catatan : Jangan Ada Siswa yang Kompi Menggunakan Sepeda Motor, Mencoret-coret Baju, kalau Ada yang Melanggar dan ketahuan Kami Tindak Tegas.</p>
                 </div>
             </div>
         </section>
@@ -218,7 +217,7 @@
                 <p class="text-sm uppercase tracking-widest opacity-90">Keterangan Kelulusan Tahun Pelajaran <span id="ket-tp"></span></p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
                 <p id="deskripsi-status-lulus" class="text-sm opacity-95 max-w-xl mx-auto">
-                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
+                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
                 </p>
                 <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="mt-5 bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-3 rounded-full shadow inline-flex items-center gap-2 transition cursor-pointer">
                     <i class="fas fa-file-pdf text-red-600"></i> Download Surat Keterangan Lulus (SKL)
@@ -1244,10 +1243,12 @@
             });
 
             document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
-            document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '............................., ....................';
-            document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '(Nama Kepala Madrasah)';
+            document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '-';
+            document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
-        }async function downloadPDFSKL() {
+        }
+
+        async function downloadPDFSKL() {
             if (sedangUnduhSKL) return;
             const element = document.getElementById('area-skl');
             const siswa = JSON.parse(sessionStorage.getItem('siswa_session') || '{}');
@@ -1261,7 +1262,6 @@
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin text-red-600"></i> Menyiapkan PDF (1 Halaman)...';
             }
 
-            // Pastikan data profil termuat dan teks tanda tangan terisi
             if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
                 await loadProfilMadrasah();
             }
@@ -1300,9 +1300,7 @@
                 });
 
                 const imgData = canvas.toDataURL('image/jpeg', 0.96);
-                const { jsPDF } = window.jspdf || (window.html2pdf && window.html2pdf.jsPDF ? { jsPDF: window.html2pdf.jsPDF } : {});
 
-                // Gunakan jsPDF dari html2pdf worker agar tidak bergantung variabel global terpisah
                 const worker = html2pdf().set({
                     margin: [6, 8, 6, 8],
                     filename: `SKL_${siswa.nisn}_${namaAman}.pdf`,
@@ -1311,14 +1309,13 @@
                 }).from(element).toPdf();
 
                 const pdf = await worker.get('pdf');
-                const pageWidth = pdf.internal.pageSize.getWidth() - 16;  // margin kiri+kanan 8mm
-                const pageHeight = pdf.internal.pageSize.getHeight() - 12; // margin atas+bawah 6mm
+                const pageWidth = pdf.internal.pageSize.getWidth() - 16;
+                const pageHeight = pdf.internal.pageSize.getHeight() - 12;
 
                 const imgRatio = canvas.width / canvas.height;
                 let renderW = pageWidth;
                 let renderH = renderW / imgRatio;
 
-                // Jika tinggi melebihi area cetak 1 halaman A4, kecilkan proporsional agar muat 1 halaman penuh
                 if (renderH > pageHeight) {
                     renderH = pageHeight;
                     renderW = renderH * imgRatio;
@@ -1327,12 +1324,10 @@
                 const offsetX = 8 + (pageWidth - renderW) / 2;
                 const offsetY = 6;
 
-                // Bersihkan halaman tambahan jika sempat terbentuk, lalu gambar 1 halaman utuh
                 while (pdf.internal.getNumberOfPages() > 1) {
                     pdf.deletePage(pdf.internal.getNumberOfPages());
                 }
 
-                // Ganti isi halaman 1 dengan gambar canvas yang sudah diskalakan pas 1 halaman
                 const blankPdf = new pdf.constructor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
                 blankPdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
                 blankPdf.save(`SKL_${siswa.nisn}_${namaAman}.pdf`);
