@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pengumuman Kelulusan & SKL Madrasah</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- SheetJS (untuk Import Excel/CSV) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- html2pdf (untuk Download SKL PDF langsung) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .skl-font { font-family: 'Times New Roman', Times, serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #skl-document, #skl-document * { visibility: visible; }
+      #skl-document { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 15mm; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-emerald-50/40 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <nav class="bg-emerald-800 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <img id="nav-logo" src="" alt="Logo" class="w-10 h-10 object-contain bg-white rounded-full p-1">
+        <div>
+          <h1 id="nav-madrasah" class="font-bold text-sm md:text-base leading-tight">MADRASAH</h1>
+          <p class="text-xs text-emerald-200">Portal Pengumuman Kelulusan & E-SKL</p>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="switchView('portal')" id="btn-view-portal" class="px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium bg-emerald-600 hover:bg-emerald-500 transition">
+          Cek Kelulusan
+        </button>
+        <button onclick="openAdminModal()" id="btn-view-admin" class="px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-600 transition flex items-center gap-1.5">
+          <i data-lucide="settings" class="w-4 h-4"></i> Admin
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- ==================== VIEW 1: PORTAL CEK KELULUSAN SISWA ==================== -->
+    <div id="view-portal" class="space-y-8">
+      <!-- Form Pencarian -->
+      <div class="max-w-md mx-auto bg-white rounded-2xl shadow-lg border border-emerald-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-700 to-teal-700 p-6 text-white text-center">
+          <img id="hero-logo" src="" alt="Logo Madrasah" class="w-20 h-20 mx-auto mb-3 object-contain bg-white rounded-2xl p-2 shadow">
+          <h2 id="hero-madrasah" class="font-bold text-lg uppercase tracking-wide">MEMUAT DATA...</h2>
+          <p class="text-emerald-100 text-xs mt-1">Masukkan NISN dan Tanggal Lahir untuk melihat hasil kelulusan & mengunduh SKL</p>
+        </div>
+        <form onsubmit="cekKelulusan(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nomor Induk Siswa Nasional (NISN)</label>
+            <input type="text" id="input-nisn" required placeholder="Contoh: 0081234567" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tanggal Lahir</label>
+            <input type="date" id="input-tgllahir" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl shadow transition flex justify-center items-center gap-2">
+            <i data-lucide="search" class="w-4 h-4"></i> Cek Status Kelulusan
+          </button>
+        </form>
+      </div>
+
+      <!-- Hasil Pencarian & Preview SKL -->
+      <div id="hasil-container" class="hidden space-y-6">
+        <!-- Banner Status -->
+        <div id="status-banner" class="max-w-3xl mx-auto p-6 rounded-2xl text-center shadow-md border"></div>
+
+        <!-- Toolbar Aksi SKL -->
+        <div class="max-w-3xl mx-auto flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <span class="text-sm font-semibold text-slate-700">Dokumen Surat Keterangan Lulus (SKL)</span>
+          <div class="flex gap-2">
+            <button onclick="downloadPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i> Download SKL (PDF)
+            </button>
+            <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak
+            </button>
+          </div>
+        </div>
+
+        <!-- Dokumen SKL Resmi (A4 Layout) -->
+        <div class="overflow-x-auto pb-8">
+          <div id="skl-document" class="skl-font bg-white w-[210mm] min-h-[297mm] mx-auto p-[15mm] shadow-xl border border-slate-200 text-black text-[11pt] leading-snug">
+            <!-- Kop Surat -->
+            <div class="flex items-center border-b-[3px] border-double border-black pb-3 mb-4">
+              <img id="skl-logo" src="" class="w-20 h-20 object-contain mr-4">
+              <div class="text-center flex-grow">
+                <p class="text-[11pt] font-bold uppercase">KEMENTERIAN AGAMA REPUBLIK INDONESIA</p>
+                <h1 id="skl-nama-madrasah" class="text-[14pt] font-bold uppercase">NAMA MADRASAH</h1>
+                <p id="skl-nsm-npsn" class="text-[9.5pt]">NSM: - | NPSN: -</p>
+                <p id="skl-alamat" class="text-[9.5pt] italic">Alamat Madrasah</p>
+              </div>
+            </div>
+
+            <!-- Judul Surat -->
+            <div class="text-center my-4">
+              <h2 class="text-[12pt] font-bold underline uppercase">SURAT KETERANGAN LULUS</h2>
+              <p id="skl-nomor" class="text-[10.5pt]">Nomor: -</p>
+            </div>
+
+            <!-- Pembuka -->
+            <p class="mb-3 text-justify">
+              Yang bertanda tangan di bawah ini, Kepala <span class="skl-nama-madrasah-inline font-bold"></span> menerangkan dengan sesungguhnya bahwa:
+            </p>
+
+            <!-- Biodata Siswa -->
+            <table class="w-full mb-3 text-[10.5pt]">
+              <tr><td class="w-48 py-0.5">Nama Lengkap</td><td class="w-4">:</td><td id="skl-siswa-nama" class="font-bold uppercase"></td></tr>
+              <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td id="skl-siswa-ttl"></td></tr>
+              <tr><td class="py-0.5">NIS / NISN</td><td>:</td><td id="skl-siswa-nisn"></td></tr>
+              <tr><td class="py-0.5">Kelas / Program</td><td>:</td><td id="skl-siswa-kelas"></td></tr>
+              <tr><td class="py-0.5">Nama Orang Tua / Wali</td><td>:</td><td id="skl-siswa-ortu"></td></tr>
+            </table>
+
+            <p class="mb-2 text-justify">
+              Berdasarkan hasil Rapat Dewan Guru tentang Penentuan Kelulusan Tahun Pelajaran 2025/2026 serta mengacu pada kriteria kelulusan yang berlaku, peserta didik tersebut di atas dinyatakan:
+            </p>
+
+            <!-- Kotak Status Kelulusan -->
+            <div class="border-2 border-black py-2 px-4 text-center my-3 bg-gray-50">
+              <span id="skl-status-text" class="text-[14pt] font-bold tracking-widest uppercase">LULUS</span>
+            </div>
+
+            <p class="mb-2">Dengan daftar nilai rata-rata hasil ujian madrasah sebagai berikut:</p>
+
+            <!-- Tabel Nilai -->
+            <table class="w-full border-collapse border border-black text-[10pt] mb-4">
+              <thead>
+                <tr class="bg-gray-100">
+                  <th class="border border-black px-2 py-1 w-10 text-center">No</th>
+                  <th class="border border-black px-2 py-1 text-left">Mata Pelajaran</th>
+                  <th class="border border-black px-2 py-1 w-24 text-center">Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="skl-tabel-nilai"></tbody>
+              <tfoot>
+                <tr class="font-bold bg-gray-50">
+                  <td colspan="2" class="border border-black px-2 py-1 text-right">Rata-Rata Nilai</td>
+                  <td id="skl-rata-rata" class="border border-black px-2 py-1 text-center">0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <p class="mb-6 text-justify text-[10pt]">
+              Surat Keterangan Lulus ini berlaku sementara sampai diterbitkannya Ijazah asli. Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya.
+            </p>
+
+            <!-- Tanda Tangan -->
+            <div class="flex justify-end mt-6">
+              <div class="w-64 text-left text-[10.5pt]">
+                <p><span id="skl-kota">Bagik Papan</span>, <span id="skl-tanggal">05 Mei 2026</span></p>
+                <p>Kepala Madrasah,</p>
+                <div class="h-16"></div>
+                <p id="skl-kepala" class="font-bold underline">Nama Kepala Madrasah</p>
+                <p id="skl-nip-kepala">NIP. -</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: DASHBOARD ADMIN ==================== -->
+    <div id="view-admin" class="hidden space-y-6">
+      <div class="flex flex-wrap justify-between items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-emerald-100">
+        <div>
+          <h2 class="text-xl font-bold text-emerald-900">Panel Administrator Madrasah</h2>
+          <p class="text-xs text-slate-500">Kelola identitas madrasah, logo, data siswa, nilai, mata pelajaran, dan data guru.</p>
+        </div>
+        <button onclick="switchView('portal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">
+          Kembali ke Portal Siswa
+        </button>
+      </div>
+
+      <!-- Tab Navigasi Admin -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+        <button onclick="switchTab('identitas')" id="tab-identitas" class="admin-tab px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white">1. Identitas & Logo</button>
+        <button onclick="switchTab('mapel')" id="tab-mapel" class="admin-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-emerald-50">2. Mata Pelajaran</button>
+        <button onclick="switchTab('siswa')" id="tab-siswa" class="admin-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-emerald-50">3. Data Siswa & Nilai</button>
+        <button onclick="switchTab('guru')" id="tab-guru" class="admin-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-emerald-50">4. Data Guru</button>
+      </div>
+
+      <!-- TAB 1: IDENTITAS MADRASAH & LOGO -->
+      <div id="panel-identitas" class="admin-panel bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <form onsubmit="simpanIdentitas(event)" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="md:col-span-2 flex items-center gap-5 p-4 bg-emerald-50/70 rounded-xl border border-emerald-200">
+            <img id="preview-logo-admin" src="" class="w-20 h-20 object-contain bg-white rounded-xl p-2 border">
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-emerald-900">Upload Logo Madrasah (PNG/JPG)</label>
+              <input type="file" id="upload-logo-file" accept="image/*" onchange="uploadLogoMadrasah(event)" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800">
+              <p id="upload-status" class="text-xs text-slate-500">Logo akan otomatis tersimpan ke Supabase Storage.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah</label>
+            <input type="text" id="edit-nama-madrasah" required class="w-full px-3 py-2 border rounded-lg text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">NSM</label>
+              <input type="text" id="edit-nsm" class="w-full px-3 py-2 border rounded-lg text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">NPSN</label>
+              <input type="text" id="edit-npsn" class="w-full px-3 py-2 border rounded-lg text-sm">
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap Madrasah</label>
+            <input type="text" id="edit-alamat" class="w-full px-3 py-2 border rounded-lg text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor SK Kelulusan (Untuk SKL)</label>
+            <input type="text" id="edit-nomor-sk" class="w-full px-3 py-2 border rounded-lg text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kota/Tempat Surat</label>
+              <input type="text" id="edit-kota-surat" class="w-full px-3 py-2 border rounded-lg text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Surat SKL</label>
+              <input type="text" id="edit-tanggal-surat" class="w-full px-3 py-2 border rounded-lg text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Madrasah (beserta gelar)</label>
+            <input type="text" id="edit-kepala" class="w-full px-3 py-2 border rounded-lg text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Kepala Madrasah</label>
+            <input type="text" id="edit-nip-kepala" class="w-full px-3 py-2 border rounded-lg text-sm">
+          </div>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow">
+              Simpan Perubahan Identitas
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: DATA MATA PELAJARAN -->
+      <div id="panel-mapel" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h3 class="font-bold text-slate-800">Daftar Mata Pelajaran (Tampil di SKL)</h3>
+          <div class="flex gap-2">
+            <button onclick="downloadTemplateExcel('mapel')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Download Template Excel</button>
+            <label class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer">
+              Upload Excel/CSV Mapel
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event, 'mapel')" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <form onsubmit="tambahMapel(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl">
+          <input type="text" id="mapel-kode" placeholder="Kode (cth: INF-1)" required class="px-3 py-2 border rounded-lg text-sm bg-white">
+          <input type="text" id="mapel-nama" placeholder="Nama Mata Pelajaran" required class="px-3 py-2 border rounded-lg text-sm bg-white">
+          <input type="number" id="mapel-urutan" placeholder="No. Urut (1, 2..)" value="1" required class="px-3 py-2 border rounded-lg text-sm bg-white">
+          <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold py-2">+ Tambah Mapel</button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-3">Urutan</th>
+                <th class="p-3">Kode</th>
+                <th class="p-3">Nama Mata Pelajaran</th>
+                <th class="p-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-mapel" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: DATA SISWA & NILAI -->
+      <div id="panel-siswa" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h3 class="font-bold text-slate-800">Database Siswa & Nilai Ujian</h3>
+            <p class="text-xs text-slate-500">Gunakan template Excel untuk mengunggah ratusan siswa beserta nilainya sekaligus.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="downloadTemplateExcel('siswa')" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Template Excel Siswa + Mapel
+            </button>
+            <label class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1">
+              <i data-lucide="upload" class="w-4 h-4"></i> Upload Excel/CSV Siswa
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event, 'siswa')" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-3">NISN</th>
+                <th class="p-3">Nama Siswa</th>
+                <th class="p-3">Tgl Lahir</th>
+                <th class="p-3">Kelas</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-siswa" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: DATA GURU -->
+      <div id="panel-guru" class="admin-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h3 class="font-bold text-slate-800">Database Pendidik & Tenaga Kependidikan</h3>
+          <div class="flex gap-2">
+            <button onclick="downloadTemplateExcel('guru')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Download Template Excel</button>
+            <label class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer">
+              Upload Excel/CSV Guru
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event, 'guru')" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <form onsubmit="tambahGuru(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl">
+          <input type="text" id="guru-nip" placeholder="NIP / NUPTK" class="px-3 py-2 border rounded-lg text-sm bg-white">
+          <input type="text" id="guru-nama" placeholder="Nama Lengkap & Gelar" required class="px-3 py-2 border rounded-lg text-sm bg-white">
+          <input type="text" id="guru-mapel" placeholder="Jabatan / Mapel Diampu" required class="px-3 py-2 border rounded-lg text-sm bg-white">
+          <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold py-2">+ Tambah Guru</button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-3">NIP / NUPTK</th>
+                <th class="p-3">Nama Guru</th>
+                <th class="p-3">Jabatan / Mapel</th>
+                <th class="p-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-guru" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL LOGIN ADMIN SEDERHANA -->
+  <div id="modal-login" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="font-bold text-lg text-slate-800">Login Operator Madrasah</h3>
+      <p class="text-xs text-slate-500">Masukkan PIN Admin untuk mengelola data (Default PIN: <b>123456</b>)</p>
+      <input type="password" id="admin-pin-input" placeholder="Masukkan PIN..." class="w-full px-4 py-2.5 border rounded-xl text-sm">
+      <div class="flex justify-end gap-2">
+        <button onclick="closeAdminModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+        <button onclick="verifyAdminPin()" class="px-4 py-2 text-sm bg-emerald-700 text-white font-semibold rounded-lg">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    &copy; 2026 Sistem Informasi Kelulusan Madrasah. Powered by Supabase & GitHub Pages.
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI SUPABASE (GANTI DENGAN URL & ANON KEY PROYEK ANDA)
+    // =========================================================================
+    const SUPABASE_URL = 'https://hlderwdyrbmqujywazgx.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_1nDByTor7SRicIRkSDMe8g_8z3Q3xi8';
+    const ADMIN_PIN = '123456'; // Ubah PIN admin di sini
+    // =========================================================================
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let stateIdentitas = {};
+    let stateMapel = [];
+    let stateSiswa = [];
+    let stateGuru = [];
+
+    // Inisialisasi awal saat halaman dibuka
+    document.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      await loadAllData();
+    });
+
+    async function loadAllData() {
+      // Load Identitas
+      const { data: idData } = await db.from('identitas_madrasah').select('*').eq('id', 1).single();
+      if (idData) {
+        stateIdentitas = idData;
+        renderIdentitasUI();
+      }
+      // Load Mapel
+      const { data: mapelData } = await db.from('mata_pelajaran').select('*').order('urutan', { ascending: true });
+      stateMapel = mapelData || [];
+      renderTabelMapel();
+
+      // Load Siswa
+      const { data: siswaData } = await db.from('data_siswa').select('*').order('nama_siswa', { ascending: true });
+      stateSiswa = siswaData || [];
+      renderTabelSiswa();
+
+      // Load Guru
+      const { data: guruData } = await db.from('data_guru').select('*').order('nama_guru', { ascending: true });
+      stateGuru = guruData || [];
+      renderTabelGuru();
+    }
+
+    function renderIdentitasUI() {
+      const id = stateIdentitas;
+      document.getElementById('nav-logo').src = id.logo_url;
+      document.getElementById('hero-logo').src = id.logo_url;
+      document.getElementById('skl-logo').src = id.logo_url;
+      document.getElementById('preview-logo-admin').src = id.logo_url;
+
+      document.getElementById('nav-madrasah').textContent = id.nama_madrasah;
+      document.getElementById('hero-madrasah').textContent = id.nama_madrasah;
+      document.getElementById('skl-nama-madrasah').textContent = id.nama_madrasah;
+      document.querySelectorAll('.skl-nama-madrasah-inline').forEach(el => el.textContent = id.nama_madrasah);
+
+      document.getElementById('skl-nsm-npsn').textContent = `NSM: ${id.nsm} | NPSN: ${id.npsn}`;
+      document.getElementById('skl-alamat').textContent = id.alamat;
+      document.getElementById('skl-nomor').textContent = `Nomor: ${id.nomor_sk}`;
+      document.getElementById('skl-kota').textContent = id.kota_surat;
+      document.getElementById('skl-tanggal').textContent = id.tanggal_surat;
+      document.getElementById('skl-kepala').textContent = id.kepala_madrasah;
+      document.getElementById('skl-nip-kepala').textContent = `NIP. ${id.nip_kepala}`;
+
+      // Isi form edit admin
+      document.getElementById('edit-nama-madrasah').value = id.nama_madrasah;
+      document.getElementById('edit-nsm').value = id.nsm;
+      document.getElementById('edit-npsn').value = id.npsn;
+      document.getElementById('edit-alamat').value = id.alamat;
+      document.getElementById('edit-nomor-sk').value = id.nomor_sk;
+      document.getElementById('edit-kota-surat').value = id.kota_surat;
+      document.getElementById('edit-tanggal-surat').value = id.tanggal_surat;
+      document.getElementById('edit-kepala').value = id.kepala_madrasah;
+      document.getElementById('edit-nip-kepala').value = id.nip_kepala;
+    }
+
+    // ==================== PORTAL SISWA & CETAK SKL ====================
+    async function cekKelulusan(e) {
+      e.preventDefault();
+      const nisn = document.getElementById('input-nisn').value.trim();
+      const tgl = document.getElementById('input-tgllahir').value;
+
+      const { data: siswa, error } = await db
+        .from('data_siswa')
+        .select('*')
+        .eq('nisn', nisn)
+        .eq('tanggal_lahir', tgl)
+        .single();
+
+      if (error || !siswa) {
+        alert('Data tidak ditemukan! Pastikan NISN dan Tanggal Lahir sesuai.');
+        document.getElementById('hasil-container').classList.add('hidden');
+        return;
+      }
+
+      // Tampilkan hasil
+      const container = document.getElementById('hasil-container');
+      const banner = document.getElementById('status-banner');
+      const isLulus = siswa.status_lulus.toUpperCase() === 'LULUS';
+
+      banner.className = `max-w-3xl mx-auto p-6 rounded-2xl text-center shadow-md border ${
+        isLulus ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'
+      }`;
+      banner.innerHTML = `
+        <p class="text-xs uppercase font-bold tracking-wider mb-1">Hasil Keputusan Rapat Dewan Guru</p>
+        <h3 class="text-2xl font-extrabold">${siswa.nama_siswa}</h3>
+        <p class="text-sm mb-3">NISN: ${siswa.nisn} | Kelas: ${siswa.kelas || '-'}</p>
+        <div class="inline-block px-6 py-2 rounded-full font-bold text-lg ${
+          isLulus ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+        }">DINYATAKAN: ${siswa.status_lulus.toUpperCase()}</div>
+      `;
+
+      // Isi Data SKL
+      document.getElementById('skl-siswa-nama').textContent = siswa.nama_siswa;
+      document.getElementById('skl-siswa-ttl').textContent = `${siswa.tempat_lahir || '-'}, ${formatTanggalIndo(siswa.tanggal_lahir)}`;
+      document.getElementById('skl-siswa-nisn').textContent = `${siswa.nis || '-'} / ${siswa.nisn}`;
+      document.getElementById('skl-siswa-kelas').textContent = siswa.kelas || '-';
+      document.getElementById('skl-siswa-ortu').textContent = siswa.nama_ortu || '-';
+      document.getElementById('skl-status-text').textContent = siswa.status_lulus.toUpperCase();
+
+      // Render Tabel Nilai sesuai daftar Mapel
+      const tbody = document.getElementById('skl-tabel-nilai');
+      tbody.innerHTML = '';
+      let totalNilai = 0;
+      let jumlahMapel = 0;
+      const nilaiObj = siswa.nilai_mapel || {};
+
+      stateMapel.forEach((m, index) => {
+        const nilai = nilaiObj[m.kode_mapel] !== undefined ? Number(nilaiObj[m.kode_mapel]) : 0;
+        if (nilai > 0) {
+          totalNilai += nilai;
+          jumlahMapel++;
+        }
+        tbody.innerHTML += `
+          <tr>
+            <td class="border border-black px-2 py-1 text-center">${index + 1}</td>
+            <td class="border border-black px-2 py-1">${m.nama_mapel}</td>
+            <td class="border border-black px-2 py-1 text-center">${nilai > 0 ? nilai : '-'}</td>
+          </tr>
+        `;
+      });
+
+      const rataRata = jumlahMapel > 0 ? (totalNilai / jumlahMapel).toFixed(2) : '0.00';
+      document.getElementById('skl-rata-rata').textContent = rataRata;
+
+      container.classList.remove('hidden');
+      container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadPDF() {
+      const element = document.getElementById('skl-document');
+      const namaSiswa = document.getElementById('skl-siswa-nama').textContent || 'Siswa';
+      const opt = {
+        margin: 0,
+        filename: `SKL_${namaSiswa.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return '-';
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const [y, m, d] = dateStr.split('-');
+      return `${parseInt(d)} ${bulan[parseInt(m)-1]} ${y}`;
+    }
+
+    // ==================== FUNGSI ADMIN & UPLOAD ====================
+    function openAdminModal() {
+      document.getElementById('modal-login').classList.remove('hidden');
+      document.getElementById('modal-login').classList.add('flex');
+    }
+    function closeAdminModal() {
+      document.getElementById('modal-login').classList.add('hidden');
+      document.getElementById('modal-login').classList.remove('flex');
+    }
+    function verifyAdminPin() {
+      const pin = document.getElementById('admin-pin-input').value;
+      if (pin === ADMIN_PIN) {
+        closeAdminModal();
+        switchView('admin');
+      } else {
+        alert('PIN Salah!');
+      }
+    }
+
+    function switchView(view) {
+      document.getElementById('view-portal').classList.toggle('hidden', view !== 'portal');
+      document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.admin-tab').forEach(t => {
+        t.classList.remove('bg-emerald-700', 'text-white');
+        t.classList.add('bg-white', 'text-slate-600');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.remove('bg-white', 'text-slate-600');
+      activeBtn.classList.add('bg-emerald-700', 'text-white');
+    }
+
+    // Upload Logo ke Supabase Storage
+    async function uploadLogoMadrasah(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('upload-status');
+      statusEl.textContent = 'Mengunggah logo...';
+
+      const fileName = `logo_${Date.now()}_${file.name}`;
+      const { data, error } = await db.storage.from('logo-madrasah').upload(fileName, file);
+
+      if (error) {
+        alert('Gagal upload logo: ' + error.message);
+        statusEl.textContent = 'Gagal mengunggah.';
+        return;
+      }
+
+      const { data: publicUrlData } = db.storage.from('logo-madrasah').getPublicUrl(fileName);
+      const logoUrl = publicUrlData.publicUrl;
+
+      await db.from('identitas_madrasah').update({ logo_url: logoUrl }).eq('id', 1);
+      stateIdentitas.logo_url = logoUrl;
+      renderIdentitasUI();
+      statusEl.textContent = 'Logo berhasil diperbarui!';
+    }
+
+    async function simpanIdentitas(e) {
+      e.preventDefault();
+      const payload = {
+        nama_madrasah: document.getElementById('edit-nama-madrasah').value,
+        nsm: document.getElementById('edit-nsm').value,
+        npsn: document.getElementById('edit-npsn').value,
+        alamat: document.getElementById('edit-alamat').value,
+        nomor_sk: document.getElementById('edit-nomor-sk').value,
+        kota_surat: document.getElementById('edit-kota-surat').value,
+        tanggal_surat: document.getElementById('edit-tanggal-surat').value,
+        kepala_madrasah: document.getElementById('edit-kepala').value,
+        nip_kepala: document.getElementById('edit-nip-kepala').value
+      };
+      const { error } = await db.from('identitas_madrasah').update(payload).eq('id', 1);
+      if (error) alert('Gagal menyimpan: ' + error.message);
+      else {
+        alert('Identitas Madrasah berhasil disimpan!');
+        await loadAllData();
+      }
+    }
+
+    // CRUD Mapel
+    function renderTabelMapel() {
+      const tbody = document.getElementById('tbody-mapel');
+      tbody.innerHTML = stateMapel.map(m => `
+        <tr>
+          <td class="p-3">${m.urutan}</td>
+          <td class="p-3 font-mono text-xs">${m.kode_mapel}</td>
+          <td class="p-3 font-medium">${m.nama_mapel}</td>
+          <td class="p-3 text-right">
+            <button onclick="hapusData('mata_pelajaran', ${m.id})" class="text-rose-600 hover:underline text-xs">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function tambahMapel(e) {
+      e.preventDefault();
+      const payload = {
+        kode_mapel: document.getElementById('mapel-kode').value.trim(),
+        nama_mapel: document.getElementById('mapel-nama').value.trim(),
+        urutan: parseInt(document.getElementById('mapel-urutan').value)
+      };
+      await db.from('mata_pelajaran').insert([payload]);
+      e.target.reset();
+      await loadAllData();
+    }
+
+    // CRUD Siswa
+    function renderTabelSiswa() {
+      const tbody = document.getElementById('tbody-siswa');
+      tbody.innerHTML = stateSiswa.map(s => `
+        <tr>
+          <td class="p-3 font-mono text-xs">${s.nisn}</td>
+          <td class="p-3 font-medium">${s.nama_siswa}</td>
+          <td class="p-3 text-xs">${s.tanggal_lahir}</td>
+          <td class="p-3 text-xs">${s.kelas || '-'}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${s.status_lulus === 'LULUS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status_lulus}</span></td>
+          <td class="p-3 text-right">
+            <button onclick="hapusData('data_siswa', ${s.id})" class="text-rose-600 hover:underline text-xs">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // CRUD Guru
+    function renderTabelGuru() {
+      const tbody = document.getElementById('tbody-guru');
+      tbody.innerHTML = stateGuru.map(g => `
+        <tr>
+          <td class="p-3 font-mono text-xs">${g.nip || '-'}</td>
+          <td class="p-3 font-medium">${g.nama_guru}</td>
+          <td class="p-3 text-xs">${g.mapel_diampu || '-'}</td>
+          <td class="p-3 text-right">
+            <button onclick="hapusData('data_guru', ${g.id})" class="text-rose-600 hover:underline text-xs">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function tambahGuru(e) {
+      e.preventDefault();
+      const payload = {
+        nip: document.getElementById('guru-nip').value.trim(),
+        nama_guru: document.getElementById('guru-nama').value.trim(),
+        mapel_diampu: document.getElementById('guru-mapel').value.trim()
+      };
+      await db.from('data_guru').insert([payload]);
+      e.target.reset();
+      await loadAllData();
+    }
+
+    async function hapusData(table, id) {
+      if (!confirm('Yakin ingin menghapus data ini?')) return;
+      await db.from(table).delete().eq('id', id);
+      await loadAllData();
+    }
+
+    // ==================== IMPORT & TEMPLATE EXCEL ====================
+    function downloadTemplateExcel(jenis) {
+      let rows = [];
+      let filename = '';
+
+      if (jenis === 'mapel') {
+        rows = [{ kode_mapel: 'PAI-1', nama_mapel: 'Al-Quran Hadits', urutan: 1 }];
+        filename = 'Template_Mata_Pelajaran.xlsx';
+      } else if (jenis === 'guru') {
+        rows = [{ nip: '198501012010011001', nama_guru: 'Ahmad, S.Si., Gr.', mapel_diampu: 'Informatika' }];
+        filename = 'Template_Data_Guru.xlsx';
+      } else if (jenis === 'siswa') {
+        // Otomatis membuat kolom nilai berdasarkan Kode Mapel yang ada di database!
+        const contohSiswa = {
+          nisn: '0081234567',
+          nis: '2023001',
+          nama_siswa: 'Muhammad Rizki',
+          tempat_lahir: 'Bagik Papan',
+          tanggal_lahir: '2008-05-17',
+          kelas: 'XII IPA 1',
+          nama_ortu: 'H. Abdullah',
+          status_lulus: 'LULUS'
+        };
+        stateMapel.forEach(m => { contohSiswa[m.kode_mapel] = 88; });
+        rows = [contohSiswa];
+        filename = 'Template_Data_Siswa_dan_Nilai.xlsx';
+      }
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data');
+      XLSX.writeFile(wb, filename);
+    }
+
+    function importExcel(e, jenis) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        const workbook = XLSX.read(evt.target.result, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+        if (jsonData.length === 0) return alert('File kosong!');
+
+        if (jenis === 'mapel') {
+          const formatted = jsonData.map(r => ({
+            kode_mapel: String(r.kode_mapel),
+            nama_mapel: String(r.nama_mapel),
+            urutan: Number(r.urutan || 1)
+          }));
+          await db.from('mata_pelajaran').insert(formatted);
+        } else if (jenis === 'guru') {
+          const formatted = jsonData.map(r => ({
+            nip: String(r.nip || ''),
+            nama_guru: String(r.nama_guru),
+            mapel_diampu: String(r.mapel_diampu || '')
+          }));
+          await db.from('data_guru').insert(formatted);
+        } else if (jenis === 'siswa') {
+          const formatted = jsonData.map(r => {
+            const nilaiObj = {};
+            stateMapel.forEach(m => {
+              if (r[m.kode_mapel] !== undefined) {
+                nilaiObj[m.kode_mapel] = Number(r[m.kode_mapel]);
+              }
+            });
+            return {
+              nisn: String(r.nisn).trim(),
+              nis: String(r.nis || ''),
+              nama_siswa: String(r.nama_siswa),
+              tempat_lahir: String(r.tempat_lahir || ''),
+              tanggal_lahir: String(r.tanggal_lahir).trim(), // Format wajib YYYY-MM-DD
+              kelas: String(r.kelas || ''),
+              nama_ortu: String(r.nama_ortu || ''),
+              status_lulus: String(r.status_lulus || 'LULUS').toUpperCase(),
+              nilai_mapel: nilaiObj
+            };
+          });
+          // Upsert berdasarkan NISN agar tidak duplikat jika diupload ulang
+          const { error } = await db.from('data_siswa').upsert(formatted, { onConflict: 'nisn' });
+          if (error) return alert('Gagal import siswa: ' + error.message);
+        }
+
+        alert(`Berhasil mengunggah ${jsonData.length} baris data!`);
+        e.target.value = '';
+        await loadAllData();
+      };
+      reader.readAsBinaryString(file);
+    }
+  </script>
+</body>
+</html>
