@@ -23,17 +23,6 @@
             background: #fff;
         }
 
-        #area-skl th,
-        #area-skl td {
-            vertical-align: middle;
-        }
-
-        #skl-kotak-status {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         #skl-stempel-status {
             position: absolute;
             top: 46%;
@@ -72,7 +61,7 @@
             #wadah-skl { position: static; overflow: visible !important; border: none !important; padding: 0 !important; }
             #area-skl { position: static !important; width: 100% !important; max-width: 100% !important; border: none !important; padding: 0 !important; }
         }
-</style>
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
@@ -151,7 +140,7 @@
                         </button>
                     </form>
                     <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Jangan Ada Siswa Yang Kompoi, Mencoret-coret Seragam, Jika Melanggar dan Ketahuan Kami Akan Tindak Tegas.</p>
+                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas.</p>
                 </div>
             </div>
         </section>
@@ -200,7 +189,7 @@
                 <p class="text-sm uppercase tracking-widest opacity-90">Keterangan Kelulusan Tahun Pelajaran <span id="ket-tp"></span></p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
                 <p id="deskripsi-status-lulus" class="text-sm opacity-95 max-w-xl mx-auto">
-                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
+                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah Dewan Gguru, peserta didik dinyatakan lulus.
                 </p>
                 <div class="mt-5 flex flex-wrap justify-center gap-3">
                     <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-6 py-3 rounded-full shadow inline-flex items-center gap-2 transition cursor-pointer">
@@ -248,7 +237,7 @@
                         Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp"></span> dan hasil rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
                     </p>
 
-                    <div class="border-2 border-black py-2 px-4 text-center align-middle font-bold text-lg tracking-widest my-3 uppercase" id="skl-kotak-status">
+                    <div class="border-2 border-black py-2 text-center font-bold text-lg tracking-widest my-3 uppercase" id="skl-kotak-status">
                         LULUS
                     </div>
 
@@ -257,19 +246,20 @@
                     <table class="w-full border-collapse border border-black text-xs mb-5">
                         <thead>
                             <tr class="bg-gray-100">
-                                <th class="border border-black px-2 py-1.5 w-12 text-center align-middle">No</th>
-                                <th class="border border-black px-4 py-1.5 text-left align-middle">Mata Pelajaran</th>
-                                <th class="border border-black px-3 py-1.5 w-24 text-center align-middle">Nilai</th>
+                                <th class="border border-black px-2 py-1.5 w-10 text-center">No</th>
+                                <th class="border border-black px-3 py-1.5 text-left">Mata Pelajaran</th>
+                                <th class="border border-black px-2 py-1.5 w-24 text-center">Nilai</th>
                             </tr>
                         </thead>
                         <tbody id="skl-tabel-nilai"></tbody>
                         <tfoot>
                             <tr class="font-bold bg-gray-50">
-                                <td colspan="2" class="border border-black px-4 py-1.5 text-left align-middle">Rata-Rata Nilai</td>
-                                <td id="skl-rata-rata" class="border border-black px-3 py-1.5 text-center align-middle">0</td>
+                                <td colspan="2" class="border border-black px-3 py-1.5 text-right">Rata-Rata Nilai</td>
+                                <td id="skl-rata-rata" class="border border-black px-2 py-1.5 text-center">0</td>
                             </tr>
                         </tfoot>
                     </table>
+
                     <div class="flex justify-end mt-6 text-sm">
                         <div class="w-64">
                             <p id="skl-tanggal-ttd"></p>
@@ -1204,24 +1194,26 @@
                 if (!daftar || daftar.length === 0) return;
 
                 tbody.innerHTML += `
-    <tr class="bg-gray-100 font-bold">
-        <td colspan="3" class="border border-black px-4 py-1 kol-kelompok">${namaKelompok}</td>
-    </tr>
-`;
+                    <tr class="bg-gray-100 font-bold">
+                        <td colspan="3" class="border border-black px-3 py-1 text-left">${namaKelompok}</td>
+                    </tr>
+                `;
 
-daftar.forEach(m => {
-    const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
-    const tampilNilai = !isNaN(parsed) ? parsed : '-';
-    if (!isNaN(parsed)) { total += parsed; count++; }
+                daftar.forEach(m => {
+                    const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
+                    const tampilNilai = !isNaN(parsed) ? parsed : '-';
+                    if (!isNaN(parsed)) { total += parsed; count++; }
 
-    tbody.innerHTML += `
-        <tr>
-            <td class="border border-black px-2 py-1 kol-no">${nomorUrut++}</td>
-            <td class="border border-black px-4 py-1 kol-mapel">${m.nama_mapel}</td>
-            <td class="border border-black px-3 py-1 kol-nilai">${tampilNilai}</td>
-        </tr>
-    `;
-});
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="border border-black px-2 py-1 text-center">${nomorUrut++}</td>
+                            <td class="border border-black px-3 py-1">${m.nama_mapel}</td>
+                            <td class="border border-black px-2 py-1 text-center">${tampilNilai}</td>
+                        </tr>
+                    `;
+                });
+            });
+
             document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
             document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '-';
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
