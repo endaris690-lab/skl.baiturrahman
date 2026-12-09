@@ -193,9 +193,6 @@
                     <button type="button" id="btn-cetak-skl" onclick="cetakSKLSiswa()" class="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
                         <i class="fas fa-print"></i> Cetak A4
                     </button>
-                    <button type="button" onclick="gantiNisnSiswa()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-arrow-left"></i> Cek NISN Lain
-                    </button>
                     <button type="button" id="btn-logout-siswa" onclick="logoutSiswa()" class="bg-red-800 hover:bg-red-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
                         <i class="fas fa-right-from-bracket"></i> Logout
                     </button>
@@ -203,18 +200,18 @@
             </div>
             <p id="info-batas-unduh-siswa" class="text-xs text-center text-emerald-800 font-medium"></p>
 
-            <div id="banner-status" class="p-6 sm:p-8 rounded-2xl text-white text-center shadow-md bg-emerald-600">
-                <div class="text-xs uppercase tracking-widest opacity-90">Tahun Pelajaran <span id="ket-tp"></span></div>
-                <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold mt-1">LULUS</div>
-                <p id="deskripsi-status-lulus" class="text-xs sm:text-sm mt-2 opacity-95"></p>
-            </div>
-
+            <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                 <div><span class="text-slate-400 block">Nama Siswa</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">NISN / NIS</span><strong id="kartu-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">Tempat, Tgl Lahir</span><strong id="kartu-siswa-ttl" class="text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">Kelas</span><strong id="kartu-siswa-kelas" class="text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">Nama Orang Tua</span><strong id="kartu-siswa-ortu" class="text-slate-900">-</strong></div>
+            </div>
+
+            <div id="banner-status" class="p-6 sm:p-8 rounded-2xl text-white text-center shadow-md bg-emerald-600">
+                <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold">LULUS</div>
+                <p id="deskripsi-status-lulus" class="text-xs sm:text-sm mt-2 opacity-95">Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan</p>
             </div>
 
             <!-- Lembar SKL A4 -->
@@ -982,6 +979,7 @@
         const STORAGE_AKTIVITAS_KEY = 'skl_aktivitas_siswa_v1';
         const STORAGE_WAKTU_KEY = 'skl_waktu_pengumuman_v1';
         const STORAGE_BATAS_WAKTU_KEY = 'skl_batas_waktu_pengumuman_v1';
+        const KETERANGAN_STATUS_SISWA = 'Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan';
 
         let statusSiswaOverrideManual = false;
         let statusNilaiOverrideManual = false;
@@ -1785,7 +1783,7 @@
             } catch (_) {}
         }
 
-        function gantiNisnSiswa() {
+        function resetTampilanSiswaKeAwal() {
             sessionStorage.removeItem('siswa_session');
             document.getElementById('input-nisn').value = '';
             document.getElementById('view-siswa-hasil').classList.add('hidden');
@@ -1794,11 +1792,7 @@
         }
 
         function logoutSiswa() {
-            sessionStorage.removeItem('siswa_session');
-            document.getElementById('input-nisn').value = '';
-            document.getElementById('view-siswa-hasil').classList.add('hidden');
-            document.getElementById('view-siswa-login').classList.remove('hidden');
-            renderCountdownSiswa();
+            resetTampilanSiswaKeAwal();
             tampilToastPermukaan('Anda telah logout dari sesi siswa');
         }
 
@@ -1937,7 +1931,7 @@
 
         async function tampilkanHasilSiswa(siswa) {
             if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) await loadProfilMadrasah();
-            if (sudahLewatBatasWaktuPengumuman()) { gantiNisnSiswa(); return; }
+            if (sudahLewatBatasWaktuPengumuman()) { resetTampilanSiswaKeAwal(); return; }
             await catatAktivitasSiswa(siswa, 'lihat');
             document.getElementById('view-siswa-login').classList.add('hidden');
             document.getElementById('view-siswa-hasil').classList.remove('hidden');
@@ -1952,11 +1946,8 @@
             document.getElementById('kartu-siswa-ortu').innerText = siswa.nama_ortu || '-';
 
             const isLulus = String(siswa.status_lulus || '').trim().toUpperCase() === 'LULUS';
-            document.getElementById('ket-tp').innerText = globalProfil.tahun_pelajaran || '';
             document.getElementById('teks-status-lulus').innerText = siswa.status_lulus || '-';
-            document.getElementById('deskripsi-status-lulus').innerText = isLulus
-                ? `Selamat! Peserta didik dinyatakan LULUS pada ${globalProfil.nama_madrasah || 'Madrasah'}.`
-                : `Peserta didik dinyatakan ${siswa.status_lulus || 'BELUM LULUS'}.`;
+            document.getElementById('deskripsi-status-lulus').innerText = KETERANGAN_STATUS_SISWA;
             document.getElementById('banner-status').className = `p-6 sm:p-8 rounded-2xl text-white text-center shadow-md ${isLulus ? 'bg-emerald-600' : 'bg-red-700'}`;
             document.getElementById('skl-logo').src = globalProfil.logo_url || '';
             document.getElementById('skl-nama-madrasah').innerText = globalProfil.nama_madrasah || '';
