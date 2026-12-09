@@ -159,6 +159,14 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
+    <!-- OVERLAY LOADING SAAT MENYEGARKAN -->
+    <div id="loading-segarkan" role="status" aria-live="assertive" class="hidden fixed inset-0 z-[110] bg-slate-950/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white text-emerald-950 border border-emerald-200 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3.5">
+            <i class="fas fa-circle-notch fa-spin text-emerald-700 text-xl"></i>
+            <span class="text-sm sm:text-base font-bold tracking-wide">Menyegarkan...</span>
+        </div>
+    </div>
+
     <!-- TOAST PERMUKAAN (DATA SISWA, MAPEL, DATA GURU) -->
     <div id="toast-permukaan" role="status" aria-live="polite" class="hidden fixed top-5 right-5 z-[100] bg-emerald-800 text-white px-4 py-3 rounded-xl shadow-xl border border-emerald-500/40 flex items-center gap-2.5 text-sm font-semibold transition-all duration-200">
         <i class="fas fa-check-circle text-emerald-300 text-base"></i>
@@ -1121,6 +1129,15 @@
             }
         }
 
+        function setLoadingSegarkan(aktif) {
+            const overlay = document.getElementById('loading-segarkan');
+            const icon = document.getElementById('icon-segarkan');
+            const btn = document.getElementById('btn-nav-segarkan');
+            if (overlay) overlay.classList.toggle('hidden', !aktif);
+            if (icon) icon.classList.toggle('fa-spin', aktif);
+            if (btn) btn.disabled = aktif;
+        }
+
         let timerToastPermukaan = null;
         function tampilToastPermukaan(pesan, durasiMs = 2200) {
             const toastEl = document.getElementById('toast-permukaan');
@@ -1723,14 +1740,14 @@
         }
 
         async function refreshSemuaDataAdmin() {
-            const icon = document.getElementById('icon-segarkan');
-            if (icon) icon.classList.add('fa-spin');
+            setLoadingSegarkan(true);
             try {
                 renderCountdownSiswa();
                 if (!supabaseSiap) {
                     renderDashboardUtama();
                     renderTabelSiswa();
                     renderTabelInputNilai();
+                    await new Promise(resolve => setTimeout(resolve, 250));
                     tampilToastPermukaan('Tampilan berhasil disegarkan');
                     return;
                 }
@@ -1760,7 +1777,7 @@
                 console.error('Gagal menyegarkan data:', err);
                 alert('Gagal menyegarkan data: ' + (err?.message || err));
             } finally {
-                if (icon) icon.classList.remove('fa-spin');
+                setLoadingSegarkan(false);
             }
         }
 
