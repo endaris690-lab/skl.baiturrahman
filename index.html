@@ -199,7 +199,7 @@
                     </button>
                 </div>
             </div>
-
+            
             <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                 <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
@@ -369,14 +369,9 @@
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <h3 class="text-base font-bold text-slate-900">Ringkasan Aktivitas Siswa</h3>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="bukaModalUbahKredensialAdmin()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
-                                        <i class="fas fa-key"></i> Ubah Username &amp; Password
-                                    </button>
-                                    <button type="button" id="btn-muat-ulang-dashboard" onclick="refreshDashboardUtama(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
-                                        <i id="icon-muat-ulang-dashboard" class="fas fa-sync-alt"></i> Muat Ulang Data
-                                    </button>
-                                </div>
+                                <button type="button" id="btn-muat-ulang-dashboard" onclick="refreshDashboardUtama(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+                                    <i id="icon-muat-ulang-dashboard" class="fas fa-sync-alt"></i> Muat Ulang Data
+                                </button>
                             </div>
                         </div>
 
@@ -692,12 +687,7 @@
 
                     <!-- TAB 7: AKUN ADMIN -->
                     <div id="tab-admin-akun" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-base font-bold text-slate-900">Kelola Akun Admin</h3>
-                            <button type="button" onclick="bukaModalUbahKredensialAdmin()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-                                <i class="fas fa-key"></i> Ubah Username &amp; Password
-                            </button>
-                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Kelola Akun Admin</h3>
                         <form onsubmit="tambahAdminBaru(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                             <input type="text" id="new-admin-nama" required placeholder="Nama Lengkap" class="border rounded-lg px-3 py-2" />
                             <input type="text" id="new-admin-user" required placeholder="Username" class="border rounded-lg px-3 py-2" />
@@ -775,37 +765,6 @@
                 <div><label class="block font-semibold mb-1">Username</label><input type="text" id="login-admin-user" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Password</label><input type="password" id="login-admin-pass" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl cursor-pointer">Masuk</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL UBAH USERNAME & PASSWORD ADMIN -->
-    <div id="modal-ubah-kredensial-admin" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <div class="flex items-center justify-between border-b pb-3">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Ubah Username &amp; Password</h3>
-                    <p id="ubah-kredensial-info-akun" class="text-xs text-slate-500">-</p>
-                </div>
-                <button type="button" onclick="tutupModal('modal-ubah-kredensial-admin')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-times"></i></button>
-            </div>
-            <form onsubmit="simpanUbahKredensialAdmin(event)" class="space-y-3 text-xs">
-                <div>
-                    <label class="block font-semibold mb-1">Username Baru</label>
-                    <input type="text" id="ubah-admin-username" required class="w-full border rounded-lg px-3 py-2 font-mono" />
-                </div>
-                <div>
-                    <label class="block font-semibold mb-1">Password Baru</label>
-                    <input type="password" id="ubah-admin-password" required minlength="4" placeholder="Masukkan password baru" class="w-full border rounded-lg px-3 py-2" />
-                </div>
-                <div>
-                    <label class="block font-semibold mb-1">Konfirmasi Password Baru</label>
-                    <input type="password" id="ubah-admin-password-konfirmasi" required minlength="4" placeholder="Ulangi password baru" class="w-full border rounded-lg px-3 py-2" />
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="tutupModal('modal-ubah-kredensial-admin')" class="bg-slate-200 px-4 py-2 rounded-lg font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">Simpan Perubahan</button>
-                </div>
             </form>
         </div>
     </div>
@@ -1370,9 +1329,22 @@
         function sinkronkanAksesUnduhSiswa() {
             const btnDownload = document.getElementById('btn-download-skl');
             const btnCetak = document.getElementById('btn-cetak-skl');
+            const infoBatas = document.getElementById('info-batas-unduh-siswa');
+            const batasStr = ambilBatasWaktuPengumuman();
+            const batasDate = batasStr ? parseTanggalAman(batasStr) : null;
             const melewatiBatas = sudahLewatBatasWaktuPengumuman();
+
             if (btnDownload) btnDownload.disabled = melewatiBatas;
             if (btnCetak) btnCetak.disabled = melewatiBatas;
+            if (infoBatas) {
+                if (melewatiBatas && batasDate) {
+                    infoBatas.textContent = `Batas waktu lihat & download telah berakhir pada ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+                } else if (batasDate) {
+                    infoBatas.textContent = `Batas waktu lihat & download SKL: ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+                } else {
+                    infoBatas.textContent = 'Batas waktu lihat & download SKL: Belum diatur.';
+                }
+            }
         }
 
         function cetakSKLSiswa() {
@@ -1775,72 +1747,6 @@
             renderCountdownSiswa();
         }
 
-        function ambilAdminAktif() {
-            try {
-                const raw = sessionStorage.getItem('admin_session');
-                return raw ? JSON.parse(raw) : null;
-            } catch (_) {
-                return null;
-            }
-        }
-
-        function bukaModalUbahKredensialAdmin() {
-            const admin = ambilAdminAktif();
-            if (!admin || !admin.id) {
-                alert('Sesi admin tidak ditemukan. Silakan login ulang.');
-                return;
-            }
-            document.getElementById('ubah-kredensial-info-akun').textContent = `${admin.nama_lengkap || 'Admin'} (@${admin.username})`;
-            document.getElementById('ubah-admin-username').value = admin.username || '';
-            document.getElementById('ubah-admin-password').value = '';
-            document.getElementById('ubah-admin-password-konfirmasi').value = '';
-            bukaModal('modal-ubah-kredensial-admin');
-        }
-
-        async function simpanUbahKredensialAdmin(e) {
-            e.preventDefault();
-            if (!pastikanSupabaseSiap()) return;
-            const admin = ambilAdminAktif();
-            if (!admin || !admin.id) {
-                alert('Sesi admin tidak ditemukan.');
-                return;
-            }
-
-            const usernameBaru = document.getElementById('ubah-admin-username').value.trim();
-            const passwordBaru = document.getElementById('ubah-admin-password').value;
-            const konfirmasiPass = document.getElementById('ubah-admin-password-konfirmasi').value;
-
-            if (!usernameBaru) {
-                alert('Username tidak boleh kosong.');
-                return;
-            }
-            if (passwordBaru !== konfirmasiPass) {
-                alert('Password baru dan konfirmasi password tidak sama!');
-                return;
-            }
-
-            const { data, error } = await db
-                .from('admins')
-                .update({ username: usernameBaru, password: passwordBaru })
-                .eq('id', admin.id)
-                .select('id, username, nama_lengkap')
-                .single();
-
-            if (error) {
-                alert('Gagal mengubah username/password: ' + error.message);
-                return;
-            }
-
-            const sesiBaru = { ...admin, username: data?.username || usernameBaru };
-            sessionStorage.setItem('admin_session', JSON.stringify(sesiBaru));
-            const labelNav = document.getElementById('admin-active-name');
-            if (labelNav) labelNav.innerText = `${sesiBaru.nama_lengkap} (@${sesiBaru.username})`;
-
-            tutupModal('modal-ubah-kredensial-admin');
-            await loadDataAdmins();
-            tampilkanStatusAtasTengah('Berhasil mengubah username & password', { loading: false });
-        }
-
         async function loadProfilMadrasah() {
             if (!db) return;
             const { data, error } = await db.from('profil_madrasah').select('*').eq('id', 1).maybeSingle();
@@ -1964,8 +1870,7 @@
                 globalProfil?.nip_kepala ? `NIP: ${globalProfil.nip_kepala}` : '',
                 `NISN: ${siswa?.nisn || '-'}`,
                 `STATUS: ${String(siswa?.status_lulus || '-').toUpperCase()}`
-            ].filter(Boolean).join('
-');
+            ].filter(Boolean).join('\n');
             new window.QRCode(wadahQR, { text: teks, width: 48, height: 48, correctLevel: window.QRCode.CorrectLevel.M });
         }
 
