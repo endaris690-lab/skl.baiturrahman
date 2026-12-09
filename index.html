@@ -127,29 +127,33 @@
                 <h1 id="hero-nama-madrasah" class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide">MADRASAH</h1>
                 <p id="hero-tahun" class="text-xs sm:text-sm text-emerald-100 mt-1">Pengumuman Kelulusan Tahun Pelajaran</p>
 
-                <div class="mt-5 bg-black/20 border border-white/15 rounded-xl p-4">
-                    <div id="countdown-label" class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+                <!-- Waktu Mundur Mendatar / Lanskap -->
+                <div class="mt-5 bg-black/20 border border-white/15 rounded-xl px-4 py-3.5">
+                    <div id="countdown-label" class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2.5">
                         <i class="fas fa-hourglass-half mr-1"></i> Hitung Mundur Waktu Pengumuman
                     </div>
-                    <div id="countdown-grid" class="hidden grid-cols-4 gap-2 max-w-sm mx-auto">
-                        <div class="bg-white/10 rounded-lg py-2">
-                            <div id="cd-hari" class="text-lg font-extrabold">00</div>
-                            <div class="text-[10px] text-emerald-100">Hari</div>
+                    <div id="countdown-grid" class="hidden flex-row flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-2.5">
+                        <div class="bg-white/10 border border-white/10 rounded-lg px-3.5 py-2 min-w-[68px] flex items-baseline justify-center gap-1.5">
+                            <span id="cd-hari" class="text-lg sm:text-xl font-extrabold tabular-nums">00</span>
+                            <span class="text-[11px] text-emerald-100 font-medium">Hari</span>
                         </div>
-                        <div class="bg-white/10 rounded-lg py-2">
-                            <div id="cd-jam" class="text-lg font-extrabold">00</div>
-                            <div class="text-[10px] text-emerald-100">Jam</div>
+                        <span class="hidden sm:inline text-emerald-200 font-bold">:</span>
+                        <div class="bg-white/10 border border-white/10 rounded-lg px-3.5 py-2 min-w-[68px] flex items-baseline justify-center gap-1.5">
+                            <span id="cd-jam" class="text-lg sm:text-xl font-extrabold tabular-nums">00</span>
+                            <span class="text-[11px] text-emerald-100 font-medium">Jam</span>
                         </div>
-                        <div class="bg-white/10 rounded-lg py-2">
-                            <div id="cd-menit" class="text-lg font-extrabold">00</div>
-                            <div class="text-[10px] text-emerald-100">Menit</div>
+                        <span class="hidden sm:inline text-emerald-200 font-bold">:</span>
+                        <div class="bg-white/10 border border-white/10 rounded-lg px-3.5 py-2 min-w-[68px] flex items-baseline justify-center gap-1.5">
+                            <span id="cd-menit" class="text-lg sm:text-xl font-extrabold tabular-nums">00</span>
+                            <span class="text-[11px] text-emerald-100 font-medium">Menit</span>
                         </div>
-                        <div class="bg-white/10 rounded-lg py-2">
-                            <div id="cd-detik" class="text-lg font-extrabold">00</div>
-                            <div class="text-[10px] text-emerald-100">Detik</div>
+                        <span class="hidden sm:inline text-emerald-200 font-bold">:</span>
+                        <div class="bg-white/10 border border-white/10 rounded-lg px-3.5 py-2 min-w-[68px] flex items-baseline justify-center gap-1.5">
+                            <span id="cd-detik" class="text-lg sm:text-xl font-extrabold tabular-nums">00</span>
+                            <span class="text-[11px] text-emerald-100 font-medium">Detik</span>
                         </div>
                     </div>
-                    <div id="countdown-target-teks" class="text-xs text-emerald-50 mt-2"></div>
+                    <div id="countdown-target-teks" class="text-xs text-emerald-50 mt-2.5"></div>
                     <div id="countdown-batas-teks" class="text-[11px] text-amber-200 mt-1"></div>
                 </div>
             </div>
@@ -163,6 +167,16 @@
                         <i class="fas fa-search"></i> Cek Status Kelulusan
                     </button>
                 </form>
+            </div>
+
+            <!-- Catatan paling bawah pada tampilan awal siswa -->
+            <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5 shadow-sm">
+                <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                    <i class="fas fa-circle-info text-emerald-700"></i> Catatan Penting:
+                </div>
+                <p class="leading-relaxed">
+                    Gunakan <strong>NISN</strong> yang terdaftar resmi di madrasah untuk melihat status kelulusan serta mengunduh atau mencetak <strong>Surat Keterangan Lulus (SKL)</strong> ukuran A4. Jika NISN tidak ditemukan atau terdapat kendala data, silakan hubungi operator/tata usaha madrasah.
+                </p>
             </div>
         </section>
 
@@ -179,8 +193,11 @@
                     <button type="button" id="btn-cetak-skl" onclick="cetakSKLSiswa()" class="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
                         <i class="fas fa-print"></i> Cetak A4
                     </button>
-                    <button type="button" onclick="logoutSiswa()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="gantiNisnSiswa()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
                         <i class="fas fa-arrow-left"></i> Cek NISN Lain
+                    </button>
+                    <button type="button" id="btn-logout-siswa" onclick="logoutSiswa()" class="bg-red-800 hover:bg-red-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-right-from-bracket"></i> Logout
                     </button>
                 </div>
             </div>
@@ -304,7 +321,6 @@
                         </button>
                     </nav>
 
-                    <!-- Menu Keluar di paling bawah menu kiri -->
                     <div class="pt-3 border-t border-emerald-700">
                         <button type="button" onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-red-900 hover:bg-red-950 text-white cursor-pointer transition shadow-sm">
                             <i class="fas fa-right-from-bracket w-4"></i> Keluar
@@ -354,7 +370,6 @@
                             </div>
                         </div>
 
-                        <!-- 3 Grafik Terpisah -->
                         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                             <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
                                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
@@ -763,6 +778,13 @@
             </div>
         </section>
     </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-950 text-emerald-100 border-t border-emerald-800 py-3.5 px-4 text-center text-xs">
+        <div class="max-w-7xl mx-auto">
+            &copy; 2027 Sistem Informasi Kelulusan Baiturrahman
+        </div>
+    </footer>
 
     <!-- MODAL LOGIN ADMIN -->
     <div id="modal-login-admin" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
@@ -1699,7 +1721,7 @@
             if (batasTeksEl) batasTeksEl.textContent = batasDate ? `Batas waktu lihat & download: ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
             if (batasDate && Date.now() > batasDate.getTime()) {
                 if (labelEl) labelEl.innerHTML = '<i class="fas fa-ban mr-1 text-red-400"></i> Masa Melihat & Download Pengumuman Telah Berakhir';
-                if (gridEl) gridEl.classList.add('hidden');
+                if (gridEl) { gridEl.classList.add('hidden'); gridEl.classList.remove('flex'); }
                 if (targetTeksEl) targetTeksEl.textContent = `Ditutup sejak: ${batasDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}`;
                 setStatusFormSiswaTerkunci(true, 'Batas waktu melihat dan mendownload pengumuman telah berakhir.');
                 sinkronkanAksesUnduhSiswa();
@@ -1707,7 +1729,7 @@
             }
             if (!targetStr) {
                 if (labelEl) labelEl.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Portal Pengumuman Kelulusan Telah Dibuka';
-                if (gridEl) gridEl.classList.add('hidden');
+                if (gridEl) { gridEl.classList.add('hidden'); gridEl.classList.remove('flex'); }
                 if (targetTeksEl) targetTeksEl.textContent = 'Silakan masukkan NISN untuk melihat status kelulusan dan SKL.';
                 setStatusFormSiswaTerkunci(false);
                 sinkronkanAksesUnduhSiswa();
@@ -1718,13 +1740,13 @@
             const selisihMs = targetDate.getTime() - Date.now();
             if (selisihMs <= 0) {
                 if (labelEl) labelEl.innerHTML = '<i class="fas fa-bullhorn mr-1"></i> Waktu Pengumuman Telah Tiba — Silakan Cek NISN';
-                if (gridEl) gridEl.classList.add('hidden');
+                if (gridEl) { gridEl.classList.add('hidden'); gridEl.classList.remove('flex'); }
                 if (targetTeksEl) targetTeksEl.textContent = `Jadwal buka: ${targetDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}`;
                 setStatusFormSiswaTerkunci(false);
                 sinkronkanAksesUnduhSiswa();
                 return;
             }
-            if (gridEl) gridEl.classList.remove('hidden');
+            if (gridEl) { gridEl.classList.remove('hidden'); gridEl.classList.add('flex'); }
             if (labelEl) labelEl.innerHTML = '<i class="fas fa-hourglass-half mr-1"></i> Hitung Mundur Waktu Pengumuman';
             const totalDetik = Math.floor(selisihMs / 1000);
             document.getElementById('cd-hari').textContent = pad2(Math.floor(totalDetik / 86400));
@@ -1763,12 +1785,21 @@
             } catch (_) {}
         }
 
+        function gantiNisnSiswa() {
+            sessionStorage.removeItem('siswa_session');
+            document.getElementById('input-nisn').value = '';
+            document.getElementById('view-siswa-hasil').classList.add('hidden');
+            document.getElementById('view-siswa-login').classList.remove('hidden');
+            renderCountdownSiswa();
+        }
+
         function logoutSiswa() {
             sessionStorage.removeItem('siswa_session');
             document.getElementById('input-nisn').value = '';
             document.getElementById('view-siswa-hasil').classList.add('hidden');
             document.getElementById('view-siswa-login').classList.remove('hidden');
             renderCountdownSiswa();
+            tampilToastPermukaan('Anda telah logout dari sesi siswa');
         }
 
         function logoutAdmin() {
@@ -1906,7 +1937,7 @@
 
         async function tampilkanHasilSiswa(siswa) {
             if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) await loadProfilMadrasah();
-            if (sudahLewatBatasWaktuPengumuman()) { logoutSiswa(); return; }
+            if (sudahLewatBatasWaktuPengumuman()) { gantiNisnSiswa(); return; }
             await catatAktivitasSiswa(siswa, 'lihat');
             document.getElementById('view-siswa-login').classList.add('hidden');
             document.getElementById('view-siswa-hasil').classList.remove('hidden');
