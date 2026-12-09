@@ -15,20 +15,68 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <style>
+        #area-skl {
+            width: 100%;
+            max-width: 190mm;
+            box-sizing: border-box;
+            line-height: 1.32;
+        }
+
+        #area-skl table,
+        #area-skl tr,
+        #area-skl .skl-ttd-blok {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 10mm 12mm;
+        }
+
         @media print {
-            body * { visibility: hidden; }
-            #area-skl, #area-skl * { visibility: visible; }
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #area-skl, #area-skl * {
+                visibility: visible;
+            }
             #area-skl {
                 position: fixed;
                 left: 0;
                 top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 8px 16px;
+                width: 190mm !important;
+                max-width: 190mm !important;
+                margin: 0 auto !important;
+                padding: 4mm 6mm !important;
                 border: none !important;
+                border-radius: 0 !important;
                 box-shadow: none !important;
+                font-size: 10.5pt !important;
+                line-height: 1.26 !important;
             }
-            #skl-stempel-status { display: none !important; }
+            #area-skl table {
+                font-size: 9.5pt !important;
+                margin-bottom: 6px !important;
+            }
+            #area-skl th,
+            #area-skl td {
+                padding-top: 2px !important;
+                padding-bottom: 2px !important;
+            }
+            #area-skl .skl-ttd-blok {
+                margin-top: 8px !important;
+            }
+            #skl-stempel-status {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -36,10 +84,10 @@
     <!-- Toast Notifikasi -->
     <div id="toast-permukaan" class="fixed bottom-5 right-5 z-[100] hidden bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg border border-emerald-400/40"></div>
 
-    <!-- Indikator di layar bertuliskan "Menyegarkan" saat diketik atau diklik -->
+    <!-- Banner Status Atas Tengah untuk Segarkan & Muat Ulang Data -->
     <div id="banner-segarkan-ketik" class="fixed top-16 left-1/2 -translate-x-1/2 z-[95] hidden bg-emerald-600 text-white text-sm font-extrabold px-5 py-2.5 rounded-xl shadow-xl border border-emerald-200 flex items-center gap-2.5">
-        <i class="fas fa-rotate fa-spin"></i>
-        <span>Menyegarkan</span>
+        <i id="banner-status-icon" class="fas fa-rotate fa-spin"></i>
+        <span id="banner-status-teks">Menyegarkan</span>
     </div>
 
     <!-- Navbar -->
@@ -152,31 +200,31 @@
                 <div><span class="text-slate-400 block">Nama Orang Tua</span><strong id="kartu-siswa-ortu" class="text-slate-900">-</strong></div>
             </div>
 
-            <!-- Lembar SKL -->
-            <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-6 sm:p-8 max-w-4xl mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
-                <div id="skl-stempel-status" class="hidden sm:block absolute top-28 right-8 border-4 border-current px-3 py-1 text-lg font-extrabold tracking-widest opacity-20 -rotate-12 pointer-events-none">
+            <!-- Lembar SKL A4 -->
+            <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-4 sm:p-6 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
+                <div id="skl-stempel-status" class="hidden sm:block absolute top-24 right-8 border-4 border-current px-3 py-1 text-lg font-extrabold tracking-widest opacity-20 -rotate-12 pointer-events-none">
                     STATUS
                 </div>
 
-                <div class="flex items-center border-b-4 border-double border-black pb-3 mb-4">
-                    <img id="skl-logo" src="" alt="Logo" class="w-16 h-16 object-contain mr-4 shrink-0" />
+                <div class="flex items-center border-b-4 border-double border-black pb-2 mb-3">
+                    <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
                     <div class="text-center flex-1">
-                        <div id="skl-nama-madrasah" class="text-lg font-bold uppercase tracking-wide"></div>
+                        <div id="skl-nama-madrasah" class="text-base font-bold uppercase tracking-wide"></div>
                         <div id="skl-nsm-npsn" class="text-xs"></div>
                         <div id="skl-alamat" class="text-xs"></div>
                     </div>
                 </div>
 
-                <div class="text-center my-4">
-                    <h3 class="text-base font-bold underline uppercase">SURAT KETERANGAN LULUS</h3>
+                <div class="text-center my-2.5">
+                    <h3 class="text-sm font-bold underline uppercase">SURAT KETERANGAN LULUS</h3>
                     <div class="text-xs">Nomor: <span id="skl-nomor-surat">-</span></div>
                 </div>
 
-                <p class="text-xs leading-relaxed mb-3">
+                <p class="text-xs leading-snug mb-2">
                     Kepala <span class="skl-nama-madrasah-inline font-semibold"></span> menerangkan bahwa peserta didik berikut ini:
                 </p>
 
-                <table class="w-full text-xs mb-3">
+                <table class="w-full text-xs mb-2.5">
                     <tr><td class="py-0.5 w-40">Nama Peserta Didik</td><td class="w-3">:</td><td id="skl-nama-siswa" class="font-bold"></td></tr>
                     <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td id="skl-ttl"></td></tr>
                     <tr><td class="py-0.5">NIS / NISN</td><td>:</td><td id="skl-nis-nisn"></td></tr>
@@ -184,11 +232,11 @@
                     <tr><td class="py-0.5">Kelas</td><td>:</td><td id="skl-kelas"></td></tr>
                 </table>
 
-                <p class="text-xs leading-relaxed mb-2">
+                <p class="text-xs leading-snug mb-2">
                     Dinyatakan <strong id="skl-kotak-status" class="uppercase"></strong> dari <span class="skl-nama-madrasah-inline"></span> Tahun Pelajaran <span id="skl-tp"></span> dengan rekap nilai sebagai berikut:
                 </p>
 
-                <table class="w-full text-xs border-collapse border border-black mb-3">
+                <table class="w-full text-xs border-collapse border border-black mb-2.5">
                     <thead>
                         <tr class="bg-gray-100">
                             <th class="border border-black px-2 py-1 w-10 text-center">No</th>
@@ -205,11 +253,11 @@
                     </tfoot>
                 </table>
 
-                <div class="flex justify-end mt-6">
+                <div class="flex justify-end mt-4 skl-ttd-blok">
                     <div class="text-center text-xs w-60">
                         <div>Ditetapkan pada: <span id="skl-tanggal-ttd">-</span></div>
                         <div class="font-semibold mt-0.5">Kepala Madrasah,</div>
-                        <div class="my-2 flex justify-center">
+                        <div class="my-1.5 flex justify-center">
                             <div id="skl-qr-code"></div>
                         </div>
                         <div id="skl-kepala" class="font-bold underline mt-1"></div>
@@ -222,7 +270,6 @@
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Sidebar Admin hijau menyesuaikan, setiap klik menu tetap warna hijau, dan Keluar di paling bawah -->
                 <aside class="lg:col-span-3 bg-emerald-800 border border-emerald-700 rounded-2xl p-4 shadow-md h-fit space-y-4 text-white">
                     <div class="flex items-center gap-3 pb-3 border-b border-emerald-700">
                         <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=LOGO" alt="Logo" class="w-11 h-11 rounded-full bg-white border p-0.5 object-contain shrink-0" />
@@ -954,13 +1001,31 @@
             el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
         }
 
+        function tampilkanStatusAtasTengah(pesan, { loading = false, durasi = 2200 } = {}) {
+            const banner = document.getElementById('banner-segarkan-ketik');
+            const teksEl = document.getElementById('banner-status-teks');
+            const iconEl = document.getElementById('banner-status-icon');
+            if (!banner || !teksEl || !iconEl) return;
+
+            teksEl.textContent = pesan;
+            if (loading) {
+                iconEl.className = 'fas fa-rotate fa-spin';
+            } else {
+                iconEl.className = 'fas fa-check-circle';
+            }
+
+            banner.classList.remove('hidden');
+            clearTimeout(banner._timer);
+            if (!loading && durasi > 0) {
+                banner._timer = setTimeout(() => banner.classList.add('hidden'), durasi);
+            }
+        }
+
         function tampilkanBannerSegarkanDiLayar(aktif) {
             const banner = document.getElementById('banner-segarkan-ketik');
             if (!banner) return;
             if (aktif) {
-                banner.classList.remove('hidden');
-                clearTimeout(banner._timer);
-                banner._timer = setTimeout(() => banner.classList.add('hidden'), 1800);
+                tampilkanStatusAtasTengah('Menyegarkan', { loading: true, durasi: 0 });
             } else {
                 banner.classList.add('hidden');
             }
@@ -972,9 +1037,13 @@
         }
 
         async function picuMenuSegarkan(tampilkanFeedback = true) {
-            tampilkanBannerSegarkanDiLayar(true);
+            tampilkanStatusAtasTengah('Menyegarkan...', { loading: true, durasi: 0 });
             await refreshSemuaDataAdmin();
-            if (tampilkanFeedback) tampilToastPermukaan('Menyegarkan selesai');
+            if (tampilkanFeedback) {
+                tampilkanStatusAtasTengah('Menyegarkan selesai', { loading: false, durasi: 2200 });
+            } else {
+                tampilkanBannerSegarkanDiLayar(false);
+            }
         }
 
         document.addEventListener('keydown', (e) => {
@@ -1549,6 +1618,7 @@
             const icon = document.getElementById('icon-muat-ulang-dashboard');
             if (btn) btn.disabled = true;
             if (icon) icon.classList.add('fa-spin');
+            if (tampilkanFeedback) tampilkanStatusAtasTengah('Memuat ulang data...', { loading: true, durasi: 0 });
             try {
                 if (supabaseSiap) {
                     await loadDataSiswa();
@@ -1557,7 +1627,7 @@
                     globalAktivitas = ambilAktivitasLokal();
                     renderDashboardUtama();
                 }
-                if (tampilkanFeedback) tampilToastPermukaan('Data & grafik dashboard berhasil dimuat ulang');
+                if (tampilkanFeedback) tampilkanStatusAtasTengah('Muat ulang data selesai', { loading: false, durasi: 2200 });
             } finally {
                 if (btn) btn.disabled = false;
                 if (icon) icon.classList.remove('fa-spin');
@@ -1831,7 +1901,7 @@
                 `NISN: ${siswa?.nisn || '-'}`,
                 `STATUS: ${String(siswa?.status_lulus || '-').toUpperCase()}`
             ].filter(Boolean).join('\n');
-            new window.QRCode(wadahQR, { text: teks, width: 58, height: 58, correctLevel: window.QRCode.CorrectLevel.M });
+            new window.QRCode(wadahQR, { text: teks, width: 52, height: 52, correctLevel: window.QRCode.CorrectLevel.M });
         }
 
         async function tampilkanHasilSiswa(siswa) {
@@ -1904,16 +1974,40 @@
             const siswa = JSON.parse(sessionStorage.getItem('siswa_session') || '{}');
             if (!sumber || !siswa.nisn || typeof window.html2pdf !== 'function') return;
             sedangUnduhSKL = true;
+
+            const prevPadding = sumber.style.padding;
+            const prevMaxWidth = sumber.style.maxWidth;
+            const prevBorder = sumber.style.border;
+            const prevShadow = sumber.style.boxShadow;
+
             try {
+                sumber.style.padding = '4mm 6mm';
+                sumber.style.maxWidth = '190mm';
+                sumber.style.border = 'none';
+                sumber.style.boxShadow = 'none';
+
                 await window.html2pdf().set({
-                    margin: [8, 8, 8, 8],
+                    margin: [8, 10, 8, 10],
                     filename: `SKL_${siswa.nisn}_${siswa.nama_siswa || 'Siswa'}.pdf`,
-                    image: { type: 'jpeg', quality: 0.95 },
-                    html2canvas: { scale: 1.5, useCORS: true, backgroundColor: '#ffffff' },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    image: { type: 'jpeg', quality: 0.96 },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        scrollY: 0
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['avoid-all', 'css'] }
                 }).from(sumber).save();
+
                 await catatAktivitasSiswa(siswa, 'download');
-            } finally { sedangUnduhSKL = false; }
+            } finally {
+                sumber.style.padding = prevPadding;
+                sumber.style.maxWidth = prevMaxWidth;
+                sumber.style.border = prevBorder;
+                sumber.style.boxShadow = prevShadow;
+                sedangUnduhSKL = false;
+            }
         }
 
         async function prosesLoginAdmin(e) {
