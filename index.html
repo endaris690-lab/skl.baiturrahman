@@ -260,7 +260,7 @@
         <section id="view-siswa-hasil" class="hidden max-w-4xl mx-auto space-y-6">
             <div class="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border">
                 <span class="text-sm font-medium text-slate-600">Sesi Siswa: <strong id="label-siswa-aktif" class="text-emerald-800"></strong></span>
-                <button type="button" onclick="logoutSiswa()" class="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition cursor-pointer">
+                <button type="button" onclick="logoutSiswa()" class="bg-red-700 hover:bg-red-800 text-white text-sm px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition cursor-pointer">
                     <i class="fas fa-sign-out-alt"></i> Keluar / Cek NISN Lain
                 </button>
             </div>
@@ -390,46 +390,49 @@
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="flex flex-col md:flex-row gap-6 items-start">
-                <!-- MENU SEBELAH KIRI (BACKGROUND MENYESUAIKAN TEMA, AKTIF HIJAU PEKAT) -->
-                <aside class="w-full md:w-72 shrink-0 bg-emerald-50/70 rounded-2xl shadow-sm border border-emerald-200 p-4 md:sticky md:top-24">
-                    <div class="bg-white/90 border border-emerald-200 text-slate-800 rounded-xl p-3.5 mb-3 flex items-center gap-3">
-                        <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-emerald-200">
+                <!-- MENU SEBELAH KIRI (STYLE SEPERTI CONTOH GAMBAR, PALET HIJAU ASLI, AKTIF HIJAU PEKAT, LOGOUT MERAH PEKAT) -->
+                <aside class="w-full md:w-72 shrink-0 bg-emerald-950 text-emerald-50 rounded-2xl shadow-lg border border-emerald-900 overflow-hidden md:sticky md:top-24">
+                    <div class="bg-emerald-900/95 border-b border-emerald-800/80 p-4 flex items-center gap-3">
+                        <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-12 h-12 rounded-xl bg-white p-1 object-contain shrink-0 shadow-sm">
                         <div class="min-w-0">
-                            <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase truncate text-emerald-950">MADRASAH</p>
-                            <p class="text-[11px] text-emerald-800 truncate">TP: <span id="aside-tahun-pelajaran" class="font-semibold text-emerald-950">2026/2027</span></p>
+                            <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase text-white line-clamp-2">MADRASAH</p>
+                            <p class="text-[11px] text-emerald-300 truncate mt-0.5">TP <span id="aside-tahun-pelajaran" class="font-semibold text-emerald-100">2026/2027</span></p>
                         </div>
                     </div>
 
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 px-2 mb-1.5">Menu Utama</p>
-                    <nav class="flex flex-row md:flex-col gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                        <button type="button" onclick="switchAdminTab('tab-dashboard')" class="admin-tab-btn bg-emerald-800 text-white font-semibold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-dashboard">
-                            <i class="fas fa-chart-pie w-4 text-center"></i> <span>Dashboard Utama</span>
-                        </button>
-                        <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-profil">
-                            <i class="fas fa-school w-4 text-center"></i> <span>Identitas</span>
-                        </button>
-                        <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
-                            <i class="fas fa-user-graduate w-4 text-center"></i> <span>Data Siswa</span>
-                        </button>
-                        <button type="button" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-nilai">
-                            <i class="fas fa-clipboard-check w-4 text-center"></i> <span>Input Nilai</span>
-                        </button>
-                        <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
-                            <i class="fas fa-book w-4 text-center"></i> <span>Mata Pelajaran</span>
-                        </button>
-                        <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-guru">
-                            <i class="fas fa-chalkboard-teacher w-4 text-center"></i> <span>Data Guru</span>
-                        </button>
-                        <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-akun">
-                            <i class="fas fa-users-cog w-4 text-center"></i> <span>Kelola Admin</span>
-                        </button>
+                    <div class="p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-400/90 px-3 pt-1 pb-2">Menu Utama</p>
+                        <nav class="flex flex-row md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0">
+                            <button type="button" onclick="switchAdminTab('tab-dashboard')" class="admin-tab-btn bg-emerald-700 text-white font-semibold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition shadow-sm" data-target="tab-dashboard">
+                                <i class="fas fa-chart-pie w-4 text-center"></i> <span>Dashboard Utama</span>
+                            </button>
+                            <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-transparent text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-profil">
+                                <i class="fas fa-school w-4 text-center"></i> <span>Identitas</span>
+                            </button>
+                            <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-transparent text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
+                                <i class="fas fa-user-graduate w-4 text-center"></i> <span>Data Siswa</span>
+                            </button>
+                            <button type="button" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn bg-transparent text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-nilai">
+                                <i class="fas fa-clipboard-check w-4 text-center"></i> <span>Input Nilai</span>
+                            </button>
+                            <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-transparent text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
+                                <i class="fas fa-book w-4 text-center"></i> <span>Mata Pelajaran</span>
+                            </button>
+                            <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-transparent text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-guru">
+                                <i class="fas fa-chalkboard-teacher w-4 text-center"></i> <span>Data Guru</span>
+                            </button>
 
-                        <div class="hidden md:block border-t border-emerald-200 my-2"></div>
+                            <p class="hidden md:block text-[10px] font-bold uppercase tracking-widest text-emerald-400/90 px-3 pt-4 pb-2">Pengaturan &amp; Akun</p>
 
-                        <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-emerald-100/70 text-emerald-950 hover:bg-red-700 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer">
-                            <i class="fas fa-sign-out-alt w-4 text-center"></i> <span>Logout</span>
-                        </button>
-                    </nav>
+                            <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-transparent text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-akun">
+                                <i class="fas fa-users-cog w-4 text-center"></i> <span>Kelola Admin</span>
+                            </button>
+
+                            <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-red-800 hover:bg-red-700 text-white font-semibold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer md:mt-2 shadow-sm">
+                                <i class="fas fa-sign-out-alt w-4 text-center"></i> <span>Logout</span>
+                            </button>
+                        </nav>
+                    </div>
                 </aside>
 
                 <div class="flex-1 min-w-0 w-full space-y-6">
@@ -1172,14 +1175,15 @@
 
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
                 const isSelected = btn.dataset.target === targetId;
-                btn.classList.toggle('bg-emerald-800', isSelected);
+                btn.classList.toggle('bg-emerald-700', isSelected);
                 btn.classList.toggle('text-white', isSelected);
                 btn.classList.toggle('font-semibold', isSelected);
                 btn.classList.toggle('shadow-sm', isSelected);
 
-                btn.classList.toggle('bg-emerald-100/70', !isSelected);
-                btn.classList.toggle('text-emerald-950', !isSelected);
-                btn.classList.toggle('hover:bg-emerald-200/70', !isSelected);
+                btn.classList.toggle('bg-transparent', !isSelected);
+                btn.classList.toggle('text-emerald-100/90', !isSelected);
+                btn.classList.toggle('hover:bg-emerald-900/80', !isSelected);
+                btn.classList.toggle('hover:text-white', !isSelected);
                 btn.classList.toggle('font-medium', !isSelected);
             });
 
