@@ -167,7 +167,7 @@
         </div>
     </div>
 
-    <!-- TOAST PERMUKAAN (DATA SISWA, MAPEL, DATA GURU) -->
+    <!-- TOAST PERMUKAAN -->
     <div id="toast-permukaan" role="status" aria-live="polite" class="hidden fixed top-5 right-5 z-[100] bg-emerald-800 text-white px-4 py-3 rounded-xl shadow-xl border border-emerald-500/40 flex items-center gap-2.5 text-sm font-semibold transition-all duration-200">
         <i class="fas fa-check-circle text-emerald-300 text-base"></i>
         <span id="toast-permukaan-teks">Data tersimpan</span>
@@ -391,7 +391,7 @@
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="flex flex-col md:flex-row gap-6 items-start">
-                <!-- MENU SEBELAH KIRI (STYLE SEPERTI CONTOH GAMBAR, PALET HIJAU ASLI, AKTIF HIJAU PEKAT, LOGOUT MERAH PEKAT) -->
+                <!-- MENU SEBELAH KIRI -->
                 <aside class="w-full md:w-72 shrink-0 bg-emerald-950 text-emerald-50 rounded-2xl shadow-lg border border-emerald-900 overflow-hidden md:sticky md:top-24">
                     <div class="bg-emerald-900/95 border-b border-emerald-800/80 p-4 flex items-center gap-3">
                         <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-12 h-12 rounded-xl bg-white p-1 object-contain shrink-0 shadow-sm">
@@ -444,8 +444,8 @@
                                 <h3 class="font-bold text-lg text-emerald-800">Dashboard Utama Pengumuman Kelulusan</h3>
                                 <p class="text-xs text-slate-500">Rekap total siswa, siswa yang sudah login/lihat pengumuman, dan siswa yang sudah download SKL.</p>
                             </div>
-                            <button type="button" onclick="refreshDashboardUtama()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-                                <i class="fas fa-sync-alt mr-1"></i> Muat Ulang Data
+                            <button type="button" id="btn-muat-ulang-dashboard" onclick="refreshDashboardUtama(true)" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer shadow-sm transition flex items-center gap-1.5">
+                                <i id="icon-muat-ulang-dashboard" class="fas fa-sync-alt"></i> <span>Muat Ulang Data</span>
                             </button>
                         </div>
 
@@ -485,18 +485,22 @@
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <!-- DAFTAR SUDAH LIHAT -->
                             <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                     <h4 class="font-bold text-sm text-sky-900">
                                         <i class="fas fa-user-check mr-1.5 text-sky-600"></i>
                                         Daftar Siswa Sudah Login / Lihat Pengumuman
                                     </h4>
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
                                         <button type="button" onclick="eksporExcelAktivitas('lihat')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">
                                             <i class="fas fa-file-excel mr-1"></i> Excel
                                         </button>
                                         <button type="button" onclick="eksporPDFAktivitas('lihat')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">
                                             <i class="fas fa-file-pdf mr-1"></i> PDF
+                                        </button>
+                                        <button type="button" onclick="hapusSemuaHistoriAktivitas('lihat')" class="bg-rose-700 hover:bg-rose-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer" title="Hapus semua histori lihat pengumuman">
+                                            <i class="fas fa-trash-alt mr-1"></i> Hapus Semua
                                         </button>
                                         <span id="badge-count-lihat" class="text-xs font-bold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">0</span>
                                     </div>
@@ -509,6 +513,7 @@
                                                 <th class="p-2.5 border">Nama Siswa</th>
                                                 <th class="p-2.5 border">NISN / Kelas</th>
                                                 <th class="p-2.5 border">Waktu Lihat</th>
+                                                <th class="p-2.5 border w-14 text-center">Hapus</th>
                                             </tr>
                                         </thead>
                                         <tbody id="tbody-dash-lihat"></tbody>
@@ -516,18 +521,22 @@
                                 </div>
                             </div>
 
+                            <!-- DAFTAR SUDAH DOWNLOAD SKL -->
                             <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                     <h4 class="font-bold text-sm text-amber-950">
                                         <i class="fas fa-download mr-1.5 text-amber-600"></i>
                                         Daftar Siswa Sudah Download SKL
                                     </h4>
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
                                         <button type="button" onclick="eksporExcelAktivitas('download')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">
                                             <i class="fas fa-file-excel mr-1"></i> Excel
                                         </button>
                                         <button type="button" onclick="eksporPDFAktivitas('download')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">
                                             <i class="fas fa-file-pdf mr-1"></i> PDF
+                                        </button>
+                                        <button type="button" onclick="hapusSemuaHistoriAktivitas('download')" class="bg-rose-700 hover:bg-rose-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer" title="Hapus semua histori download SKL">
+                                            <i class="fas fa-trash-alt mr-1"></i> Hapus Semua
                                         </button>
                                         <span id="badge-count-download" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">0</span>
                                     </div>
@@ -540,6 +549,7 @@
                                                 <th class="p-2.5 border">Nama Siswa</th>
                                                 <th class="p-2.5 border">NISN / Kelas</th>
                                                 <th class="p-2.5 border">Waktu Download</th>
+                                                <th class="p-2.5 border w-14 text-center">Hapus</th>
                                             </tr>
                                         </thead>
                                         <tbody id="tbody-dash-download"></tbody>
@@ -615,7 +625,7 @@
                         </form>
                     </div>
 
-                    <!-- TAB 2: DATA SISWA (BIODATA LENGKAP & STATUS KELULUSAN) -->
+                    <!-- TAB 2: DATA SISWA -->
                     <div id="tab-siswa" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                             <div>
@@ -656,15 +666,15 @@
                             <table class="w-full text-xs sm:text-sm text-left border-collapse">
                                 <thead class="bg-slate-100 text-slate-700">
                                     <tr>
-                                        <th class="p-3 border w-10 text-center"><input type="checkbox" id="check-all-siswa" onchange="togglePilihSemua(this, '.chk-siswa')" class="w-4 h-4 accent-emerald-700 cursor-pointer"></th>
-                                        <th class="p-3 border">NISN / NIS</th>
-                                        <th class="p-3 border">Nama Siswa</th>
-                                        <th class="p-3 border">Tempat Lahir</th>
-                                        <th class="p-3 border">Tanggal Lahir</th>
-                                        <th class="p-3 border">Nama Orang Tua</th>
-                                        <th class="p-3 border">Kelas</th>
-                                        <th class="p-3 border text-center">Status</th>
-                                        <th class="p-3 border text-center w-36">Aksi</th>
+                                        <th class="p-3 border w-10 text-center whitespace-nowrap"><input type="checkbox" id="check-all-siswa" onchange="togglePilihSemua(this, '.chk-siswa')" class="w-4 h-4 accent-emerald-700 cursor-pointer"></th>
+                                        <th class="p-3 border whitespace-nowrap">NISN / NIS</th>
+                                        <th class="p-3 border whitespace-nowrap">Nama Siswa</th>
+                                        <th class="p-3 border whitespace-nowrap">Tempat Lahir</th>
+                                        <th class="p-3 border whitespace-nowrap">Tanggal Lahir</th>
+                                        <th class="p-3 border whitespace-nowrap">Nama Orang Tua</th>
+                                        <th class="p-3 border whitespace-nowrap">Kelas</th>
+                                        <th class="p-3 border text-center whitespace-nowrap">Status</th>
+                                        <th class="p-3 border text-center w-36 whitespace-nowrap">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-siswa"></tbody>
@@ -672,7 +682,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB 3: INPUT NILAI (SEMUA MAPEL, RATA-RATA, STATUS LULUS/TUNTAS, PREDIKAT, PERINGKAT & DOWNLOAD NILAI) -->
+                    <!-- TAB 3: INPUT NILAI -->
                     <div id="tab-nilai" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border space-y-5">
                         <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3">
                             <div>
@@ -693,7 +703,6 @@
                             </div>
                         </div>
 
-                        <!-- STATISTIK RINGKASAN NILAI -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
                                 <p class="text-[11px] font-bold text-emerald-700 uppercase">Lulus / Tuntas (≥ 70)</p>
@@ -726,7 +735,6 @@
                             </div>
                         </div>
 
-                        <!-- FILTER TABEL INPUT NILAI -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border">
                             <div class="lg:col-span-2">
                                 <input type="text" id="filter-nilai-cari" oninput="renderTabelInputNilai()" placeholder="Cari nama siswa atau NISN di daftar nilai..." class="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-600 outline-none">
@@ -748,7 +756,6 @@
                         </div>
                         <p id="info-jumlah-nilai" class="text-xs text-slate-500">Menampilkan 0 siswa</p>
 
-                        <!-- TABEL REKAP & INPUT NILAI SEMUA MAPEL -->
                         <div class="overflow-x-auto border rounded-xl">
                             <table class="w-full text-xs text-left border-collapse">
                                 <thead id="thead-input-nilai" class="bg-indigo-50 text-indigo-950"></thead>
@@ -1191,6 +1198,8 @@
             if (targetId === 'tab-nilai') {
                 updateOpsiFilterKelas();
                 renderTabelInputNilai();
+            } else if (targetId === 'tab-dashboard') {
+                renderDashboardUtama();
             }
         }
 
@@ -1384,6 +1393,138 @@
 
             hasil.sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)));
             return hasil;
+        }
+
+        async function sinkronkanEntryAktivitasKeSupabase(entry) {
+            if (!db || !supabaseSiap || !entry || !entry.nisn) return;
+            try {
+                if (!entry.sudah_lihat && !entry.sudah_download) {
+                    await db.from('aktivitas_kelulusan').delete().eq('nisn', entry.nisn);
+                } else {
+                    await db.from('aktivitas_kelulusan').upsert({
+                        nisn: entry.nisn,
+                        nama_siswa: entry.nama_siswa || '-',
+                        kelas: entry.kelas || '-',
+                        status_lulus: entry.status_lulus || null,
+                        sudah_lihat: Boolean(entry.sudah_lihat),
+                        waktu_lihat: entry.waktu_lihat || null,
+                        sudah_download: Boolean(entry.sudah_download),
+                        waktu_download: entry.waktu_download || null,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'nisn' });
+                }
+            } catch (_) {}
+        }
+
+        async function hapusHistoriSiswa(nisn, jenis) {
+            const key = String(nisn || '').trim();
+            if (!key) return;
+
+            const labelJenis = jenis === 'download' ? 'download SKL' : 'melihat pengumuman';
+            if (!confirm(`Hapus histori ${labelJenis} untuk NISN ${key}?`)) return;
+
+            const gabungan = ambilAktivitasLokal();
+            const entry = gabungan[key];
+            if (entry) {
+                if (jenis === 'download') {
+                    entry.sudah_download = false;
+                    entry.waktu_download = null;
+                } else {
+                    entry.sudah_lihat = false;
+                    entry.waktu_lihat = null;
+                }
+
+                if (!entry.sudah_lihat && !entry.sudah_download) {
+                    delete gabungan[key];
+                } else {
+                    gabungan[key] = entry;
+                }
+            }
+
+            simpanAktivitasLokal(gabungan);
+            globalAktivitas = { ...gabungan };
+
+            if (db && supabaseSiap) {
+                try {
+                    if (jenis === 'download') {
+                        await db.from('aktivitas_kelulusan')
+                            .update({ sudah_download: false, waktu_download: null, updated_at: new Date().toISOString() })
+                            .eq('nisn', key);
+                    } else {
+                        await db.from('aktivitas_kelulusan')
+                            .update({ sudah_lihat: false, waktu_lihat: null, updated_at: new Date().toISOString() })
+                            .eq('nisn', key);
+                    }
+                    if (!gabungan[key]) {
+                        await db.from('aktivitas_kelulusan').delete().eq('nisn', key);
+                    }
+                } catch (_) {}
+            }
+
+            renderDashboardUtama();
+            tampilToastPermukaan(`Histori ${labelJenis} (${key}) dihapus`);
+        }
+
+        async function hapusSemuaHistoriAktivitas(jenis) {
+            const isDownload = jenis === 'download';
+            const daftar = ambilDaftarAktivitasTersaring(isDownload ? 'download' : 'lihat');
+            if (daftar.length === 0) {
+                alert(
+                    isDownload
+                        ? 'Tidak ada histori siswa yang sudah download SKL untuk dihapus.'
+                        : 'Tidak ada histori siswa yang sudah login / melihat pengumuman untuk dihapus.'
+                );
+                return;
+            }
+
+            const labelJenis = isDownload ? 'download SKL' : 'login / melihat pengumuman';
+            if (!confirm(`Yakin ingin menghapus semua (${daftar.length}) histori ${labelJenis}?`)) return;
+
+            const gabungan = ambilAktivitasLokal();
+            const targetNisnSet = new Set(daftar.map(d => String(d.nisn).trim()));
+
+            for (const nisn of targetNisnSet) {
+                const entry = gabungan[nisn];
+                if (!entry) continue;
+                if (isDownload) {
+                    entry.sudah_download = false;
+                    entry.waktu_download = null;
+                } else {
+                    entry.sudah_lihat = false;
+                    entry.waktu_lihat = null;
+                }
+
+                if (!entry.sudah_lihat && !entry.sudah_download) {
+                    delete gabungan[nisn];
+                } else {
+                    gabungan[nisn] = entry;
+                }
+            }
+
+            simpanAktivitasLokal(gabungan);
+            globalAktivitas = { ...gabungan };
+
+            if (db && supabaseSiap) {
+                const nisnArray = Array.from(targetNisnSet);
+                try {
+                    if (isDownload) {
+                        await db.from('aktivitas_kelulusan')
+                            .update({ sudah_download: false, waktu_download: null, updated_at: new Date().toISOString() })
+                            .in('nisn', nisnArray);
+                    } else {
+                        await db.from('aktivitas_kelulusan')
+                            .update({ sudah_lihat: false, waktu_lihat: null, updated_at: new Date().toISOString() })
+                            .in('nisn', nisnArray);
+                    }
+                    const kosongNisn = nisnArray.filter(n => !gabungan[n]);
+                    if (kosongNisn.length > 0) {
+                        await db.from('aktivitas_kelulusan').delete().in('nisn', kosongNisn);
+                    }
+                } catch (_) {}
+            }
+
+            renderDashboardUtama();
+            tampilToastPermukaan(`Semua histori ${labelJenis} berhasil dihapus`);
         }
 
         function eksporExcelAktivitas(jenis) {
@@ -1606,21 +1747,7 @@
             simpanAktivitasLokal(lokal);
             globalAktivitas = { ...lokal };
 
-            if (db && supabaseSiap) {
-                try {
-                    await db.from('aktivitas_kelulusan').upsert({
-                        nisn: entry.nisn,
-                        nama_siswa: entry.nama_siswa,
-                        kelas: entry.kelas,
-                        status_lulus: siswa.status_lulus || null,
-                        sudah_lihat: entry.sudah_lihat,
-                        waktu_lihat: entry.waktu_lihat,
-                        sudah_download: entry.sudah_download,
-                        waktu_download: entry.waktu_download,
-                        updated_at: sekarangIso
-                    }, { onConflict: 'nisn' });
-                } catch (_) {}
-            }
+            await sinkronkanEntryAktivitasKeSupabase(entry);
         }
 
         function sudahLewatBatasWaktuPengumuman() {
@@ -1679,12 +1806,13 @@
                                 nama_siswa: row.nama_siswa || existing.nama_siswa || '-',
                                 kelas: row.kelas || existing.kelas || '-',
                                 status_lulus: row.status_lulus || existing.status_lulus || '-',
-                                sudah_lihat: Boolean(row.sudah_lihat || existing.sudah_lihat),
-                                waktu_lihat: row.waktu_lihat || existing.waktu_lihat || null,
-                                sudah_download: Boolean(row.sudah_download || existing.sudah_download),
-                                waktu_download: row.waktu_download || existing.waktu_download || null
+                                sudah_lihat: Boolean(row.sudah_lihat),
+                                waktu_lihat: row.waktu_lihat || null,
+                                sudah_download: Boolean(row.sudah_download),
+                                waktu_download: row.waktu_download || null
                             };
                         });
+                        simpanAktivitasLokal(gabungan);
                     }
                 } catch (_) {}
             }
@@ -1713,13 +1841,18 @@
             const tbodyLihat = document.getElementById('tbody-dash-lihat');
             if (tbodyLihat) {
                 tbodyLihat.innerHTML = daftarLihat.length === 0
-                    ? `<tr><td colspan="4" class="p-4 border text-center text-slate-400">Belum ada siswa yang login / melihat pengumuman.</td></tr>`
+                    ? `<tr><td colspan="5" class="p-4 border text-center text-slate-400">Belum ada siswa yang login / melihat pengumuman.</td></tr>`
                     : daftarLihat.map((s, idx) => `
                         <tr>
                             <td class="p-2 border text-center">${idx + 1}</td>
-                            <td class="p-2 border font-semibold text-slate-800">${s.nama_siswa}</td>
-                            <td class="p-2 border text-slate-600">${s.nisn} <span class="text-slate-400">(${s.kelas})</span></td>
-                            <td class="p-2 border text-slate-500">${formatWaktuSingkat(s.waktu)}</td>
+                            <td class="p-2 border font-semibold text-slate-800 whitespace-nowrap">${s.nama_siswa}</td>
+                            <td class="p-2 border text-slate-600 whitespace-nowrap">${s.nisn} <span class="text-slate-400">(${s.kelas})</span></td>
+                            <td class="p-2 border text-slate-500 whitespace-nowrap">${formatWaktuSingkat(s.waktu)}</td>
+                            <td class="p-2 border text-center">
+                                <button type="button" onclick="hapusHistoriSiswa('${s.nisn}', 'lihat')" title="Hapus histori lihat" aria-label="Hapus histori lihat" class="text-red-600 hover:text-red-800 p-1 rounded cursor-pointer">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </td>
                         </tr>
                     `).join('');
             }
@@ -1727,21 +1860,44 @@
             const tbodyDownload = document.getElementById('tbody-dash-download');
             if (tbodyDownload) {
                 tbodyDownload.innerHTML = daftarDownload.length === 0
-                    ? `<tr><td colspan="4" class="p-4 border text-center text-slate-400">Belum ada siswa yang mengunduh SKL.</td></tr>`
+                    ? `<tr><td colspan="5" class="p-4 border text-center text-slate-400">Belum ada siswa yang mengunduh SKL.</td></tr>`
                     : daftarDownload.map((s, idx) => `
                         <tr>
                             <td class="p-2 border text-center">${idx + 1}</td>
-                            <td class="p-2 border font-semibold text-slate-800">${s.nama_siswa}</td>
-                            <td class="p-2 border text-slate-600">${s.nisn} <span class="text-slate-400">(${s.kelas})</span></td>
-                            <td class="p-2 border text-slate-500">${formatWaktuSingkat(s.waktu)}</td>
+                            <td class="p-2 border font-semibold text-slate-800 whitespace-nowrap">${s.nama_siswa}</td>
+                            <td class="p-2 border text-slate-600 whitespace-nowrap">${s.nisn} <span class="text-slate-400">(${s.kelas})</span></td>
+                            <td class="p-2 border text-slate-500 whitespace-nowrap">${formatWaktuSingkat(s.waktu)}</td>
+                            <td class="p-2 border text-center">
+                                <button type="button" onclick="hapusHistoriSiswa('${s.nisn}', 'download')" title="Hapus histori download" aria-label="Hapus histori download" class="text-red-600 hover:text-red-800 p-1 rounded cursor-pointer">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </td>
                         </tr>
                     `).join('');
             }
         }
 
-        async function refreshDashboardUtama() {
-            await loadDataSiswa();
-            await loadAktivitasSiswa();
+        async function refreshDashboardUtama(tampilkanFeedback = false) {
+            const btn = document.getElementById('btn-muat-ulang-dashboard');
+            const icon = document.getElementById('icon-muat-ulang-dashboard');
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                if (supabaseSiap) {
+                    await loadDataSiswa();
+                    await loadAktivitasSiswa();
+                } else {
+                    globalAktivitas = ambilAktivitasLokal();
+                    renderDashboardUtama();
+                }
+                if (tampilkanFeedback) {
+                    tampilToastPermukaan('Data dashboard berhasil dimuat ulang');
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+                if (icon) icon.classList.remove('fa-spin');
+            }
         }
 
         async function refreshSemuaDataAdmin() {
@@ -1749,6 +1905,7 @@
             try {
                 renderCountdownSiswa();
                 if (!supabaseSiap) {
+                    globalAktivitas = ambilAktivitasLokal();
                     renderDashboardUtama();
                     renderTabelSiswa();
                     renderTabelInputNilai();
@@ -1967,6 +2124,7 @@
             if (inputBatas && savedBatas) inputBatas.value = savedBatas;
 
             globalAktivitas = ambilAktivitasLokal();
+            renderDashboardUtama();
             mulaiCountdownSiswa();
 
             if (supabaseSiap) {
@@ -2605,7 +2763,7 @@
             sessionStorage.setItem('admin_session', JSON.stringify(data));
             tutupModal('modal-login-admin');
             document.getElementById('login-admin-pass').value = '';
-            tampilkanDashboardAdmin(data);
+            await tampilkanDashboardAdmin(data);
         }
 
         async function tampilkanDashboardAdmin(admin) {
@@ -2615,6 +2773,8 @@
             document.getElementById('btn-nav-admin-login').classList.add('hidden');
             document.getElementById('nav-admin-info').classList.remove('hidden');
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
+
+            switchAdminTab('tab-dashboard');
 
             await loadProfilMadrasah();
             await loadDataMapel();
@@ -2997,15 +3157,15 @@
 
                 return `
                 <tr>
-                    <td class="p-2.5 border text-center"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 accent-emerald-700 cursor-pointer"></td>
-                    <td class="p-2.5 border font-mono text-xs">${s.nisn}<br><span class="text-slate-400">NIS: ${s.nis || '-'}</span></td>
-                    <td class="p-2.5 border font-semibold">${s.nama_siswa || '-'}</td>
-                    <td class="p-2.5 border text-xs">${s.tempat_lahir || '-'}</td>
-                    <td class="p-2.5 border text-xs">${s.tanggal_lahir || '-'}</td>
-                    <td class="p-2.5 border text-xs">${s.nama_ortu || '-'}</td>
-                    <td class="p-2.5 border text-xs">${s.kelas || '-'}</td>
-                    <td class="p-2.5 border text-center">
-                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeClass}">${statusNorm}</span>
+                    <td class="p-2.5 border text-center whitespace-nowrap"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 accent-emerald-700 cursor-pointer"></td>
+                    <td class="p-2.5 border font-mono text-xs whitespace-nowrap">${s.nisn}<br><span class="text-slate-400">NIS: ${s.nis || '-'}</span></td>
+                    <td class="p-2.5 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
+                    <td class="p-2.5 border text-xs whitespace-nowrap">${s.tempat_lahir || '-'}</td>
+                    <td class="p-2.5 border text-xs whitespace-nowrap">${s.tanggal_lahir || '-'}</td>
+                    <td class="p-2.5 border text-xs whitespace-nowrap">${s.nama_ortu || '-'}</td>
+                    <td class="p-2.5 border text-xs whitespace-nowrap">${s.kelas || '-'}</td>
+                    <td class="p-2.5 border text-center whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold whitespace-nowrap ${badgeClass}">${statusNorm}</span>
                     </td>
                     <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
                         <button type="button" onclick="editSiswaById('${s.id}')" title="Edit" aria-label="Edit" class="text-blue-600 hover:text-blue-800 p-1 rounded cursor-pointer"><i class="fas fa-pen-to-square"></i></button>
