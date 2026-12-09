@@ -199,7 +199,7 @@
                     </button>
                 </div>
             </div>
-            
+
             <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                 <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
@@ -513,6 +513,30 @@
                             </div>
                             <div class="md:col-span-2 pt-2"><button type="submit" id="btn-simpan-profil" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">Simpan Profil Madrasah</button></div>
                         </form>
+
+                        <!-- Sub-menu Ubah Username & Password Admin -->
+                        <div class="mt-6 pt-6 border-t border-emerald-200">
+                            <h4 class="text-sm font-bold text-slate-900 mb-3">Ubah Username &amp; Password Akun Admin</h4>
+                            <form onsubmit="ubahKredensialAdmin(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                                <div>
+                                    <label class="block font-semibold mb-1">Username Baru</label>
+                                    <input type="text" id="edit-admin-username" required class="w-full border rounded-lg px-3 py-2 font-mono" />
+                                </div>
+                                <div>
+                                    <label class="block font-semibold mb-1">Password Baru</label>
+                                    <input type="password" id="edit-admin-password" required placeholder="Masukkan password baru" class="w-full border rounded-lg px-3 py-2" />
+                                </div>
+                                <div>
+                                    <label class="block font-semibold mb-1">Konfirmasi Password Baru</label>
+                                    <input type="password" id="edit-admin-password-konfirmasi" required placeholder="Ulangi password baru" class="w-full border rounded-lg px-3 py-2" />
+                                </div>
+                                <div class="md:col-span-3 pt-1">
+                                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                                        Simpan Username &amp; Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
 
                     <!-- TAB 3: MATA PELAJARAN -->
@@ -1013,6 +1037,62 @@
                 else btn.classList.add('text-emerald-50', 'hover:bg-emerald-600');
             });
             if (tabId === 'tab-dashboard') renderDashboardUtama();
+            if (tabId === 'tab-profil') isiFormKredensialAdmin();
+        }
+
+        function isiFormKredensialAdmin() {
+            try {
+                const raw = sessionStorage.getItem('admin_session');
+                if (!raw) return;
+                const admin = JSON.parse(raw);
+                const inpUser = document.getElementById('edit-admin-username');
+                if (inpUser && admin?.username) inpUser.value = admin.username;
+            } catch (_) {}
+        }
+
+        async function ubahKredensialAdmin(e) {
+            e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
+            const rawSession = sessionStorage.getItem('admin_session');
+            const adminAktif = rawSession ? JSON.parse(rawSession) : null;
+            if (!adminAktif || !adminAktif.id) {
+                alert('Sesi admin tidak ditemukan. Silakan login ulang.');
+                return;
+            }
+
+            const usernameBaru = document.getElementById('edit-admin-username').value.trim();
+            const passBaru = document.getElementById('edit-admin-password').value;
+            const passKonfirmasi = document.getElementById('edit-admin-password-konfirmasi').value;
+
+            if (!usernameBaru || !passBaru) {
+                alert('Username dan password baru wajib diisi.');
+                return;
+            }
+            if (passBaru !== passKonfirmasi) {
+                alert('Konfirmasi password baru tidak cocok.');
+                return;
+            }
+
+            const { data, error } = await db
+                .from('admins')
+                .update({ username: usernameBaru, password: passBaru })
+                .eq('id', adminAktif.id)
+                .select('id, username, nama_lengkap')
+                .single();
+
+            if (error) {
+                alert('Gagal mengubah username/password: ' + error.message);
+                return;
+            }
+
+            const adminTerbaru = data || { ...adminAktif, username: usernameBaru };
+            sessionStorage.setItem('admin_session', JSON.stringify(adminTerbaru));
+            document.getElementById('admin-active-name').innerText = `${adminTerbaru.nama_lengkap} (@${adminTerbaru.username})`;
+            document.getElementById('edit-admin-password').value = '';
+            document.getElementById('edit-admin-password-konfirmasi').value = '';
+            await loadDataAdmins();
+            tampilkanStatusAtasTengah('Username & password admin berhasil diperbarui', { loading: false });
         }
 
         function normalisasiStatusKelulusan(status) {
@@ -1329,22 +1409,9 @@
         function sinkronkanAksesUnduhSiswa() {
             const btnDownload = document.getElementById('btn-download-skl');
             const btnCetak = document.getElementById('btn-cetak-skl');
-            const infoBatas = document.getElementById('info-batas-unduh-siswa');
-            const batasStr = ambilBatasWaktuPengumuman();
-            const batasDate = batasStr ? parseTanggalAman(batasStr) : null;
             const melewatiBatas = sudahLewatBatasWaktuPengumuman();
-
             if (btnDownload) btnDownload.disabled = melewatiBatas;
             if (btnCetak) btnCetak.disabled = melewatiBatas;
-            if (infoBatas) {
-                if (melewatiBatas && batasDate) {
-                    infoBatas.textContent = `Batas waktu lihat & download telah berakhir pada ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}.`;
-                } else if (batasDate) {
-                    infoBatas.textContent = `Batas waktu lihat & download SKL: ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}.`;
-                } else {
-                    infoBatas.textContent = 'Batas waktu lihat & download SKL: Belum diatur.';
-                }
-            }
         }
 
         function cetakSKLSiswa() {
@@ -2081,6 +2148,7 @@
             document.getElementById('btn-nav-admin-login').classList.add('hidden');
             document.getElementById('nav-admin-info').classList.remove('hidden');
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
+            isiFormKredensialAdmin();
             switchAdminTab(ambilTabAdminAktif());
             await Promise.allSettled([
                 loadProfilMadrasah(),
