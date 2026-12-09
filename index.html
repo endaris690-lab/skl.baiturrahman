@@ -85,10 +85,10 @@
     <!-- Toast Notifikasi -->
     <div id="toast-permukaan" class="fixed bottom-5 right-5 z-[100] hidden bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg border border-emerald-400/40"></div>
 
-    <!-- Banner Status Atas Tengah untuk Segarkan & Muat Ulang Data -->
+    <!-- Banner Status Atas Tengah untuk Simpan, Edit, Segarkan & Muat Ulang Data -->
     <div id="banner-segarkan-ketik" class="fixed top-16 left-1/2 -translate-x-1/2 z-[95] hidden bg-emerald-600 text-white text-sm font-extrabold px-5 py-2.5 rounded-xl shadow-xl border border-emerald-200 flex items-center gap-2.5">
-        <i id="banner-status-icon" class="fas fa-rotate fa-spin"></i>
-        <span id="banner-status-teks">Menyegarkan</span>
+        <i id="banner-status-icon" class="fas fa-check-circle"></i>
+        <span id="banner-status-teks">Berhasil menyimpan</span>
     </div>
 
     <!-- Navbar -->
@@ -215,103 +215,105 @@
                 <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold tracking-wide">LULUS</div>
             </div>
 
-            <!-- Lembar SKL A4 (Format Resmi Madrasah) -->
-            <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-5 sm:p-7 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
-                <div id="skl-stempel-status" class="hidden sm:block absolute top-28 right-8 border-4 border-current px-3 py-1 text-base font-extrabold tracking-widest opacity-15 -rotate-12 pointer-events-none">
-                    STATUS
-                </div>
-
-                <!-- Kop Madrasah -->
-                <div class="flex items-center border-b-[3px] border-double border-black pb-2 mb-3">
-                    <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
-                    <div class="text-center flex-1 leading-tight">
-                        <div class="text-xs font-bold uppercase tracking-wide">YAYASASN PONDOK PESANTREN BAITURRAHMAN</div>
-                        <div id="skl-nama-madrasah" class="text-[15px] font-bold uppercase tracking-wide mt-0.5"></div>
-                        <div id="skl-nsm-npsn" class="text-[11px] font-semibold mt-0.5"></div>
-                        <div id="skl-alamat" class="text-[10.5px] mt-0.5"></div>
+            <!-- Wadah Lembar SKL A4 -->
+            <div id="wadah-skl-utama" class="mx-auto">
+                <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-5 sm:p-7 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
+                    <div id="skl-stempel-status" class="hidden sm:block absolute top-28 right-8 border-4 border-current px-3 py-1 text-base font-extrabold tracking-widest opacity-15 -rotate-12 pointer-events-none">
+                        STATUS
                     </div>
-                </div>
 
-                <!-- Judul & Nomor Surat -->
-                <div class="text-center my-2.5">
-                    <h3 class="text-[14px] font-bold underline uppercase tracking-wide">SURAT KETERANGAN LULUS</h3>
-                    <div class="text-[11.5px] mt-0.5">Nomor: <span id="skl-nomor-surat">-</span></div>
-                </div>
-
-                <!-- Pembuka & Identitas -->
-                <p class="text-[11.5px] leading-snug mb-1.5">
-                    Kepala <span id="skl-nama-madrasah-pembuka" class="font-bold uppercase"></span> menerangkan dengan sesungguhnya bahwa:
-                </p>
-
-                <table class="w-full text-[11.5px] mb-2">
-                    <tr>
-                        <td class="py-0.5 w-44">Nama Lengkap</td>
-                        <td class="py-0.5 w-3">:</td>
-                        <td id="skl-nama-siswa" class="py-0.5 font-bold uppercase"></td>
-                    </tr>
-                    <tr>
-                        <td class="py-0.5">Tempat, Tanggal Lahir</td>
-                        <td class="py-0.5">:</td>
-                        <td id="skl-ttl" class="py-0.5 uppercase"></td>
-                    </tr>
-                    <tr>
-                        <td class="py-0.5">NISN / NIS</td>
-                        <td class="py-0.5">:</td>
-                        <td id="skl-nis-nisn" class="py-0.5"></td>
-                    </tr>
-                    <tr>
-                        <td class="py-0.5">Nama Orang Tua</td>
-                        <td class="py-0.5">:</td>
-                        <td id="skl-ortu" class="py-0.5 uppercase"></td>
-                    </tr>
-                    <tr>
-                        <td class="py-0.5">Kelas / Program</td>
-                        <td class="py-0.5">:</td>
-                        <td id="skl-kelas" class="py-0.5 uppercase"></td>
-                    </tr>
-                </table>
-
-                <!-- Pernyataan Kelulusan -->
-                <div class="skl-status-blok mb-2">
-                    <p class="text-[11.5px] leading-snug mb-1.5">
-                        Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp" class="font-semibold"></span> dan hasil rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
-                    </p>
-                    <div class="my-1.5 flex justify-center">
-                        <div id="skl-kotak-status" class="border-2 border-black px-5 py-1 text-[13px] font-bold uppercase tracking-wider text-center"></div>
-                    </div>
-                    <p class="text-[11.5px] leading-snug mt-1.5">
-                        Dengan daftar nilai ujian madrasah sebagai berikut:
-                    </p>
-                </div>
-
-                <!-- Tabel Nilai -->
-                <table class="w-full text-[11px] border-collapse border border-black mb-2.5">
-                    <thead>
-                        <tr class="bg-gray-100">
-                            <th class="border border-black px-2 py-1 w-10 text-center">No</th>
-                            <th class="border border-black px-3 py-1 text-left">Mata Pelajaran</th>
-                            <th class="border border-black px-3 py-1 w-20 text-center">Nilai</th>
-                        </tr>
-                    </thead>
-                    <tbody id="skl-tabel-nilai"></tbody>
-                    <tfoot>
-                        <tr class="font-bold bg-gray-50">
-                            <td colspan="2" class="border border-black px-3 py-1 text-right">Rata-Rata Nilai</td>
-                            <td id="skl-rata-rata" class="border border-black px-3 py-1 text-center">0.00</td>
-                        </tr>
-                    </tfoot>
-                </table>
-
-                <!-- Tanda Tangan -->
-                <div class="flex justify-end mt-3 skl-ttd-blok">
-                    <div class="text-center text-[11.5px] w-64 leading-snug">
-                        <div><span id="skl-tempat-ttd">Bagek Papan</span>, <span id="skl-tanggal-ttd">-</span></div>
-                        <div class="font-semibold">Kepala Madrasah,</div>
-                        <div class="my-1 flex justify-center">
-                            <div id="skl-qr-code"></div>
+                    <!-- Kop Madrasah -->
+                    <div class="flex items-center border-b-[3px] border-double border-black pb-2 mb-3">
+                        <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
+                        <div class="text-center flex-1 leading-tight">
+                            <div class="text-xs font-bold uppercase tracking-wide">YAYASAN PONDOK PESANTREN BAITURRAHMAN</div>
+                            <div id="skl-nama-madrasah" class="text-[15px] font-bold uppercase tracking-wide mt-0.5"></div>
+                            <div id="skl-nsm-npsn" class="text-[11px] font-semibold mt-0.5"></div>
+                            <div id="skl-alamat" class="text-[10.5px] mt-0.5"></div>
                         </div>
-                        <div id="skl-kepala" class="font-bold underline mt-1"></div>
-                        <div>NIP. <span id="skl-nip-kepala">-</span></div>
+                    </div>
+
+                    <!-- Judul & Nomor Surat -->
+                    <div class="text-center my-2.5">
+                        <h3 class="text-[14px] font-bold underline uppercase tracking-wide">SURAT KETERANGAN LULUS</h3>
+                        <div class="text-[11.5px] mt-0.5">Nomor: <span id="skl-nomor-surat">-</span></div>
+                    </div>
+
+                    <!-- Pembuka & Identitas -->
+                    <p class="text-[11.5px] leading-snug mb-1.5">
+                        Kepala <span id="skl-nama-madrasah-pembuka" class="font-bold uppercase"></span> menerangkan dengan sesungguhnya bahwa:
+                    </p>
+
+                    <table class="w-full text-[11.5px] mb-2">
+                        <tr>
+                            <td class="py-0.5 w-44">Nama Lengkap</td>
+                            <td class="py-0.5 w-3">:</td>
+                            <td id="skl-nama-siswa" class="py-0.5 font-bold uppercase"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-0.5">Tempat, Tanggal Lahir</td>
+                            <td class="py-0.5">:</td>
+                            <td id="skl-ttl" class="py-0.5 uppercase"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-0.5">NISN / NIS</td>
+                            <td class="py-0.5">:</td>
+                            <td id="skl-nis-nisn" class="py-0.5"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-0.5">Nama Orang Tua</td>
+                            <td class="py-0.5">:</td>
+                            <td id="skl-ortu" class="py-0.5 uppercase"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-0.5">Kelas / Program</td>
+                            <td class="py-0.5">:</td>
+                            <td id="skl-kelas" class="py-0.5 uppercase"></td>
+                        </tr>
+                    </table>
+
+                    <!-- Pernyataan Kelulusan -->
+                    <div class="skl-status-blok mb-2">
+                        <p class="text-[11.5px] leading-snug mb-1.5">
+                            Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp" class="font-semibold"></span> dan hasil rapat pleno Kepala madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
+                        </p>
+                        <div class="my-1.5 flex justify-center">
+                            <div id="skl-kotak-status" class="border-2 border-black px-5 py-1 text-[13px] font-bold uppercase tracking-wider text-center"></div>
+                        </div>
+                        <p class="text-[11.5px] leading-snug mt-1.5">
+                            Dengan daftar nilai ujian madrasah sebagai berikut:
+                        </p>
+                    </div>
+
+                    <!-- Tabel Nilai -->
+                    <table class="w-full text-[11px] border-collapse border border-black mb-2.5">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-black px-2 py-1 w-10 text-center">No</th>
+                                <th class="border border-black px-3 py-1 text-left">Mata Pelajaran</th>
+                                <th class="border border-black px-3 py-1 w-20 text-center">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody id="skl-tabel-nilai"></tbody>
+                        <tfoot>
+                            <tr class="font-bold bg-gray-50">
+                                <td colspan="2" class="border border-black px-3 py-1 text-right">Rata-Rata Nilai</td>
+                                <td id="skl-rata-rata" class="border border-black px-3 py-1 text-center">0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <!-- Tanda Tangan -->
+                    <div class="flex justify-end mt-3 skl-ttd-blok">
+                        <div class="text-center text-[11.5px] w-64 leading-snug">
+                            <div><span id="skl-tempat-ttd">Bagek Papan</span>, <span id="skl-tanggal-ttd">-</span></div>
+                            <div class="font-semibold">Kepala Madrasah,</div>
+                            <div class="my-1 flex justify-center">
+                                <div id="skl-qr-code"></div>
+                            </div>
+                            <div id="skl-kepala" class="font-bold underline mt-1"></div>
+                            <div>NIP. <span id="skl-nip-kepala">-</span></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -723,6 +725,40 @@
         </div>
     </footer>
 
+    <!-- MODAL PREVIEW DATA SISWA & SKL -->
+    <div id="modal-preview-siswa-skl" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-100 rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-emerald-200 rounded-xl px-4 py-3 sticky top-0 z-10">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Preview Data Siswa &amp; SKL</h3>
+                    <p id="preview-modal-subjudul" class="text-xs text-slate-500">-</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="cetakDariPreviewModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-print"></i> Cetak A4
+                    </button>
+                    <button type="button" onclick="tutupModalPreviewSiswaSKL()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                        <i class="fas fa-times"></i> Tutup
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Data Siswa -->
+            <div class="bg-white border border-emerald-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="prev-siswa-nama" class="text-slate-900">-</strong></div>
+                <div><span class="text-slate-400 block">NISN / NIS</span><strong id="prev-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
+                <div><span class="text-slate-400 block">Tempat, Tgl Lahir</span><strong id="prev-siswa-ttl" class="text-slate-900">-</strong></div>
+                <div><span class="text-slate-400 block">Nama Orang Tua</span><strong id="prev-siswa-ortu" class="text-slate-900">-</strong></div>
+                <div><span class="text-slate-400 block">Kelas / Program</span><strong id="prev-siswa-kelas" class="text-slate-900">-</strong></div>
+                <div><span class="text-slate-400 block">Rata-Rata Nilai</span><strong id="prev-siswa-rata" class="text-slate-900">-</strong></div>
+                <div class="sm:col-span-2"><span class="text-slate-400 block">Status Kelulusan</span><span id="prev-siswa-status-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold">-</span></div>
+            </div>
+
+            <!-- Tempat Menampung Lembar SKL saat dipreview -->
+            <div id="wadah-skl-preview" class="overflow-x-auto pb-2"></div>
+        </div>
+    </div>
+
     <!-- MODAL LOGIN ADMIN -->
     <div id="modal-login-admin" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
@@ -906,7 +942,7 @@
             el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
         }
 
-        function tampilkanStatusAtasTengah(pesan, { loading = false, durasi = 2200 } = {}) {
+        function tampilkanStatusAtasTengah(pesan, { loading = false, durasi = 2400 } = {}) {
             const banner = document.getElementById('banner-segarkan-ketik');
             const teksEl = document.getElementById('banner-status-teks');
             const iconEl = document.getElementById('banner-status-icon');
@@ -1010,8 +1046,10 @@
             if (!pastikanSupabaseSiap()) return;
             if (!confirm('Yakin ingin menghapus data ini?')) return;
             const { error } = await db.from(tabel).delete().eq('id', id);
-            if (!error) { if (typeof reloadFn === 'function') await reloadFn(); }
-            else alert('Gagal menghapus data: ' + error.message);
+            if (!error) {
+                if (typeof reloadFn === 'function') await reloadFn();
+                tampilkanStatusAtasTengah('Berhasil menghapus data', { loading: false });
+            } else alert('Gagal menghapus data: ' + error.message);
         }
 
         async function hapusTerpilih(tabel, selector, reloadFn) {
@@ -1020,8 +1058,10 @@
             if (ids.length === 0) { alert('Pilih minimal satu data terlebih dahulu.'); return; }
             if (!confirm(`Yakin ingin menghapus ${ids.length} data terpilih?`)) return;
             const { error } = await db.from(tabel).delete().in('id', ids);
-            if (!error) { if (typeof reloadFn === 'function') await reloadFn(); }
-            else alert('Gagal menghapus data terpilih: ' + error.message);
+            if (!error) {
+                if (typeof reloadFn === 'function') await reloadFn();
+                tampilkanStatusAtasTengah(`${ids.length} data berhasil dihapus`, { loading: false });
+            } else alert('Gagal menghapus data terpilih: ' + error.message);
         }
 
         function isiOpsiTahunPelajaran(nilaiTerpilih = '') {
@@ -1165,7 +1205,7 @@
                 } catch (_) {}
             }
             renderDashboardUtama();
-            tampilToastPermukaan(`Histori ${labelJenis} (${key}) dihapus`);
+            tampilkanStatusAtasTengah(`Histori ${labelJenis} (${key}) dihapus`, { loading: false });
         }
 
         async function hapusSemuaHistoriAktivitas(jenis) {
@@ -1198,7 +1238,7 @@
                 } catch (_) {}
             }
             renderDashboardUtama();
-            tampilToastPermukaan(`Semua histori ${labelJenis} berhasil dihapus`);
+            tampilkanStatusAtasTengah(`Semua histori ${labelJenis} berhasil dihapus`, { loading: false });
         }
 
         function eksporExcelAktivitas(jenis) {
@@ -1737,8 +1777,11 @@
                 logo_url: logoUrl
             };
             const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
-            if (!error) { globalProfil = { ...globalProfil, ...payload }; await loadProfilMadrasah(); tampilToastPermukaan('Profil madrasah tersimpan'); }
-            else alert('Gagal menyimpan profil: ' + error.message);
+            if (!error) {
+                globalProfil = { ...globalProfil, ...payload };
+                await loadProfilMadrasah();
+                tampilkanStatusAtasTengah('Berhasil menyimpan profil madrasah', { loading: false });
+            } else alert('Gagal menyimpan profil: ' + error.message);
         }
 
         async function cekKelulusanSiswa(e) {
@@ -1803,28 +1846,12 @@
             return parts.length > 1 ? parts[parts.length - 1].trim() : (String(alamatStr || '').trim() || 'Madrasah');
         }
 
-        async function tampilkanHasilSiswa(siswa) {
-            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) await loadProfilMadrasah();
-            if (sudahLewatBatasWaktuPengumuman()) { resetTampilanSiswaKeAwal(); return; }
-            await catatAktivitasSiswa(siswa, 'lihat');
-            document.getElementById('view-siswa-login').classList.add('hidden');
-            document.getElementById('view-siswa-hasil').classList.remove('hidden');
-            document.getElementById('label-siswa-aktif').innerText = `${siswa.nama_siswa} (${siswa.nisn})`;
-
+        function isiKontenSKL(siswa) {
             const ttl = `${siswa.tempat_lahir || '-'}, ${siswa.tanggal_lahir || '-'}`;
             const nisnNis = `${siswa.nisn || '-'}/${siswa.nis || '-'}`;
-            document.getElementById('kartu-siswa-nama').innerText = siswa.nama_siswa || '-';
-            document.getElementById('kartu-siswa-nisn-nis').innerText = nisnNis;
-            document.getElementById('kartu-siswa-ttl').innerText = ttl;
-            document.getElementById('kartu-siswa-ortu').innerText = siswa.nama_ortu || '-';
-            document.getElementById('kartu-siswa-kelas').innerText = siswa.kelas || '-';
-
             const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus);
-            document.getElementById('deskripsi-status-lulus').innerText = KETERANGAN_STATUS_SISWA;
-            document.getElementById('teks-status-lulus').innerText = statusNorm;
-            document.getElementById('banner-status').className = `p-6 sm:p-8 rounded-2xl text-center shadow-md space-y-2 ${kelasWarnaBannerStatus(statusNorm)}`;
+            const namaMadrasah = globalProfil.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
 
-            const namaMadrasah = globalProfil.nama_madrasah || 'MAS MA\'ARIF BAITURRAHMAN BAGIK PAPAN';
             document.getElementById('skl-logo').src = globalProfil.logo_url || '';
             document.getElementById('skl-nama-madrasah').innerText = namaMadrasah;
             document.getElementById('skl-nama-madrasah-pembuka').innerText = namaMadrasah;
@@ -1864,17 +1891,101 @@
                     tbody.innerHTML += `<tr><td class="border border-black px-2 py-0.5 text-center">${nomorUrut++}</td><td class="border border-black px-3 py-0.5">${m.nama_mapel}</td><td class="border border-black px-3 py-0.5 text-center ${kelasMerah}">${!isNaN(parsed) ? parsed : '-'}</td></tr>`;
                 });
             });
-            document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
+            document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (parseFloat(siswa.rata_rata) ? parseFloat(siswa.rata_rata).toFixed(2) : '0.00');
             document.getElementById('skl-tempat-ttd').innerText = ekstrakTempatTtd(globalProfil.alamat, namaMadrasah);
             document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '-';
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
             renderBarcodeTandaTanganKepala(siswa);
+        }
+
+        function kembalikanAreaSKLKeUtama() {
+            const areaSkl = document.getElementById('area-skl');
+            const wadahUtama = document.getElementById('wadah-skl-utama');
+            if (areaSkl && wadahUtama && areaSkl.parentElement !== wadahUtama) {
+                wadahUtama.appendChild(areaSkl);
+            }
+        }
+
+        async function bukaPreviewSiswaSKL(nisn) {
+            const siswa = globalSiswa.find(item => String(item.nisn) === String(nisn));
+            if (!siswa) return;
+            if (supabaseSiap && globalMapel.length === 0) await loadDataMapel();
+            if (supabaseSiap && (!globalProfil || !globalProfil.nama_madrasah)) await loadProfilMadrasah();
+
+            const ttl = `${siswa.tempat_lahir || '-'}, ${siswa.tanggal_lahir || '-'}`;
+            const nisnNis = `${siswa.nisn || '-'}/${siswa.nis || '-'}`;
+            const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus);
+
+            let total = 0, count = 0;
+            const nilaiObj = siswa.nilai_mapel || {};
+            globalMapel.forEach(m => {
+                const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
+                if (!isNaN(parsed)) { total += parsed; count++; }
+            });
+            const rataTampil = count > 0 ? (total / count).toFixed(2) : (parseFloat(siswa.rata_rata) ? parseFloat(siswa.rata_rata).toFixed(2) : '0.00');
+
+            document.getElementById('preview-modal-subjudul').textContent = `${siswa.nama_siswa || '-'} • NISN: ${siswa.nisn || '-'}`;
+            document.getElementById('prev-siswa-nama').textContent = siswa.nama_siswa || '-';
+            document.getElementById('prev-siswa-nisn-nis').textContent = nisnNis;
+            document.getElementById('prev-siswa-ttl').textContent = ttl;
+            document.getElementById('prev-siswa-ortu').textContent = siswa.nama_ortu || '-';
+            document.getElementById('prev-siswa-kelas').textContent = siswa.kelas || '-';
+            document.getElementById('prev-siswa-rata').textContent = rataTampil;
+
+            const badge = document.getElementById('prev-siswa-status-badge');
+            badge.textContent = statusNorm;
+            badge.className = 'inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + (
+                statusNorm === 'LULUS'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : 'bg-red-100 text-red-800')
+            );
+
+            isiKontenSKL(siswa);
+            const areaSkl = document.getElementById('area-skl');
+            const wadahPreview = document.getElementById('wadah-skl-preview');
+            if (areaSkl && wadahPreview) wadahPreview.appendChild(areaSkl);
+            bukaModal('modal-preview-siswa-skl');
+        }
+
+        function tutupModalPreviewSiswaSKL() {
+            tutupModal('modal-preview-siswa-skl');
+            kembalikanAreaSKLKeUtama();
+        }
+
+        function cetakDariPreviewModal() {
+            window.print();
+        }
+
+        async function tampilkanHasilSiswa(siswa) {
+            kembalikanAreaSKLKeUtama();
+            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) await loadProfilMadrasah();
+            if (sudahLewatBatasWaktuPengumuman()) { resetTampilanSiswaKeAwal(); return; }
+            await catatAktivitasSiswa(siswa, 'lihat');
+            document.getElementById('view-siswa-login').classList.add('hidden');
+            document.getElementById('view-siswa-hasil').classList.remove('hidden');
+            document.getElementById('label-siswa-aktif').innerText = `${siswa.nama_siswa} (${siswa.nisn})`;
+
+            const ttl = `${siswa.tempat_lahir || '-'}, ${siswa.tanggal_lahir || '-'}`;
+            const nisnNis = `${siswa.nisn || '-'}/${siswa.nis || '-'}`;
+            document.getElementById('kartu-siswa-nama').innerText = siswa.nama_siswa || '-';
+            document.getElementById('kartu-siswa-nisn-nis').innerText = nisnNis;
+            document.getElementById('kartu-siswa-ttl').innerText = ttl;
+            document.getElementById('kartu-siswa-ortu').innerText = siswa.nama_ortu || '-';
+            document.getElementById('kartu-siswa-kelas').innerText = siswa.kelas || '-';
+
+            const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus);
+            document.getElementById('deskripsi-status-lulus').innerText = KETERANGAN_STATUS_SISWA;
+            document.getElementById('teks-status-lulus').innerText = statusNorm;
+            document.getElementById('banner-status').className = `p-6 sm:p-8 rounded-2xl text-center shadow-md space-y-2 ${kelasWarnaBannerStatus(statusNorm)}`;
+
+            isiKontenSKL(siswa);
             sinkronkanAksesUnduhSiswa();
         }
 
         async function downloadPDFSKL() {
             if (sedangUnduhSKL || sudahLewatBatasWaktuPengumuman()) return;
+            kembalikanAreaSKLKeUtama();
             const sumber = document.getElementById('area-skl');
             const siswa = JSON.parse(sessionStorage.getItem('siswa_session') || '{}');
             if (!sumber || !siswa.nisn || typeof window.html2pdf !== 'function') return;
@@ -1981,8 +2092,11 @@
                 urutan: parseInt(document.getElementById('edit-mapel-urutan').value, 10) || 1
             };
             const { error } = await db.from('mata_pelajaran').update(payload).eq('id', id);
-            if (!error) { tutupModal('modal-edit-mapel'); await loadDataMapel(); tampilToastPermukaan('Mapel diperbarui'); }
-            else alert(error.message);
+            if (!error) {
+                tutupModal('modal-edit-mapel');
+                await loadDataMapel();
+                tampilkanStatusAtasTengah('Berhasil menyimpan perubahan mapel', { loading: false });
+            } else alert(error.message);
         }
 
         function populateSelectMapelGuru() {
@@ -2012,8 +2126,11 @@
                 urutan: parseInt(document.getElementById('mapel-urutan').value, 10) || 1
             };
             const { error } = await db.from('mata_pelajaran').upsert(payload, { onConflict: 'kode_mapel' });
-            if (!error) { e.target.reset(); await loadDataMapel(); tampilToastPermukaan('Mapel disimpan'); }
-            else alert(error.message);
+            if (!error) {
+                e.target.reset();
+                await loadDataMapel();
+                tampilkanStatusAtasTengah('Berhasil menyimpan mapel', { loading: false });
+            } else alert(error.message);
         }
 
         function bacaFileExcel(file, callback) {
@@ -2043,8 +2160,10 @@
                     urutan: parseInt(r.urutan, 10) || (i + 1)
                 }));
                 const { error } = await db.from('mata_pelajaran').upsert(payload, { onConflict: 'kode_mapel' });
-                if (!error) { await loadDataMapel(); tampilToastPermukaan('Mapel Excel tersimpan'); }
-                else alert(error.message);
+                if (!error) {
+                    await loadDataMapel();
+                    tampilkanStatusAtasTengah('Berhasil menyimpan data mapel Excel', { loading: false });
+                } else alert(error.message);
                 e.target.value = '';
             });
         }
@@ -2109,9 +2228,10 @@
                         <td class="p-1.5 border text-xs whitespace-nowrap">${s.tanggal_lahir || '-'}</td>
                         <td class="p-1.5 border text-xs whitespace-nowrap">${s.nama_ortu || '-'}</td>
                         <td class="p-1.5 border text-xs whitespace-nowrap">${s.kelas || '-'}</td>
-                        <td class="p-1.5 border text-center space-x-1.5 whitespace-nowrap">
-                            <button type="button" onclick="bukaModalEditSiswa('${s.nisn}')" class="text-emerald-600 cursor-pointer" title="Edit Siswa"><i class="fas fa-pen-to-square"></i></button>
-                            <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 cursor-pointer" title="Hapus Siswa"><i class="fas fa-trash-alt"></i></button>
+                        <td class="p-1.5 border text-center space-x-2 whitespace-nowrap">
+                            <button type="button" onclick="bukaPreviewSiswaSKL('${s.nisn}')" class="text-sky-600 hover:text-sky-800 cursor-pointer" title="Preview Data Siswa & SKL"><i class="fas fa-eye"></i></button>
+                            <button type="button" onclick="bukaModalEditSiswa('${s.nisn}')" class="text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Edit Siswa"><i class="fas fa-pen-to-square"></i></button>
+                            <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:text-red-800 cursor-pointer" title="Hapus Siswa"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
         }
@@ -2170,8 +2290,11 @@
                 status_lulus: statusFinal
             };
             const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
-            if (!error) { tutupModal('modal-tambah-siswa'); await loadDataSiswa(); tampilToastPermukaan('Data siswa tersimpan'); }
-            else alert(error.message);
+            if (!error) {
+                tutupModal('modal-tambah-siswa');
+                await loadDataSiswa();
+                tampilkanStatusAtasTengah('Berhasil menyimpan data siswa', { loading: false });
+            } else alert(error.message);
         }
 
         function downloadTemplateSiswa() {
@@ -2206,8 +2329,10 @@
                     };
                 });
                 const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
-                if (!error) { await loadDataSiswa(); tampilToastPermukaan('Data siswa Excel tersimpan'); }
-                else alert(error.message);
+                if (!error) {
+                    await loadDataSiswa();
+                    tampilkanStatusAtasTengah('Berhasil menyimpan data siswa Excel', { loading: false });
+                } else alert(error.message);
                 e.target.value = '';
             });
         }
@@ -2400,8 +2525,11 @@
                 rata_rata: rataRata,
                 status_lulus: statusFinal
             }).eq('nisn', nisn);
-            if (!error) { tutupModal('modal-input-nilai-siswa'); await loadDataSiswa(); tampilToastPermukaan('Nilai siswa tersimpan'); }
-            else alert(error.message);
+            if (!error) {
+                tutupModal('modal-input-nilai-siswa');
+                await loadDataSiswa();
+                tampilkanStatusAtasTengah('Berhasil menyimpan nilai siswa', { loading: false });
+            } else alert(error.message);
         }
 
         function downloadTemplateNilai() {
@@ -2438,7 +2566,7 @@
                     await db.from('siswa').update({ nilai_mapel: nilaiMapel, rata_rata: rataRata, status_lulus: statusFinal }).eq('nisn', nisn);
                 }
                 await loadDataSiswa();
-                tampilToastPermukaan('Import nilai Excel selesai');
+                tampilkanStatusAtasTengah('Berhasil menyimpan import nilai Excel', { loading: false });
                 e.target.value = '';
             });
         }
@@ -2532,8 +2660,11 @@
                 mapel_diampu: mapelDiampu
             };
             const res = id ? await db.from('guru').update(payload).eq('id', id) : await db.from('guru').insert(payload);
-            if (!res.error) { tutupModal('modal-tambah-guru'); await loadDataGuru(); tampilToastPermukaan('Data guru tersimpan'); }
-            else alert(res.error.message);
+            if (!res.error) {
+                tutupModal('modal-tambah-guru');
+                await loadDataGuru();
+                tampilkanStatusAtasTengah('Berhasil menyimpan data guru', { loading: false });
+            } else alert(res.error.message);
         }
 
         function downloadTemplateGuru() {
@@ -2553,8 +2684,10 @@
                     mapel_diampu: String(r.mapel_diampu || '').trim()
                 }));
                 const { error } = await db.from('guru').insert(payload);
-                if (!error) { await loadDataGuru(); tampilToastPermukaan('Data guru Excel tersimpan'); }
-                else alert(error.message);
+                if (!error) {
+                    await loadDataGuru();
+                    tampilkanStatusAtasTengah('Berhasil menyimpan data guru Excel', { loading: false });
+                } else alert(error.message);
                 e.target.value = '';
             });
         }
@@ -2584,8 +2717,11 @@
                 password: document.getElementById('new-admin-pass').value
             };
             const { error } = await db.from('admins').insert(payload);
-            if (!error) { e.target.reset(); await loadDataAdmins(); tampilToastPermukaan('Admin baru ditambahkan'); }
-            else alert(error.message);
+            if (!error) {
+                e.target.reset();
+                await loadDataAdmins();
+                tampilkanStatusAtasTengah('Berhasil menyimpan akun admin baru', { loading: false });
+            } else alert(error.message);
         }
     </script>
 </body>
