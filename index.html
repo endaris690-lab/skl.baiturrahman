@@ -63,30 +63,97 @@
             text-align: center;
         }
         @media print {
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
             body * { visibility: hidden; }
             #wadah-skl, #wadah-skl * { visibility: visible; }
             #wadah-skl {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 190mm !important;
+                max-width: 190mm !important;
                 box-shadow: none !important;
                 border: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
+                overflow: visible !important;
             }
             #area-skl {
-                max-width: 100% !important;
-                width: 100% !important;
+                max-width: 190mm !important;
+                width: 190mm !important;
                 border: none !important;
-                padding: 10px 16px !important;
-                font-size: 12px !important;
-                line-height: 1.3 !important;
+                padding: 4mm 6mm !important;
+                font-size: 11px !important;
+                line-height: 1.22 !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
-            #area-skl table { margin-bottom: 10px !important; }
-            #area-skl th, #area-skl td { padding-top: 2px !important; padding-bottom: 2px !important; }
+            #area-skl .flex.items-center.border-b-4 {
+                padding-bottom: 6px !important;
+                margin-bottom: 8px !important;
+            }
+            #area-skl #skl-logo {
+                width: 56px !important;
+                height: 56px !important;
+                margin-right: 12px !important;
+            }
+            #area-skl h2#skl-nama-madrasah {
+                font-size: 16px !important;
+                line-height: 1.15 !important;
+            }
+            #area-skl .my-4 {
+                margin-top: 6px !important;
+                margin-bottom: 6px !important;
+            }
+            #area-skl p, #area-skl table.text-sm {
+                font-size: 11px !important;
+                line-height: 1.22 !important;
+                margin-bottom: 6px !important;
+            }
+            #area-skl table.text-sm td {
+                padding-top: 1px !important;
+                padding-bottom: 1px !important;
+            }
+            #skl-kotak-status {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                margin-top: 6px !important;
+                margin-bottom: 6px !important;
+                font-size: 13px !important;
+            }
+            #area-skl table.text-xs {
+                font-size: 10px !important;
+                line-height: 1.15 !important;
+                margin-bottom: 8px !important;
+            }
+            #area-skl th, #area-skl td {
+                padding-top: 1.5px !important;
+                padding-bottom: 1.5px !important;
+            }
+            #area-skl .flex.justify-end.mt-6 {
+                margin-top: 8px !important;
+                font-size: 11px !important;
+                line-height: 1.2 !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            #area-skl #skl-qr-code {
+                width: 58px !important;
+                height: 58px !important;
+            }
+            #area-skl #skl-qr-code img,
+            #area-skl #skl-qr-code canvas {
+                width: 48px !important;
+                height: 48px !important;
+            }
             #skl-stempel-status { display: none !important; }
-            @page { size: A4 portrait; margin: 10mm; }
+            @page { size: A4 portrait; margin: 8mm 10mm; }
         }
     </style>
 </head>
@@ -306,43 +373,43 @@
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="flex flex-col md:flex-row gap-6 items-start">
-                <!-- MENU SEBELAH KIRI (SATU WARNA NETRAL, AKTIF HIJAU PEKAT) -->
-                <aside class="w-full md:w-72 shrink-0 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:sticky md:top-24">
-                    <div class="bg-slate-50 border border-slate-200 text-slate-800 rounded-xl p-3.5 mb-3 flex items-center gap-3">
-                        <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-slate-200">
+                <!-- MENU SEBELAH KIRI (BACKGROUND MENYESUAIKAN TEMA, AKTIF HIJAU PEKAT) -->
+                <aside class="w-full md:w-72 shrink-0 bg-emerald-50/70 rounded-2xl shadow-sm border border-emerald-200 p-4 md:sticky md:top-24">
+                    <div class="bg-white/90 border border-emerald-200 text-slate-800 rounded-xl p-3.5 mb-3 flex items-center gap-3">
+                        <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-emerald-200">
                         <div class="min-w-0">
-                            <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase truncate text-slate-900">MADRASAH</p>
-                            <p class="text-[11px] text-slate-600 truncate">Admin: <span id="admin-active-name" class="font-semibold text-slate-800"></span></p>
+                            <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase truncate text-emerald-950">MADRASAH</p>
+                            <p class="text-[11px] text-emerald-800 truncate">Admin: <span id="admin-active-name" class="font-semibold text-emerald-950"></span></p>
                         </div>
                     </div>
 
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2 mb-1.5">Menu Utama</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 px-2 mb-1.5">Menu Utama</p>
                     <nav class="flex flex-row md:flex-col gap-1.5 overflow-x-auto pb-1 md:pb-0">
                         <button type="button" onclick="switchAdminTab('tab-dashboard')" class="admin-tab-btn bg-emerald-800 text-white font-semibold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-dashboard">
                             <i class="fas fa-chart-pie w-4 text-center"></i> <span>Dashboard Utama</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-profil">
+                        <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-profil">
                             <i class="fas fa-school w-4 text-center"></i> <span>Identitas</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
+                        <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
                             <i class="fas fa-user-graduate w-4 text-center"></i> <span>Data Siswa</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-nilai">
+                        <button type="button" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-nilai">
                             <i class="fas fa-clipboard-check w-4 text-center"></i> <span>Input Nilai</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
+                        <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
                             <i class="fas fa-book w-4 text-center"></i> <span>Mata Pelajaran</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-guru">
+                        <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-guru">
                             <i class="fas fa-chalkboard-teacher w-4 text-center"></i> <span>Data Guru</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-akun">
+                        <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200/70 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-akun">
                             <i class="fas fa-users-cog w-4 text-center"></i> <span>Kelola Admin</span>
                         </button>
 
-                        <div class="hidden md:block border-t border-slate-200 my-2"></div>
+                        <div class="hidden md:block border-t border-emerald-200 my-2"></div>
 
-                        <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-slate-100 text-slate-700 hover:bg-red-700 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer">
+                        <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-emerald-100/70 text-emerald-950 hover:bg-red-700 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer">
                             <i class="fas fa-sign-out-alt w-4 text-center"></i> <span>Logout</span>
                         </button>
                     </nav>
@@ -1084,9 +1151,9 @@
                 btn.classList.toggle('font-semibold', isSelected);
                 btn.classList.toggle('shadow-sm', isSelected);
 
-                btn.classList.toggle('bg-slate-100', !isSelected);
-                btn.classList.toggle('text-slate-700', !isSelected);
-                btn.classList.toggle('hover:bg-slate-200', !isSelected);
+                btn.classList.toggle('bg-emerald-100/70', !isSelected);
+                btn.classList.toggle('text-emerald-950', !isSelected);
+                btn.classList.toggle('hover:bg-emerald-200/70', !isSelected);
                 btn.classList.toggle('font-medium', !isSelected);
             });
 
@@ -2082,8 +2149,8 @@
 
             new window.QRCode(wadahQR, {
                 text: teksBarcode,
-                width: 70,
-                height: 70,
+                width: 60,
+                height: 60,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
                 correctLevel: window.QRCode.CorrectLevel.M
@@ -2179,7 +2246,7 @@
 
                 tbody.innerHTML += `
                     <tr class="bg-gray-100 font-bold">
-                        <td colspan="3" class="border border-black px-4 py-1 kol-kelompok">${namaKelompok}</td>
+                        <td colspan="3" class="border border-black px-3 py-0.5 kol-kelompok">${namaKelompok}</td>
                     </tr>
                 `;
 
@@ -2190,9 +2257,9 @@
 
                     tbody.innerHTML += `
                         <tr>
-                            <td class="border border-black px-2 py-1 kol-no text-center">${nomorUrut++}</td>
-                            <td class="border border-black px-4 py-1 kol-mapel">${m.nama_mapel}</td>
-                            <td class="border border-black px-3 py-1 kol-nilai text-center">${tampilNilai}</td>
+                            <td class="border border-black px-2 py-0.5 kol-no text-center">${nomorUrut++}</td>
+                            <td class="border border-black px-3 py-0.5 kol-mapel">${m.nama_mapel}</td>
+                            <td class="border border-black px-3 py-0.5 kol-nilai text-center">${tampilNilai}</td>
                         </tr>
                     `;
                 });
@@ -2292,26 +2359,59 @@
                 klon.style.minWidth = '740px';
                 klon.style.maxWidth = '740px';
                 klon.style.margin = '0 auto';
-                klon.style.padding = '14px 20px';
+                klon.style.padding = '8px 16px';
                 klon.style.border = 'none';
                 klon.style.overflow = 'visible';
                 klon.style.background = '#ffffff';
                 klon.style.color = '#000000';
                 klon.style.fontFamily = "'Times New Roman', Times, serif";
-                klon.style.fontSize = '12px';
-                klon.style.lineHeight = '1.3';
+                klon.style.fontSize = '11px';
+                klon.style.lineHeight = '1.2';
 
                 klon.querySelectorAll('#skl-stempel-status, [id^="skl-stempel-status"]').forEach(el => el.remove());
+
+                const kopKlon = klon.querySelector('.flex.items-center.border-b-4');
+                if (kopKlon) {
+                    kopKlon.style.paddingBottom = '6px';
+                    kopKlon.style.marginBottom = '8px';
+                }
+
+                const judulSuratKlon = klon.querySelector('.text-center.my-4');
+                if (judulSuratKlon) {
+                    judulSuratKlon.style.marginTop = '6px';
+                    judulSuratKlon.style.marginBottom = '6px';
+                }
+
+                const kotakStatusKlon = klon.querySelector('#skl-kotak-status');
+                if (kotakStatusKlon) {
+                    kotakStatusKlon.style.paddingTop = '4px';
+                    kotakStatusKlon.style.paddingBottom = '4px';
+                    kotakStatusKlon.style.marginTop = '6px';
+                    kotakStatusKlon.style.marginBottom = '6px';
+                    kotakStatusKlon.style.fontSize = '14px';
+                }
+
+                const ttdKlon = klon.querySelector('.flex.justify-end.mt-6');
+                if (ttdKlon) {
+                    ttdKlon.style.marginTop = '8px';
+                }
+
+                klon.querySelectorAll('table td, table th').forEach(cell => {
+                    cell.style.paddingTop = '2px';
+                    cell.style.paddingBottom = '2px';
+                });
 
                 const canvasAsliQR = sumber.querySelector('#skl-qr-code canvas');
                 const wadahKlonQR = klon.querySelector('#skl-qr-code');
                 if (canvasAsliQR && wadahKlonQR) {
                     wadahKlonQR.innerHTML = '';
+                    wadahKlonQR.style.width = '56px';
+                    wadahKlonQR.style.height = '56px';
                     const imgQR = document.createElement('img');
                     imgQR.src = canvasAsliQR.toDataURL('image/png');
                     imgQR.alt = 'Barcode TTD Kepala Madrasah';
-                    imgQR.style.width = '70px';
-                    imgQR.style.height = '70px';
+                    imgQR.style.width = '48px';
+                    imgQR.style.height = '48px';
                     imgQR.style.objectFit = 'contain';
                     wadahKlonQR.appendChild(imgQR);
                 }
@@ -2323,6 +2423,9 @@
                     if (dataUrlLogo) {
                         logoKlon.setAttribute('src', dataUrlLogo);
                         logoKlon.style.display = 'inline-block';
+                        logoKlon.style.width = '56px';
+                        logoKlon.style.height = '56px';
+                        logoKlon.style.marginRight = '12px';
                     } else {
                         logoKlon.remove();
                     }
