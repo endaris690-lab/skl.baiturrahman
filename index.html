@@ -169,13 +169,14 @@
                 </form>
             </div>
 
+            <!-- Catatan paling bawah pada tampilan awal siswa -->
             <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-4 sm:p-5 text-slate-800 space-y-2 shadow-sm">
-                <div class="text-sm font-extrabold text-emerald-950 flex items-center gap-2">
+                <div class="text-sm font-extrabold text-emerald-950 flex items-center justify-center gap-2">
                     <i class="fas fa-circle-info text-emerald-700"></i> Catatan Penting:
                 </div>
                 <p class="text-[13px] sm:text-sm font-bold leading-relaxed text-slate-800 text-center">
-    Dilarang Melakukan Konvoi, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas
-</p>
+                    Dilarang Melakukan Konvoi, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas
+                </p>
             </div>
         </section>
 
@@ -197,7 +198,9 @@
                     </button>
                 </div>
             </div>
-            
+            <p id="info-batas-unduh-siswa" class="hidden"></p>
+
+            <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                 <div><span class="text-slate-400 block">Nama Siswa</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">NISN / NIS</span><strong id="kartu-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
@@ -211,6 +214,7 @@
                 <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold tracking-wide">LULUS</div>
             </div>
 
+            <!-- Lembar SKL A4 -->
             <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-4 sm:p-6 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
                 <div id="skl-stempel-status" class="hidden sm:block absolute top-24 right-8 border-4 border-current px-3 py-1 text-lg font-extrabold tracking-widest opacity-20 -rotate-12 pointer-events-none">
                     STATUS
@@ -298,7 +302,7 @@
                             <i class="fas fa-school w-4"></i> Profil Madrasah &amp; Jadwal
                         </button>
                         <button type="button" data-admin-tab="tab-mapel" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
-                            <i class="fas fa-book w-4"></i> Mata Pelajaran (K13)
+                            <i class="fas fa-book w-4"></i> Mata Pelajaran
                         </button>
                         <button type="button" data-admin-tab="tab-siswa" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
                             <i class="fas fa-users w-4"></i> Data Siswa
@@ -825,8 +829,7 @@
         const STORAGE_AKTIVITAS_KEY = 'skl_aktivitas_siswa_v1';
         const STORAGE_WAKTU_KEY = 'skl_waktu_pengumuman_v1';
         const STORAGE_BATAS_WAKTU_KEY = 'skl_batas_waktu_pengumuman_v1';
-        const KETERANGAN_STATUS_SISWA = 'Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan';
-        const CATATAN_LARANGAN_LULUS = 'Dilarang Melakukan Konvoi, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas.';
+        const KETERANGAN_STATUS_SISWA = 'Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan:';
 
         let statusSiswaOverrideManual = false;
         let statusNilaiOverrideManual = false;
@@ -1246,16 +1249,10 @@
             const btnDownload = document.getElementById('btn-download-skl');
             const btnCetak = document.getElementById('btn-cetak-skl');
             const infoBatas = document.getElementById('info-batas-unduh-siswa');
-            const batasStr = ambilBatasWaktuPengumuman();
-            const batasDate = batasStr ? parseTanggalAman(batasStr) : null;
             const melewatiBatas = sudahLewatBatasWaktuPengumuman();
             if (btnDownload) btnDownload.disabled = melewatiBatas;
             if (btnCetak) btnCetak.disabled = melewatiBatas;
-            if (infoBatas) {
-                if (!batasDate) infoBatas.textContent = '';
-                else if (melewatiBatas) infoBatas.textContent = `Batas waktu melihat & mengunduh pengumuman telah berakhir pada ${batasDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}.`;
-                else infoBatas.textContent = `Batas waktu melihat & mengunduh SKL: ${batasDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}.`;
-            }
+            if (infoBatas) infoBatas.textContent = '';
         }
 
         function cetakSKLSiswa() {
@@ -1782,7 +1779,6 @@
             const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus);
             document.getElementById('deskripsi-status-lulus').innerText = KETERANGAN_STATUS_SISWA;
             document.getElementById('teks-status-lulus').innerText = statusNorm;
-            document.getElementById('catatan-larangan-lulus').innerText = CATATAN_LARANGAN_LULUS;
             document.getElementById('banner-status').className = `p-6 sm:p-8 rounded-2xl text-center shadow-md space-y-2 ${kelasWarnaBannerStatus(statusNorm)}`;
 
             document.getElementById('skl-logo').src = globalProfil.logo_url || '';
@@ -2544,5 +2540,3 @@
     </script>
 </body>
 </html>
-
-```
