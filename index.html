@@ -510,10 +510,13 @@
                                 <input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2 text-sm">
                                 <p class="text-[11px] text-slate-500 mt-1">Kosongkan jika tidak dibatasi. Setelah lewat batas waktu ini, siswa tidak dapat melihat hasil maupun mengunduh SKL.</p>
                             </div>
-                            <div class="md:col-span-2 pt-2">
-                                <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow cursor-pointer">
+                            <div class="md:col-span-2 pt-2 flex flex-wrap items-center gap-3">
+                                <button type="submit" id="btn-simpan-profil" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow cursor-pointer">
                                     <i class="fas fa-save mr-1"></i> Simpan Perubahan Identitas
                                 </button>
+                                <span id="status-simpan-profil" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite">
+                                    <i class="fas fa-check-circle mr-1"></i> Perubahan tersimpan
+                                </span>
                             </div>
                         </form>
                     </div>
@@ -901,8 +904,22 @@
         const STORAGE_AKTIVITAS_KEY = 'aktivitas_kelulusan_siswa_v1';
         const KKM_BATAS = 70;
 
-        // Tidak memunculkan banner notifikasi agar tidak menutupi halaman setelah menyimpan
+        // Banner atas dinonaktifkan; gunakan teks kecil di dekat tombol simpan
         function tampilNotif(_pesan) {}
+
+        const timerStatusSimpan = {};
+        function tampilkanStatusSimpan(elementId, pesan = 'Perubahan tersimpan', durasiMs = 3000) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = `<i class="fas fa-check-circle mr-1"></i> ${pesan}`;
+            el.classList.remove('hidden');
+            if (timerStatusSimpan[elementId]) {
+                clearTimeout(timerStatusSimpan[elementId]);
+            }
+            timerStatusSimpan[elementId] = setTimeout(() => {
+                el.classList.add('hidden');
+            }, durasiMs);
+        }
 
         function bukaModal(id) {
             const el = document.getElementById(id);
@@ -1733,52 +1750,67 @@
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
 
-            const waktuPengumuman = document.getElementById('edit-waktu-pengumuman')?.value || '';
-            const batasWaktuPengumuman = document.getElementById('edit-batas-waktu-pengumuman')?.value || '';
-            simpanTargetPengumuman(waktuPengumuman);
-            simpanBatasWaktuPengumuman(batasWaktuPengumuman);
-
-            let logoUrl = globalProfil.logo_url || '';
-            const fileLogo = document.getElementById('file-logo');
-            if (fileLogo && fileLogo.files.length > 0) {
-                const file = fileLogo.files[0];
-                const namaFile = `logo_${Date.now()}.${file.name.split('.').pop()}`;
-                const { error: uploadErr } = await db.storage
-                    .from('aset_madrasah')
-                    .upload(namaFile, file, { contentType: file.type, upsert: true });
-
-                if (uploadErr) {
-                    alert('Gagal upload logo: ' + uploadErr.message);
-                    return;
-                }
-                const { data: publicUrlData } = db.storage.from('aset_madrasah').getPublicUrl(namaFile);
-                logoUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+            const btnSimpan = document.getElementById('btn-simpan-profil');
+            const teksAsli = btnSimpan ? btnSimpan.innerHTML : '';
+            if (btnSimpan) {
+                btnSimpan.disabled = true;
+                btnSimpan.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...';
             }
 
-            const payload = {
-                id: 1,
-                nama_madrasah: document.getElementById('edit-nama-madrasah').value.trim(),
-                tahun_pelajaran: document.getElementById('edit-tp').value.trim(),
-                nsm: document.getElementById('edit-nsm').value.trim(),
-                npsn: document.getElementById('edit-npsn').value.trim(),
-                alamat: document.getElementById('edit-alamat').value.trim(),
-                kepala_madrasah: document.getElementById('edit-kepala').value.trim(),
-                nip_kepala: document.getElementById('edit-nip-kepala').value.trim(),
-                nomor_sk_kelulusan: document.getElementById('edit-nomor-sk').value.trim(),
-                tanggal_pengumuman: document.getElementById('edit-tgl-pengumuman').value.trim(),
-                waktu_pengumuman: waktuPengumuman || null,
-                batas_waktu_pengumuman: batasWaktuPengumuman || null,
-                logo_url: logoUrl
-            };
+            try {
+                const waktuPengumuman = document.getElementById('edit-waktu-pengumuman')?.value || '';
+                const batasWaktuPengumuman = document.getElementById('edit-batas-waktu-pengumuman')?.value || '';
+                simpanTargetPengumuman(waktuPengumuman);
+                simpanBatasWaktuPengumuman(batasWaktuPengumuman);
 
-            const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
-            if (!error) {
-                if (fileLogo) fileLogo.value = '';
-                globalProfil = { ...globalProfil, ...payload };
-                renderCountdownSiswa();
-                await loadProfilMadrasah();
-            } else {
-                alert('Gagal menyimpan profil: ' + error.message);
+                let logoUrl = globalProfil.logo_url || '';
+                const fileLogo = document.getElementById('file-logo');
+                if (fileLogo && fileLogo.files.length > 0) {
+                    const file = fileLogo.files[0];
+                    const namaFile = `logo_${Date.now()}.${file.name.split('.').pop()}`;
+                    const { error: uploadErr } = await db.storage
+                        .from('aset_madrasah')
+                        .upload(namaFile, file, { contentType: file.type, upsert: true });
+
+                    if (uploadErr) {
+                        alert('Gagal upload logo: ' + uploadErr.message);
+                        return;
+                    }
+                    const { data: publicUrlData } = db.storage.from('aset_madrasah').getPublicUrl(namaFile);
+                    logoUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+                }
+
+                const payload = {
+                    id: 1,
+                    nama_madrasah: document.getElementById('edit-nama-madrasah').value.trim(),
+                    tahun_pelajaran: document.getElementById('edit-tp').value.trim(),
+                    nsm: document.getElementById('edit-nsm').value.trim(),
+                    npsn: document.getElementById('edit-npsn').value.trim(),
+                    alamat: document.getElementById('edit-alamat').value.trim(),
+                    kepala_madrasah: document.getElementById('edit-kepala').value.trim(),
+                    nip_kepala: document.getElementById('edit-nip-kepala').value.trim(),
+                    nomor_sk_kelulusan: document.getElementById('edit-nomor-sk').value.trim(),
+                    tanggal_pengumuman: document.getElementById('edit-tgl-pengumuman').value.trim(),
+                    waktu_pengumuman: waktuPengumuman || null,
+                    batas_waktu_pengumuman: batasWaktuPengumuman || null,
+                    logo_url: logoUrl
+                };
+
+                const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
+                if (!error) {
+                    if (fileLogo) fileLogo.value = '';
+                    globalProfil = { ...globalProfil, ...payload };
+                    renderCountdownSiswa();
+                    await loadProfilMadrasah();
+                    tampilkanStatusSimpan('status-simpan-profil', 'Perubahan tersimpan');
+                } else {
+                    alert('Gagal menyimpan profil: ' + error.message);
+                }
+            } finally {
+                if (btnSimpan) {
+                    btnSimpan.disabled = false;
+                    btnSimpan.innerHTML = teksAsli;
+                }
             }
         }
 
