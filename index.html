@@ -160,7 +160,7 @@
                 <div class="p-6 sm:p-8">
                     <form id="form-cek-siswa" onsubmit="cekKelulusanSiswa(event)" class="space-y-4">
                         <div>
-                            <label for="input-nisn" class="block text-sm font-semibold text-slate-700 mb-1">Masukkan NISN Anda</label>
+                            <label for="input-nisn" class="block text-sm font-semibold text-slate-700 mb-1">Masukkan NISN Siswa</label>
                             <input type="text" id="input-nisn" required placeholder="Contoh: 0081234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-lg tracking-wider disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
                         </div>
                         <button type="submit" id="btn-cek-siswa" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl shadow transition flex justify-center items-center gap-2 cursor-pointer disabled:bg-slate-400 disabled:hover:bg-slate-400 disabled:cursor-not-allowed">
@@ -168,7 +168,6 @@
                         </button>
                     </form>
                     <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">Pastikan NISN sesuai dengan data madrasah.</p>
-                    <p id="catatan-form-siswa" class="text-xs text-slate-400 text-center mt-5">CATATAN : Dilarang Melakukan Kompo, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas.</p>
                 </div>
             </div>
         </section>
@@ -217,7 +216,7 @@
                 <p class="text-sm uppercase tracking-widest opacity-90">Keterangan Kelulusan Tahun Pelajaran <span id="ket-tp"></span></p>
                 <h2 id="teks-status-lulus" class="text-3xl sm:text-4xl font-extrabold my-2 tracking-wide">LULUS</h2>
                 <p id="deskripsi-status-lulus" class="text-sm opacity-95 max-w-xl mx-auto">
-                    Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan lulus.
+                    Berdasarkan kriteria kelulusan dan rapat pleno dewan guru, peserta didik dinyatakan lulus.
                 </p>
                 <p id="info-batas-unduh-siswa" class="text-xs mt-2 opacity-90"></p>
                 <div class="mt-5 flex flex-wrap justify-center gap-3">
@@ -238,7 +237,7 @@
                     <div class="flex items-center border-b-4 border-double border-black pb-3 mb-4">
                         <img id="skl-logo" src="" crossorigin="anonymous" onerror="this.style.display='none'" class="w-20 h-20 object-contain mr-4">
                         <div class="text-center flex-1">
-                            <h3 class="text-sm font-bold uppercase">YAYASAN PONDOK PESANTREN BAITURRAHMAN</h3>
+                            <h3 class="text-sm font-bold uppercase">KEMENTERIAN AGAMA REPUBLIK INDONESIA</h3>
                             <h2 id="skl-nama-madrasah" class="text-xl font-bold uppercase">NAMA MADRASAH</h2>
                             <p id="skl-nsm-npsn" class="text-xs">NSM: - | NPSN: -</p>
                             <p id="skl-alamat" class="text-xs italic">Alamat Madrasah</p>
@@ -263,7 +262,7 @@
                     </table>
 
                     <p class="text-sm text-justify mb-3 leading-relaxed">
-                        Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp"></span> dan hasil rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
+                        Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp"></span> dan hasil rapat pleno dewan guru, peserta didik tersebut di atas dinyatakan:
                     </p>
 
                     <div class="border-2 border-black py-2 px-4 font-bold text-lg tracking-widest my-3 uppercase" id="skl-kotak-status">
@@ -307,43 +306,43 @@
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="flex flex-col md:flex-row gap-6 items-start">
-                <!-- MENU SEBELAH KIRI -->
-                <aside class="w-full md:w-72 shrink-0 bg-gradient-to-b from-emerald-100 via-teal-100 to-cyan-100 rounded-2xl shadow-sm border border-emerald-300 p-4 md:sticky md:top-24">
-                    <div class="bg-emerald-200/80 border border-emerald-300 text-emerald-950 rounded-xl p-3.5 mb-3 flex items-center gap-3">
-                        <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-emerald-300">
+                <!-- MENU SEBELAH KIRI (SATU WARNA NETRAL, AKTIF HIJAU PEKAT) -->
+                <aside class="w-full md:w-72 shrink-0 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:sticky md:top-24">
+                    <div class="bg-slate-50 border border-slate-200 text-slate-800 rounded-xl p-3.5 mb-3 flex items-center gap-3">
+                        <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-slate-200">
                         <div class="min-w-0">
-                            <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase truncate text-emerald-950">MADRASAH</p>
-                            <p class="text-[11px] text-emerald-800 truncate">Admin: <span id="admin-active-name" class="font-semibold text-emerald-950"></span></p>
+                            <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase truncate text-slate-900">MADRASAH</p>
+                            <p class="text-[11px] text-slate-600 truncate">Admin: <span id="admin-active-name" class="font-semibold text-slate-800"></span></p>
                         </div>
                     </div>
 
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 px-2 mb-1.5">Menu Utama</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2 mb-1.5">Menu Utama</p>
                     <nav class="flex flex-row md:flex-col gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                        <button type="button" onclick="switchAdminTab('tab-dashboard')" class="admin-tab-btn bg-emerald-600 text-white shadow-sm px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-dashboard">
+                        <button type="button" onclick="switchAdminTab('tab-dashboard')" class="admin-tab-btn bg-emerald-800 text-white font-semibold px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-dashboard">
                             <i class="fas fa-chart-pie w-4 text-center"></i> <span>Dashboard Utama</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-emerald-200/70 text-emerald-950 hover:bg-emerald-200 border border-emerald-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-profil">
-                            <i class="fas fa-school w-4 text-center text-emerald-700"></i> <span>Identitas Madrasah</span>
+                        <button type="button" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-profil">
+                            <i class="fas fa-school w-4 text-center"></i> <span>Identitas</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-teal-200/70 text-teal-950 hover:bg-teal-200 border border-teal-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
-                            <i class="fas fa-user-graduate w-4 text-center text-teal-700"></i> <span>Data Siswa</span>
+                        <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
+                            <i class="fas fa-user-graduate w-4 text-center"></i> <span>Data Siswa</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn bg-indigo-200/70 text-indigo-950 hover:bg-indigo-200 border border-indigo-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-nilai">
-                            <i class="fas fa-clipboard-check w-4 text-center text-indigo-700"></i> <span>Input Nilai</span>
+                        <button type="button" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-nilai">
+                            <i class="fas fa-clipboard-check w-4 text-center"></i> <span>Input Nilai</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-cyan-200/70 text-cyan-950 hover:bg-cyan-200 border border-cyan-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
-                            <i class="fas fa-book w-4 text-center text-cyan-700"></i> <span>Mata Pelajaran</span>
+                        <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
+                            <i class="fas fa-book w-4 text-center"></i> <span>Mata Pelajaran</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-sky-200/70 text-sky-950 hover:bg-sky-200 border border-sky-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-guru">
-                            <i class="fas fa-chalkboard-teacher w-4 text-center text-sky-700"></i> <span>Data Guru</span>
+                        <button type="button" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-guru">
+                            <i class="fas fa-chalkboard-teacher w-4 text-center"></i> <span>Data Guru</span>
                         </button>
-                        <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-amber-200/70 text-amber-950 hover:bg-amber-200 border border-amber-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-akun">
-                            <i class="fas fa-users-cog w-4 text-center text-amber-700"></i> <span>Kelola Admin</span>
+                        <button type="button" onclick="switchAdminTab('tab-akun')" class="admin-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-akun">
+                            <i class="fas fa-users-cog w-4 text-center"></i> <span>Kelola Admin</span>
                         </button>
 
-                        <div class="hidden md:block border-t border-emerald-300/80 my-2"></div>
+                        <div class="hidden md:block border-t border-slate-200 my-2"></div>
 
-                        <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-rose-200/80 text-rose-900 hover:bg-rose-300 border border-rose-300 px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer">
+                        <button type="button" id="btn-nav-logout-admin" onclick="logoutAdmin()" class="bg-slate-100 text-slate-700 hover:bg-red-700 hover:text-white font-medium px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-2.5 text-left whitespace-nowrap transition cursor-pointer">
                             <i class="fas fa-sign-out-alt w-4 text-center"></i> <span>Logout</span>
                         </button>
                     </nav>
@@ -995,7 +994,7 @@
     </div>
 
     <footer class="bg-white border-t py-4 text-center text-xs text-slate-500 mt-12">
-        &copy; 2027 Sistem Informasi Kelulusan Baiturrahman.
+        &copy; 2026 Sistem Informasi Kelulusan Madrasah.
     </footer>
 
     <script>
@@ -1080,9 +1079,15 @@
 
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
                 const isSelected = btn.dataset.target === targetId;
-                btn.classList.toggle('bg-emerald-600', isSelected);
+                btn.classList.toggle('bg-emerald-800', isSelected);
                 btn.classList.toggle('text-white', isSelected);
+                btn.classList.toggle('font-semibold', isSelected);
                 btn.classList.toggle('shadow-sm', isSelected);
+
+                btn.classList.toggle('bg-slate-100', !isSelected);
+                btn.classList.toggle('text-slate-700', !isSelected);
+                btn.classList.toggle('hover:bg-slate-200', !isSelected);
+                btn.classList.toggle('font-medium', !isSelected);
             });
 
             if (targetId === 'tab-nilai') {
@@ -2103,10 +2108,10 @@
             document.getElementById('label-siswa-aktif').innerText = `${siswa.nama_siswa} (${siswa.nisn})`;
 
             const ttl = `${siswa.tempat_lahir || '-'}, ${siswa.tanggal_lahir || '-'}`;
-            const nisNisn = `${siswa.nisn} / ${siswa.nis || '-'}`;
+            const nisnNis = `${siswa.nisn} / ${siswa.nis || '-'}`;
 
             document.getElementById('kartu-siswa-nama').innerText = siswa.nama_siswa || '-';
-            document.getElementById('kartu-siswa-nisn-nis').innerText = nisNisn;
+            document.getElementById('kartu-siswa-nisn-nis').innerText = nisnNis;
             document.getElementById('kartu-siswa-ttl').innerText = ttl;
             document.getElementById('kartu-siswa-kelas').innerText = siswa.kelas || '-';
             document.getElementById('kartu-siswa-ortu').innerText = siswa.nama_ortu || '-';
@@ -2144,7 +2149,7 @@
 
             document.getElementById('skl-nama-siswa').innerText = siswa.nama_siswa;
             document.getElementById('skl-ttl').innerText = ttl;
-            document.getElementById('skl-nis-nisn').innerText = `${siswa.nis || '-'} / ${siswa.nisn}`;
+            document.getElementById('skl-nis-nisn').innerText = nisnNis;
             document.getElementById('skl-ortu').innerText = siswa.nama_ortu || '-';
             document.getElementById('skl-kelas').innerText = siswa.kelas || '-';
             document.getElementById('skl-kotak-status').innerText = siswa.status_lulus;
