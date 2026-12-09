@@ -92,6 +92,12 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
+    <!-- TOAST PERMUKAAN (DATA SISWA, MAPEL, DATA GURU) -->
+    <div id="toast-permukaan" role="status" aria-live="polite" class="hidden fixed top-5 right-5 z-[100] bg-emerald-800 text-white px-4 py-3 rounded-xl shadow-xl border border-emerald-500/40 flex items-center gap-2.5 text-sm font-semibold transition-all duration-200">
+        <i class="fas fa-check-circle text-emerald-300 text-base"></i>
+        <span id="toast-permukaan-teks">Data tersimpan</span>
+    </div>
+
     <!-- NAVBAR -->
     <nav class="bg-emerald-900 text-white shadow-lg sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -510,11 +516,10 @@
                                 <input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2 text-sm">
                                 <p class="text-[11px] text-slate-500 mt-1">Kosongkan jika tidak dibatasi. Setelah lewat batas waktu ini, siswa tidak dapat melihat hasil maupun mengunduh SKL.</p>
                             </div>
-                            <div class="md:col-span-2 pt-2 flex flex-wrap items-center gap-3">
+                            <div class="md:col-span-2 pt-2">
                                 <button type="submit" id="btn-simpan-profil" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow cursor-pointer">
                                     <i class="fas fa-save mr-1"></i> Simpan Perubahan Identitas
                                 </button>
-                                <span id="status-simpan-profil" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite"></span>
                             </div>
                         </form>
                     </div>
@@ -522,12 +527,9 @@
                     <!-- TAB 2: DATA SISWA -->
                     <div id="tab-siswa" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <div>
-                                    <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa, Ketuntasan (KKM 70) &amp; Peringkat</h3>
-                                    <p class="text-xs text-slate-500">Peringkat diurutkan otomatis dari rata-rata nilai tertinggi ke terendah.</p>
-                                </div>
-                                <span id="status-simpan-siswa-tab" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite"></span>
+                            <div>
+                                <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa, Ketuntasan (KKM 70) &amp; Peringkat</h3>
+                                <p class="text-xs text-slate-500">Peringkat diurutkan otomatis dari rata-rata nilai tertinggi ke terendah.</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="hapusTerpilih('siswa', '.chk-siswa', loadDataSiswa)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
@@ -639,24 +641,19 @@
                             </div>
                         </div>
 
-                        <form onsubmit="tambahMapelManual(event)" class="space-y-2 mb-4 bg-slate-50 p-3 rounded-xl border">
-                            <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-                                <input type="text" id="mapel-kode" placeholder="Kode (cth: QUR)" required class="border rounded-lg px-3 py-2 text-sm">
-                                <input type="text" id="mapel-nama" placeholder="Nama Mata Pelajaran" required class="border rounded-lg px-3 py-2 text-sm sm:col-span-2">
-                                <select id="mapel-kelompok" class="border rounded-lg px-3 py-2 text-sm bg-white">
-                                    <option value="Wajib A">Wajib A (PAI / Umum)</option>
-                                    <option value="Wajib B">Wajib B (Kewilayahan / Seni / PJOK)</option>
-                                    <option value="Peminatan & Lintas Minat">Peminatan &amp; Lintas Minat</option>
-                                    <option value="Muatan Lokal">Muatan Lokal (Mulok)</option>
-                                </select>
-                                <input type="number" id="mapel-urutan" placeholder="Urutan" value="1" min="1" class="border rounded-lg px-3 py-2 text-sm">
-                                <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer">
-                                    <i class="fas fa-plus"></i> Tambah
-                                </button>
-                            </div>
-                            <div class="flex justify-end">
-                                <span id="status-tambah-mapel" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite"></span>
-                            </div>
+                        <form onsubmit="tambahMapelManual(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
+                            <input type="text" id="mapel-kode" placeholder="Kode (cth: QUR)" required class="border rounded-lg px-3 py-2 text-sm">
+                            <input type="text" id="mapel-nama" placeholder="Nama Mata Pelajaran" required class="border rounded-lg px-3 py-2 text-sm sm:col-span-2">
+                            <select id="mapel-kelompok" class="border rounded-lg px-3 py-2 text-sm bg-white">
+                                <option value="Wajib A">Wajib A (PAI / Umum)</option>
+                                <option value="Wajib B">Wajib B (Kewilayahan / Seni / PJOK)</option>
+                                <option value="Peminatan & Lintas Minat">Peminatan &amp; Lintas Minat</option>
+                                <option value="Muatan Lokal">Muatan Lokal (Mulok)</option>
+                            </select>
+                            <input type="number" id="mapel-urutan" placeholder="Urutan" value="1" min="1" class="border rounded-lg px-3 py-2 text-sm">
+                            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer">
+                                <i class="fas fa-plus"></i> Tambah
+                            </button>
                         </form>
 
                         <div class="overflow-x-auto">
@@ -679,10 +676,7 @@
                     <!-- TAB 4: DATA GURU -->
                     <div id="tab-guru" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <h3 class="font-bold text-lg text-emerald-800">Data Pendidik / Dewan Guru Madrasah</h3>
-                                <span id="status-simpan-guru-tab" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite"></span>
-                            </div>
+                            <h3 class="font-bold text-lg text-emerald-800">Data Pendidik / Dewan Guru Madrasah</h3>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                                     <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
@@ -819,12 +813,9 @@
                     <p class="text-xs font-bold text-emerald-800 mb-2">Input Nilai Mata Pelajaran:</p>
                     <div id="container-input-nilai-mapel" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-50 rounded-lg border"></div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-3">
-                    <span id="status-simpan-siswa" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite"></span>
-                    <div class="flex justify-end gap-2 ml-auto">
-                        <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
-                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Data Siswa</button>
-                    </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Data Siswa</button>
                 </div>
             </form>
         </div>
@@ -860,12 +851,9 @@
                     <label class="block text-xs font-semibold mb-1">Urutan Tampil</label>
                     <input type="number" id="edit-mapel-urutan" min="1" required class="w-full border rounded-lg px-3 py-2 text-sm">
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-3">
-                    <span id="status-edit-mapel" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite"></span>
-                    <div class="flex justify-end gap-2 ml-auto">
-                        <button type="button" onclick="tutupModal('modal-edit-mapel')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
-                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Perubahan</button>
-                    </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="tutupModal('modal-edit-mapel')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -899,12 +887,9 @@
                     </select>
                     <input type="text" id="form-guru-mapel-custom" placeholder="Ketik nama mapel jika tidak ada di daftar..." class="hidden mt-2 w-full border rounded-lg px-3 py-2 text-sm">
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-3">
-                    <span id="status-simpan-guru" class="text-xs font-semibold text-emerald-700 hidden" aria-live="polite"></span>
-                    <div class="flex justify-end gap-2 ml-auto">
-                        <button type="button" onclick="tutupModal('modal-tambah-guru')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
-                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Guru</button>
-                    </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="tutupModal('modal-tambah-guru')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Guru</button>
                 </div>
             </form>
         </div>
@@ -922,19 +907,20 @@
         const STORAGE_AKTIVITAS_KEY = 'aktivitas_kelulusan_siswa_v1';
         const KKM_BATAS = 70;
 
-        function tampilNotif(_pesan) {}
+        let timerToastPermukaan = null;
+        function tampilToastPermukaan(pesan, durasiMs = 2200) {
+            const toastEl = document.getElementById('toast-permukaan');
+            const teksEl = document.getElementById('toast-permukaan-teks');
+            if (!toastEl || !teksEl) return;
 
-        const timerStatusSimpan = {};
-        function tampilkanStatusSimpan(elementId, pesan = 'Perubahan tersimpan', durasiMs = 2500) {
-            const el = document.getElementById(elementId);
-            if (!el) return;
-            el.innerHTML = `<i class="fas fa-check-circle mr-1"></i> ${pesan}`;
-            el.classList.remove('hidden');
-            if (timerStatusSimpan[elementId]) {
-                clearTimeout(timerStatusSimpan[elementId]);
+            teksEl.textContent = pesan;
+            toastEl.classList.remove('hidden');
+
+            if (timerToastPermukaan) {
+                clearTimeout(timerToastPermukaan);
             }
-            timerStatusSimpan[elementId] = setTimeout(() => {
-                el.classList.add('hidden');
+            timerToastPermukaan = setTimeout(() => {
+                toastEl.classList.add('hidden');
             }, durasiMs);
         }
 
@@ -1820,7 +1806,6 @@
                     globalProfil = { ...globalProfil, ...payload };
                     renderCountdownSiswa();
                     await loadProfilMadrasah();
-                    tampilkanStatusSimpan('status-simpan-profil', 'Perubahan tersimpan');
                 } else {
                     alert('Gagal menyimpan profil: ' + error.message);
                 }
@@ -2324,7 +2309,6 @@
         function bukaModalEditMapel(id) {
             const m = globalMapel.find(item => String(item.id) === String(id));
             if (!m) return;
-            document.getElementById('status-edit-mapel')?.classList.add('hidden');
             document.getElementById('edit-mapel-id').value = m.id;
             document.getElementById('edit-mapel-kode').value = m.kode_mapel || '';
             document.getElementById('edit-mapel-nama').value = m.nama_mapel || '';
@@ -2347,9 +2331,9 @@
 
             const { error } = await db.from('mata_pelajaran').update(payload).eq('id', id);
             if (!error) {
+                tutupModal('modal-edit-mapel');
                 await loadDataMapel();
-                tampilkanStatusSimpan('status-edit-mapel', 'Perubahan mapel tersimpan', 1500);
-                setTimeout(() => tutupModal('modal-edit-mapel'), 900);
+                tampilToastPermukaan('Mata pelajaran berhasil disimpan');
             } else {
                 alert('Gagal mengedit mapel: ' + error.message);
             }
@@ -2395,7 +2379,7 @@
                 e.target.reset();
                 document.getElementById('mapel-urutan').value = 1;
                 await loadDataMapel();
-                tampilkanStatusSimpan('status-tambah-mapel', 'Mata pelajaran tersimpan');
+                tampilToastPermukaan('Mata pelajaran berhasil disimpan');
             } else alert(error.message);
         }
 
@@ -2436,7 +2420,7 @@
                 const { error } = await db.from('mata_pelajaran').upsert(payload, { onConflict: 'kode_mapel' });
                 if (!error) {
                     await loadDataMapel();
-                    tampilkanStatusSimpan('status-tambah-mapel', 'Data mapel Excel tersimpan');
+                    tampilToastPermukaan('Data mata pelajaran Excel tersimpan');
                 } else alert(error.message);
                 e.target.value = '';
             });
@@ -2635,7 +2619,6 @@
         }
 
         function bukaModalTambahSiswa(siswa = null) {
-            document.getElementById('status-simpan-siswa')?.classList.add('hidden');
             const container = document.getElementById('container-input-nilai-mapel');
             const existingNilai = siswa?.nilai_mapel || {};
             container.innerHTML = globalMapel.map(m => `
@@ -2688,10 +2671,9 @@
 
             const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
             if (!error) {
+                tutupModal('modal-tambah-siswa');
                 await loadDataSiswa();
-                tampilkanStatusSimpan('status-simpan-siswa', 'Data siswa tersimpan', 1500);
-                tampilkanStatusSimpan('status-simpan-siswa-tab', 'Data siswa tersimpan', 3000);
-                setTimeout(() => tutupModal('modal-tambah-siswa'), 900);
+                tampilToastPermukaan('Data siswa berhasil disimpan');
             } else {
                 alert(error.message);
             }
@@ -2747,7 +2729,7 @@
                 const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
                 if (!error) {
                     await loadDataSiswa();
-                    tampilkanStatusSimpan('status-simpan-siswa-tab', 'Data siswa Excel tersimpan', 3000);
+                    tampilToastPermukaan('Data siswa Excel tersimpan');
                 } else {
                     alert(error.message);
                 }
@@ -2777,7 +2759,6 @@
         }
 
         function bukaModalTambahGuru(id = null) {
-            document.getElementById('status-simpan-guru')?.classList.add('hidden');
             populateSelectMapelGuru();
             const g = id ? globalGuru.find(item => String(item.id) === String(id)) : null;
             document.getElementById('judul-modal-guru').innerText = g ? 'Edit Data Guru' : 'Tambah Data Guru Manual';
@@ -2825,10 +2806,9 @@
 
             const { error } = await query;
             if (!error) {
+                tutupModal('modal-tambah-guru');
                 await loadDataGuru();
-                tampilkanStatusSimpan('status-simpan-guru', 'Data guru tersimpan', 1500);
-                tampilkanStatusSimpan('status-simpan-guru-tab', 'Data guru tersimpan', 3000);
-                setTimeout(() => tutupModal('modal-tambah-guru'), 900);
+                tampilToastPermukaan('Data guru berhasil disimpan');
             } else {
                 alert(error.message);
             }
@@ -2856,7 +2836,7 @@
                 const { error } = await db.from('guru').insert(payload);
                 if (!error) {
                     await loadDataGuru();
-                    tampilkanStatusSimpan('status-simpan-guru-tab', 'Data guru Excel tersimpan', 3000);
+                    tampilToastPermukaan('Data guru Excel tersimpan');
                 } else {
                     alert(error.message);
                 }
