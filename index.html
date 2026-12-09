@@ -75,9 +75,6 @@
             #area-skl .skl-ttd-blok {
                 margin-top: 6px !important;
             }
-            #skl-stempel-status {
-                display: none !important;
-            }
         }
     </style>
 </head>
@@ -85,7 +82,7 @@
     <!-- Toast Notifikasi -->
     <div id="toast-permukaan" class="fixed bottom-5 right-5 z-[100] hidden bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg border border-emerald-400/40"></div>
 
-    <!-- Banner Status Atas Tengah untuk Simpan, Edit, Segarkan & Muat Ulang Data -->
+    <!-- Banner Status Atas Tengah untuk Simpan, Edit, Logout, Segarkan & Muat Ulang Data -->
     <div id="banner-segarkan-ketik" class="fixed top-16 left-1/2 -translate-x-1/2 z-[95] hidden bg-emerald-600 text-white text-sm font-extrabold px-5 py-2.5 rounded-xl shadow-xl border border-emerald-200 flex items-center gap-2.5">
         <i id="banner-status-icon" class="fas fa-check-circle"></i>
         <span id="banner-status-teks">Berhasil menyimpan</span>
@@ -155,7 +152,10 @@
                         </div>
                     </div>
                     <div id="countdown-target-teks" class="text-xs text-emerald-50 mt-2.5"></div>
-                    <div id="countdown-batas-teks" class="text-[11px] text-amber-200 mt-1"></div>
+                    <div id="countdown-batas-teks" class="mt-2 inline-flex items-center gap-1.5 bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs font-semibold px-3 py-1 rounded-lg">
+                        <i class="fas fa-clock"></i>
+                        <span id="countdown-batas-teks-isi">Batas waktu lihat &amp; download: Belum diatur</span>
+                    </div>
                 </div>
             </div>
 
@@ -199,7 +199,7 @@
                     </button>
                 </div>
             </div>
-            <p id="info-batas-unduh-siswa" class="hidden"></p>
+            <p id="info-batas-unduh-siswa" class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5"></p>
 
             <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
@@ -218,7 +218,6 @@
             <!-- Wadah Lembar SKL A4 -->
             <div id="wadah-skl-utama" class="mx-auto">
                 <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-5 sm:p-7 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
-                    
                     <!-- Kop Madrasah -->
                     <div class="flex items-center border-b-[3px] border-double border-black pb-2 mb-3">
                         <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
@@ -272,7 +271,7 @@
                     <!-- Pernyataan Kelulusan -->
                     <div class="skl-status-blok mb-2">
                         <p class="text-[11.5px] leading-snug mb-1.5">
-                            Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp" class="font-semibold"></span> dan hasil rapat pleno Kepala madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
+                            Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp" class="font-semibold"></span> dan hasil rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
                         </p>
                         <div class="my-1.5 flex justify-center">
                             <div id="skl-kotak-status" class="border-2 border-black px-5 py-1 text-[13px] font-bold uppercase tracking-wider text-center"></div>
@@ -898,6 +897,7 @@
         const STORAGE_AKTIVITAS_KEY = 'skl_aktivitas_siswa_v1';
         const STORAGE_WAKTU_KEY = 'skl_waktu_pengumuman_v1';
         const STORAGE_BATAS_WAKTU_KEY = 'skl_batas_waktu_pengumuman_v1';
+        const STORAGE_ADMIN_TAB_KEY = 'skl_admin_active_tab_v1';
         const KETERANGAN_STATUS_SISWA = 'Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan:';
 
         let statusSiswaOverrideManual = false;
@@ -994,7 +994,16 @@
             if (el) el.classList.add('hidden');
         }
 
+        function simpanTabAdminAktif(tabId) {
+            try { sessionStorage.setItem(STORAGE_ADMIN_TAB_KEY, tabId); } catch (_) {}
+        }
+
+        function ambilTabAdminAktif() {
+            try { return sessionStorage.getItem(STORAGE_ADMIN_TAB_KEY) || 'tab-dashboard'; } catch (_) { return 'tab-dashboard'; }
+        }
+
         function switchAdminTab(tabId) {
+            simpanTabAdminAktif(tabId);
             document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
             const target = document.getElementById(tabId);
             if (target) target.classList.remove('hidden');
@@ -1322,10 +1331,21 @@
             const btnDownload = document.getElementById('btn-download-skl');
             const btnCetak = document.getElementById('btn-cetak-skl');
             const infoBatas = document.getElementById('info-batas-unduh-siswa');
+            const batasStr = ambilBatasWaktuPengumuman();
+            const batasDate = batasStr ? parseTanggalAman(batasStr) : null;
             const melewatiBatas = sudahLewatBatasWaktuPengumuman();
+
             if (btnDownload) btnDownload.disabled = melewatiBatas;
             if (btnCetak) btnCetak.disabled = melewatiBatas;
-            if (infoBatas) infoBatas.textContent = '';
+            if (infoBatas) {
+                if (melewatiBatas && batasDate) {
+                    infoBatas.textContent = `Batas waktu lihat & download telah berakhir pada ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+                } else if (batasDate) {
+                    infoBatas.textContent = `Batas waktu lihat & download SKL: ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+                } else {
+                    infoBatas.textContent = 'Batas waktu lihat & download SKL: Belum diatur.';
+                }
+            }
         }
 
         function cetakSKLSiswa() {
@@ -1569,12 +1589,14 @@
                     renderTabelInputNilai();
                     return;
                 }
-                await loadProfilMadrasah();
-                await loadDataMapel();
-                await loadDataSiswa();
-                await loadAktivitasSiswa();
-                await loadDataGuru();
-                await loadDataAdmins();
+                await Promise.allSettled([
+                    loadProfilMadrasah(),
+                    loadDataMapel(),
+                    loadDataSiswa(),
+                    loadAktivitasSiswa(),
+                    loadDataGuru(),
+                    loadDataAdmins()
+                ]);
             } finally { setLoadingSegarkan(false); }
         }
 
@@ -1617,14 +1639,21 @@
             const labelEl = document.getElementById('countdown-label');
             const gridEl = document.getElementById('countdown-grid');
             const targetTeksEl = document.getElementById('countdown-target-teks');
-            const batasTeksEl = document.getElementById('countdown-batas-teks');
+            const batasTeksIsiEl = document.getElementById('countdown-batas-teks-isi');
             const batasDate = batasStr ? parseTanggalAman(batasStr) : null;
 
-            if (batasTeksEl) batasTeksEl.textContent = batasDate ? `Batas waktu lihat & download: ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
+            if (batasTeksIsiEl) {
+                batasTeksIsiEl.textContent = batasDate
+                    ? `Batas waktu lihat & download: ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`
+                    : 'Batas waktu lihat & download: Belum diatur';
+            }
             if (batasDate && Date.now() > batasDate.getTime()) {
                 if (labelEl) labelEl.innerHTML = '<i class="fas fa-ban mr-1 text-red-400"></i> Masa Melihat & Download Pengumuman Telah Berakhir';
                 if (gridEl) { gridEl.classList.add('hidden'); gridEl.classList.remove('flex'); }
                 if (targetTeksEl) targetTeksEl.textContent = `Ditutup sejak: ${batasDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}`;
+                if (batasTeksIsiEl) {
+                    batasTeksIsiEl.textContent = `Batas waktu berakhir: ${batasDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`;
+                }
                 setStatusFormSiswaTerkunci(true, 'Batas waktu melihat dan mendownload pengumuman telah berakhir.');
                 sinkronkanAksesUnduhSiswa();
                 return;
@@ -1671,19 +1700,28 @@
             globalAktivitas = ambilAktivitasLokal();
             renderDashboardUtama();
             mulaiCountdownSiswa();
+            cekSesiLogin();
             if (supabaseSiap) {
                 try { await loadProfilMadrasah(); } catch (_) {}
                 try { await loadDataMapel(); } catch (_) {}
+                const siswaAktif = sessionStorage.getItem('siswa_session');
+                if (siswaAktif) {
+                    try { isiKontenSKL(JSON.parse(siswaAktif)); } catch (_) {}
+                }
             }
-            cekSesiLogin();
         });
 
         function cekSesiLogin() {
             try {
                 const adminSession = sessionStorage.getItem('admin_session');
                 const siswaSession = sessionStorage.getItem('siswa_session');
-                if (adminSession) tampilkanDashboardAdmin(JSON.parse(adminSession));
-                else if (siswaSession) tampilkanHasilSiswa(JSON.parse(siswaSession));
+                if (adminSession) {
+                    document.getElementById('view-siswa-login')?.classList.add('hidden');
+                    tampilkanDashboardAdmin(JSON.parse(adminSession));
+                } else if (siswaSession) {
+                    document.getElementById('view-siswa-login')?.classList.add('hidden');
+                    tampilkanHasilSiswa(JSON.parse(siswaSession));
+                }
             } catch (_) {}
         }
 
@@ -1696,12 +1734,13 @@
         }
 
         function logoutSiswa() {
-    resetTampilanSiswaKeAwal();
-    tampilkanStatusAtasTengah('Anda telah logout dari siswa', { loading: false });
-}
+            resetTampilanSiswaKeAwal();
+            tampilkanStatusAtasTengah('Anda telah logout dari siswa', { loading: false });
+        }
 
         function logoutAdmin() {
             sessionStorage.removeItem('admin_session');
+            sessionStorage.removeItem(STORAGE_ADMIN_TAB_KEY);
             document.getElementById('view-admin').classList.add('hidden');
             document.getElementById('nav-admin-info').classList.add('hidden');
             document.getElementById('btn-nav-admin-login').classList.remove('hidden');
@@ -1956,9 +1995,6 @@
 
         async function tampilkanHasilSiswa(siswa) {
             kembalikanAreaSKLKeUtama();
-            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) await loadProfilMadrasah();
-            if (sudahLewatBatasWaktuPengumuman()) { resetTampilanSiswaKeAwal(); return; }
-            await catatAktivitasSiswa(siswa, 'lihat');
             document.getElementById('view-siswa-login').classList.add('hidden');
             document.getElementById('view-siswa-hasil').classList.remove('hidden');
             document.getElementById('label-siswa-aktif').innerText = `${siswa.nama_siswa} (${siswa.nisn})`;
@@ -1978,6 +2014,17 @@
 
             isiKontenSKL(siswa);
             sinkronkanAksesUnduhSiswa();
+
+            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
+                await loadProfilMadrasah();
+                isiKontenSKL(siswa);
+                sinkronkanAksesUnduhSiswa();
+            }
+            if (sudahLewatBatasWaktuPengumuman()) {
+                resetTampilanSiswaKeAwal();
+                return;
+            }
+            await catatAktivitasSiswa(siswa, 'lihat');
         }
 
         async function downloadPDFSKL() {
@@ -2035,13 +2082,15 @@
             document.getElementById('btn-nav-admin-login').classList.add('hidden');
             document.getElementById('nav-admin-info').classList.remove('hidden');
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
-            switchAdminTab('tab-dashboard');
-            await loadProfilMadrasah();
-            await loadDataMapel();
-            await loadDataSiswa();
-            await loadAktivitasSiswa();
-            await loadDataGuru();
-            await loadDataAdmins();
+            switchAdminTab(ambilTabAdminAktif());
+            await Promise.allSettled([
+                loadProfilMadrasah(),
+                loadDataMapel(),
+                loadDataSiswa(),
+                loadAktivitasSiswa(),
+                loadDataGuru(),
+                loadDataAdmins()
+            ]);
         }
 
         async function loadDataMapel() {
@@ -2051,6 +2100,10 @@
             globalMapel = data || [];
             populateSelectMapelGuru();
             renderTabelInputNilai();
+            const siswaAktif = sessionStorage.getItem('siswa_session');
+            if (siswaAktif) {
+                try { isiKontenSKL(JSON.parse(siswaAktif)); } catch (_) {}
+            }
             const tbody = document.getElementById('tbody-mapel');
             if (!tbody) return;
             tbody.innerHTML = globalMapel.map(m => `
