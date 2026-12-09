@@ -1696,9 +1696,9 @@
         }
 
         function logoutSiswa() {
-            resetTampilanSiswaKeAwal();
-            tampilToastPermukaan('Anda telah logout dari sesi siswa');
-        }
+    resetTampilanSiswaKeAwal();
+    tampilkanStatusAtasTengah('Anda telah logout dari siswa', { loading: false });
+}
 
         function logoutAdmin() {
             sessionStorage.removeItem('admin_session');
