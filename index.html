@@ -307,6 +307,7 @@
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden">
             <div class="flex flex-col md:flex-row gap-6 items-start">
+                <!-- MENU SEBELAH KIRI -->
                 <aside class="w-full md:w-72 shrink-0 bg-gradient-to-b from-emerald-100 via-teal-100 to-cyan-100 rounded-2xl shadow-sm border border-emerald-300 p-4 md:sticky md:top-24">
                     <div class="bg-emerald-200/80 border border-emerald-300 text-emerald-950 rounded-xl p-3.5 mb-3 flex items-center gap-3">
                         <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-emerald-300">
@@ -326,6 +327,9 @@
                         </button>
                         <button type="button" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn bg-teal-200/70 text-teal-950 hover:bg-teal-200 border border-teal-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-siswa">
                             <i class="fas fa-user-graduate w-4 text-center text-teal-700"></i> <span>Data Siswa</span>
+                        </button>
+                        <button type="button" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn bg-indigo-200/70 text-indigo-950 hover:bg-indigo-200 border border-indigo-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-nilai">
+                            <i class="fas fa-clipboard-check w-4 text-center text-indigo-700"></i> <span>Input Nilai</span>
                         </button>
                         <button type="button" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn bg-cyan-200/70 text-cyan-950 hover:bg-cyan-200 border border-cyan-300/70 px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left whitespace-nowrap cursor-pointer transition" data-target="tab-mapel">
                             <i class="fas fa-book w-4 text-center text-cyan-700"></i> <span>Mata Pelajaran</span>
@@ -524,12 +528,12 @@
                         </form>
                     </div>
 
-                    <!-- TAB 2: DATA SISWA -->
+                    <!-- TAB 2: DATA SISWA (HANYA BIODATA & STATUS KELULUSAN) -->
                     <div id="tab-siswa" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                             <div>
-                                <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa, Ketuntasan (KKM 70) &amp; Peringkat</h3>
-                                <p class="text-xs text-slate-500">Peringkat diurutkan otomatis dari rata-rata nilai tertinggi ke terendah.</p>
+                                <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa (Biodata Lengkap)</h3>
+                                <p class="text-xs text-slate-500">Dilengkapi NISN, NIS, Nama, Tempat Lahir, Tanggal Lahir, Nama Orang Tua, dan Kelas. Pengelolaan nilai ada di menu <strong>Input Nilai</strong>.</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="hapusTerpilih('siswa', '.chk-siswa', loadDataSiswa)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
@@ -548,53 +552,13 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-emerald-700 uppercase">Tuntas (KKM ≥ 70)</p>
-                                <div class="flex items-baseline justify-between mt-1">
-                                    <p id="stat-lulus-siswa" class="text-2xl font-extrabold text-emerald-800">0</p>
-                                    <span id="stat-persen-lulus" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">0.0%</span>
-                                </div>
-                            </div>
-                            <div class="bg-red-50 border border-red-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-red-700 uppercase">Tidak Tuntas (&lt; 70)</p>
-                                <div class="flex items-baseline justify-between mt-1">
-                                    <p id="stat-tidak-lulus-siswa" class="text-2xl font-extrabold text-red-800">0</p>
-                                    <span id="stat-persen-tidak-lulus" class="text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">0.0%</span>
-                                </div>
-                            </div>
-                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-sky-700 uppercase">Nilai Tertinggi</p>
-                                <p id="stat-nilai-tertinggi" class="text-2xl font-extrabold text-sky-900 mt-1">0.00</p>
-                                <p id="stat-siswa-tertinggi" class="text-[11px] text-sky-700 truncate mt-0.5">-</p>
-                            </div>
-                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-amber-800 uppercase">Nilai Terendah</p>
-                                <p id="stat-nilai-terendah" class="text-2xl font-extrabold text-amber-950 mt-1">0.00</p>
-                                <p id="stat-siswa-terendah" class="text-[11px] text-amber-800 truncate mt-0.5">-</p>
-                            </div>
-                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-indigo-800 uppercase">Rata-Rata Nilai</p>
-                                <p id="stat-rata-nilai-siswa" class="text-2xl font-extrabold text-indigo-950 mt-1">0.00</p>
-                                <p class="text-[11px] text-indigo-700 mt-0.5">Batas KKM: 70</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4 bg-slate-50 p-3 rounded-xl border">
-                            <div class="lg:col-span-2">
-                                <input type="text" id="filter-siswa-cari" oninput="renderTabelSiswa()" placeholder="Cari nama siswa atau NISN..." class="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
-                            </div>
-                            <div>
-                                <select id="filter-siswa-kelas" onchange="renderTabelSiswa()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
-                                    <option value="">Semua Kelas</option>
-                                </select>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 bg-slate-50 p-3 rounded-xl border">
+                            <div class="sm:col-span-2">
+                                <input type="text" id="filter-siswa-cari" oninput="renderTabelSiswa()" placeholder="Cari nama siswa, NISN, tempat lahir, atau nama orang tua..." class="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
                             </div>
                             <div class="flex gap-2">
-                                <select id="filter-siswa-status" onchange="renderTabelSiswa()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
-                                    <option value="">Semua Status</option>
-                                    <option value="LULUS">TUNTAS (≥ 70)</option>
-                                    <option value="TIDAK LULUS">TIDAK TUNTAS (&lt; 70)</option>
-                                    <option value="DITUNDA">DITUNDA</option>
+                                <select id="filter-siswa-kelas" onchange="renderTabelSiswa()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="">Semua Kelas</option>
                                 </select>
                                 <button type="button" onclick="resetFilterSiswa()" class="px-3 py-2 rounded-lg border bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold cursor-pointer shrink-0">Reset</button>
                             </div>
@@ -602,17 +566,18 @@
                         <p id="info-jumlah-siswa" class="text-xs text-slate-500 mb-2">Menampilkan 0 siswa</p>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left border-collapse">
+                            <table class="w-full text-xs sm:text-sm text-left border-collapse">
                                 <thead class="bg-slate-100 text-slate-700">
                                     <tr>
                                         <th class="p-3 border w-10 text-center"><input type="checkbox" id="check-all-siswa" onchange="togglePilihSemua(this, '.chk-siswa')" class="w-4 h-4 accent-emerald-700 cursor-pointer"></th>
-                                        <th class="p-3 border w-20 text-center">Peringkat</th>
-                                        <th class="p-3 border">NISN</th>
+                                        <th class="p-3 border">NISN / NIS</th>
                                         <th class="p-3 border">Nama Siswa</th>
+                                        <th class="p-3 border">Tempat Lahir</th>
+                                        <th class="p-3 border">Tanggal Lahir</th>
+                                        <th class="p-3 border">Nama Orang Tua</th>
                                         <th class="p-3 border">Kelas</th>
-                                        <th class="p-3 border text-center">Rata-Rata</th>
-                                        <th class="p-3 border text-center">Status &amp; Ketuntasan</th>
-                                        <th class="p-3 border text-center">Aksi</th>
+                                        <th class="p-3 border text-center">Status</th>
+                                        <th class="p-3 border text-center w-36">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-siswa"></tbody>
@@ -620,7 +585,89 @@
                         </div>
                     </div>
 
-                    <!-- TAB 3: MATA PELAJARAN -->
+                    <!-- TAB 3: INPUT NILAI (SEMUA MAPEL, RATA-RATA, STATUS LULUS/TUNTAS, PREDIKAT, PERINGKAT) -->
+                    <div id="tab-nilai" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border space-y-5">
+                        <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3">
+                            <div>
+                                <h3 class="font-bold text-lg text-indigo-900">Input Nilai Semua Mata Pelajaran, Rata-Rata, Predikat &amp; Peringkat</h3>
+                                <p class="text-xs text-slate-500">KKM: <strong>70</strong> | Predikat: <strong>A</strong> (≥90), <strong>B</strong> (80–89.99), <strong>C</strong> (70–79.99), <strong>D</strong> (&lt;70) | Peringkat otomatis dari rata-rata tertinggi.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="downloadTemplateNilai()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+                                    <i class="fas fa-download mr-1"></i> Template Excel Nilai
+                                </button>
+                                <label class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+                                    <i class="fas fa-file-excel mr-1"></i> Upload Excel Nilai
+                                    <input type="file" accept=".xlsx, .xls, .csv" onchange="uploadExcelNilai(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- STATISTIK RINGKASAN NILAI -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                                <p class="text-[11px] font-bold text-emerald-700 uppercase">Lulus / Tuntas (≥ 70)</p>
+                                <div class="flex items-baseline justify-between mt-1">
+                                    <p id="stat-lulus-siswa" class="text-2xl font-extrabold text-emerald-800">0</p>
+                                    <span id="stat-persen-lulus" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">0.0%</span>
+                                </div>
+                            </div>
+                            <div class="bg-red-50 border border-red-200 rounded-xl p-3.5">
+                                <p class="text-[11px] font-bold text-red-700 uppercase">Tidak Tuntas (&lt; 70)</p>
+                                <div class="flex items-baseline justify-between mt-1">
+                                    <p id="stat-tidak-lulus-siswa" class="text-2xl font-extrabold text-red-800">0</p>
+                                    <span id="stat-persen-tidak-lulus" class="text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">0.0%</span>
+                                </div>
+                            </div>
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5">
+                                <p class="text-[11px] font-bold text-sky-700 uppercase">Nilai Tertinggi</p>
+                                <p id="stat-nilai-tertinggi" class="text-2xl font-extrabold text-sky-900 mt-1">0.00</p>
+                                <p id="stat-siswa-tertinggi" class="text-[11px] text-sky-700 truncate mt-0.5">-</p>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                                <p class="text-[11px] font-bold text-amber-800 uppercase">Nilai Terendah</p>
+                                <p id="stat-nilai-terendah" class="text-2xl font-extrabold text-amber-950 mt-1">0.00</p>
+                                <p id="stat-siswa-terendah" class="text-[11px] text-amber-800 truncate mt-0.5">-</p>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
+                                <p class="text-[11px] font-bold text-indigo-800 uppercase">Rata-Rata Kelas</p>
+                                <p id="stat-rata-nilai-siswa" class="text-2xl font-extrabold text-indigo-950 mt-1">0.00</p>
+                                <p class="text-[11px] text-indigo-700 mt-0.5">Batas KKM: 70</p>
+                            </div>
+                        </div>
+
+                        <!-- FILTER TABEL INPUT NILAI -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border">
+                            <div class="lg:col-span-2">
+                                <input type="text" id="filter-nilai-cari" oninput="renderTabelInputNilai()" placeholder="Cari nama siswa atau NISN di daftar nilai..." class="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-600 outline-none">
+                            </div>
+                            <div>
+                                <select id="filter-nilai-kelas" onchange="renderTabelInputNilai()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="">Semua Kelas</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-2">
+                                <select id="filter-nilai-status" onchange="renderTabelInputNilai()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="">Semua Status</option>
+                                    <option value="LULUS">LULUS / TUNTAS (≥ 70)</option>
+                                    <option value="TIDAK LULUS">TIDAK TUNTAS (&lt; 70)</option>
+                                    <option value="DITUNDA">DITUNDA</option>
+                                </select>
+                                <button type="button" onclick="resetFilterNilai()" class="px-3 py-2 rounded-lg border bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold cursor-pointer shrink-0">Reset</button>
+                            </div>
+                        </div>
+                        <p id="info-jumlah-nilai" class="text-xs text-slate-500">Menampilkan 0 siswa</p>
+
+                        <!-- TABEL REKAP & INPUT NILAI SEMUA MAPEL -->
+                        <div class="overflow-x-auto border rounded-xl">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead id="thead-input-nilai" class="bg-indigo-50 text-indigo-950"></thead>
+                                <tbody id="tbody-input-nilai"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: MATA PELAJARAN -->
                     <div id="tab-mapel" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                             <div>
@@ -673,7 +720,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB 4: DATA GURU -->
+                    <!-- TAB 5: DATA GURU -->
                     <div id="tab-guru" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                             <h3 class="font-bold text-lg text-emerald-800">Data Pendidik / Dewan Guru Madrasah</h3>
@@ -710,7 +757,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB 5: KELOLA ADMIN -->
+                    <!-- TAB 6: KELOLA ADMIN -->
                     <div id="tab-akun" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <h3 class="font-bold text-lg text-emerald-800 mb-4 border-b pb-2">Manajemen Akun Administrator</h3>
                         <form onsubmit="tambahAdminBaru(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded-xl border">
@@ -763,11 +810,11 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH / EDIT SISWA MANUAL -->
+    <!-- MODAL TAMBAH / EDIT BIODATA SISWA MANUAL -->
     <div id="modal-tambah-siswa" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-8">
             <div class="flex justify-between items-center mb-4 border-b pb-2">
-                <h3 class="font-bold text-lg text-emerald-900">Tambah / Edit Data Siswa Manual</h3>
+                <h3 class="font-bold text-lg text-emerald-900">Tambah / Edit Biodata Siswa</h3>
                 <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="simpanSiswaManual(event)" class="space-y-3">
@@ -786,19 +833,19 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Tempat Lahir</label>
-                        <input type="text" id="form-siswa-tmp" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="form-siswa-tmp" placeholder="Contoh: Selong" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Tanggal Lahir</label>
-                        <input type="text" id="form-siswa-tgl" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="form-siswa-tgl" placeholder="Contoh: 12 Mei 2008" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Nama Orang Tua / Wali</label>
-                        <input type="text" id="form-siswa-ortu" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="form-siswa-ortu" placeholder="Contoh: H. Muhammad" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Kelas / Jurusan</label>
-                        <input type="text" id="form-siswa-kelas" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="form-siswa-kelas" placeholder="Contoh: XII IPA 1" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-semibold mb-1">Status Kelulusan</label>
@@ -809,13 +856,60 @@
                         </select>
                     </div>
                 </div>
-                <div class="border-t pt-3 mt-3">
-                    <p class="text-xs font-bold text-emerald-800 mb-2">Input Nilai Mata Pelajaran:</p>
-                    <div id="container-input-nilai-mapel" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-50 rounded-lg border"></div>
-                </div>
-                <div class="flex justify-end gap-2 pt-3">
+                <div class="flex justify-end gap-2 pt-3 border-t">
                     <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
                     <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">Simpan Data Siswa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INPUT / EDIT NILAI SEMUA MAPEL PER SISWA -->
+    <div id="modal-input-nilai-siswa" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-8">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <div>
+                    <h3 class="font-bold text-lg text-indigo-950">Input Nilai Semua Mata Pelajaran</h3>
+                    <p id="modal-nilai-identitas-siswa" class="text-xs text-slate-600 font-medium">-</p>
+                </div>
+                <button type="button" onclick="tutupModal('modal-input-nilai-siswa')" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="simpanNilaiSiswaModal(event)" class="space-y-4">
+                <input type="hidden" id="nilai-siswa-nisn">
+                <input type="hidden" id="nilai-siswa-nama">
+                <input type="hidden" id="nilai-siswa-kelas">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Status Kelulusan</label>
+                        <select id="nilai-siswa-status" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold bg-white">
+                            <option value="LULUS">LULUS</option>
+                            <option value="TIDAK LULUS">TIDAK LULUS</option>
+                            <option value="DITUNDA">DITUNDA</option>
+                        </select>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2 flex items-center justify-between">
+                        <div>
+                            <span class="block text-[11px] font-bold text-indigo-700 uppercase">Pratinjau Rata-Rata &amp; Predikat</span>
+                            <span id="preview-ketuntasan-nilai" class="text-[11px] font-semibold text-slate-600">-</span>
+                        </div>
+                        <div class="text-right">
+                            <span id="preview-rata-nilai" class="text-lg font-extrabold text-indigo-950">0.00</span>
+                            <span id="preview-predikat-nilai" class="ml-1.5 px-2 py-0.5 rounded text-xs font-bold bg-indigo-200 text-indigo-950">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t pt-3">
+                    <p class="text-xs font-bold text-indigo-900 mb-2">Daftar Nilai Semua Mata Pelajaran (0 - 100):</p>
+                    <div id="container-modal-nilai-mapel" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto p-3 bg-slate-50 rounded-xl border"></div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t">
+                    <button type="button" onclick="tutupModal('modal-input-nilai-siswa')" class="px-4 py-2 rounded-lg border text-sm cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">
+                        <i class="fas fa-save mr-1"></i> Simpan Nilai Siswa
+                    </button>
                 </div>
             </form>
         </div>
@@ -945,6 +1039,11 @@
                 btn.classList.toggle('text-white', isSelected);
                 btn.classList.toggle('shadow-sm', isSelected);
             });
+
+            if (targetId === 'tab-nilai') {
+                updateOpsiFilterKelas();
+                renderTabelInputNilai();
+            }
         }
 
         function togglePilihSemua(sourceEl, selector) {
@@ -1894,6 +1993,23 @@
             return Number.isFinite(parsed) ? parsed : NaN;
         }
 
+        function hitungPredikatNilai(rataRata) {
+            const n = parseFloat(rataRata);
+            if (isNaN(n)) return '-';
+            if (n >= 90) return 'A';
+            if (n >= 80) return 'B';
+            if (n >= 70) return 'C';
+            return 'D';
+        }
+
+        function deskripsiPredikat(predikat) {
+            if (predikat === 'A') return 'Sangat Baik';
+            if (predikat === 'B') return 'Baik';
+            if (predikat === 'C') return 'Cukup';
+            if (predikat === 'D') return 'Kurang';
+            return '-';
+        }
+
         function renderBarcodeTandaTanganKepala(siswa) {
             const wadahQR = document.getElementById('skl-qr-code');
             if (!wadahQR || typeof window.QRCode !== 'function') return;
@@ -2269,9 +2385,9 @@
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
 
             await loadProfilMadrasah();
+            await loadDataMapel();
             await loadDataSiswa();
             await loadAktivitasSiswa();
-            await loadDataMapel();
             await loadDataGuru();
             await loadDataAdmins();
         }
@@ -2282,6 +2398,7 @@
             if (error) return;
             globalMapel = data || [];
             populateSelectMapelGuru();
+            renderTabelInputNilai();
 
             const checkAll = document.getElementById('check-all-mapel');
             if (checkAll) checkAll.checked = false;
@@ -2427,21 +2544,22 @@
         }
 
         function updateOpsiFilterKelas() {
-            const selectKelas = document.getElementById('filter-siswa-kelas');
-            if (!selectKelas) return;
-            const nilaiSaatIni = selectKelas.value;
             const daftarKelas = Array.from(new Set(
                 globalSiswa
                     .map(s => String(s.kelas || '').trim())
                     .filter(Boolean)
             )).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
 
-            selectKelas.innerHTML = `<option value="">Semua Kelas</option>` +
-                daftarKelas.map(k => `<option value="${k}">${k}</option>`).join('');
-
-            if (daftarKelas.includes(nilaiSaatIni)) {
-                selectKelas.value = nilaiSaatIni;
-            }
+            ['filter-siswa-kelas', 'filter-nilai-kelas'].forEach(selectId => {
+                const selectEl = document.getElementById(selectId);
+                if (!selectEl) return;
+                const nilaiSaatIni = selectEl.value;
+                selectEl.innerHTML = `<option value="">Semua Kelas</option>` +
+                    daftarKelas.map(k => `<option value="${k}">${k}</option>`).join('');
+                if (daftarKelas.includes(nilaiSaatIni)) {
+                    selectEl.value = nilaiSaatIni;
+                }
+            });
         }
 
         function cekTuntasSiswa(rataRata) {
@@ -2453,9 +2571,11 @@
         function hitungPeringkatSiswa(daftarSiswa) {
             const denganRata = daftarSiswa.map(s => {
                 const rataNum = parseFloat(s.rata_rata) || 0;
+                const predikat = hitungPredikatNilai(rataNum);
                 return {
                     ...s,
                     _rataNum: rataNum,
+                    _predikat: predikat,
                     _tuntas: cekTuntasSiswa(rataNum)
                 };
             });
@@ -2525,14 +2645,90 @@
         function resetFilterSiswa() {
             document.getElementById('filter-siswa-cari').value = '';
             document.getElementById('filter-siswa-kelas').value = '';
-            document.getElementById('filter-siswa-status').value = '';
             renderTabelSiswa();
         }
 
         function renderTabelSiswa() {
             const q = String(document.getElementById('filter-siswa-cari')?.value || '').trim().toLowerCase();
             const kelasFilter = String(document.getElementById('filter-siswa-kelas')?.value || '').trim();
-            const statusFilter = String(document.getElementById('filter-siswa-status')?.value || '').trim().toUpperCase();
+
+            const filtered = globalSiswa.filter(s => {
+                const nama = String(s.nama_siswa || '').toLowerCase();
+                const nisn = String(s.nisn || '').toLowerCase();
+                const nis = String(s.nis || '').toLowerCase();
+                const tmp = String(s.tempat_lahir || '').toLowerCase();
+                const tgl = String(s.tanggal_lahir || '').toLowerCase();
+                const ortu = String(s.nama_ortu || '').toLowerCase();
+                const kelas = String(s.kelas || '').trim();
+
+                const cocokCari = !q
+                    || nama.includes(q)
+                    || nisn.includes(q)
+                    || nis.includes(q)
+                    || tmp.includes(q)
+                    || tgl.includes(q)
+                    || ortu.includes(q);
+
+                return cocokCari && (!kelasFilter || kelas === kelasFilter);
+            });
+
+            const checkAll = document.getElementById('check-all-siswa');
+            if (checkAll) checkAll.checked = false;
+
+            const info = document.getElementById('info-jumlah-siswa');
+            if (info) info.textContent = `Menampilkan ${filtered.length} dari ${globalSiswa.length} siswa`;
+
+            const tbody = document.getElementById('tbody-siswa');
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 border text-center text-slate-500 text-xs">Tidak ada data siswa yang cocok.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => {
+                const isLulus = String(s.status_lulus || '').trim().toUpperCase() === 'LULUS';
+                const badgeClass = isLulus
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    : 'bg-red-100 text-red-800 border border-red-200';
+
+                return `
+                <tr>
+                    <td class="p-2.5 border text-center"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 accent-emerald-700 cursor-pointer"></td>
+                    <td class="p-2.5 border font-mono text-xs">${s.nisn}<br><span class="text-slate-400">NIS: ${s.nis || '-'}</span></td>
+                    <td class="p-2.5 border font-semibold">${s.nama_siswa || '-'}</td>
+                    <td class="p-2.5 border text-xs">${s.tempat_lahir || '-'}</td>
+                    <td class="p-2.5 border text-xs">${s.tanggal_lahir || '-'}</td>
+                    <td class="p-2.5 border text-xs">${s.nama_ortu || '-'}</td>
+                    <td class="p-2.5 border text-xs">${s.kelas || '-'}</td>
+                    <td class="p-2.5 border text-center">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeClass}">${s.status_lulus || '-'}</span>
+                    </td>
+                    <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
+                        <button type="button" onclick="editSiswaById('${s.id}')" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
+                        <button type="button" onclick="bukaModalInputNilaiSiswa('${s.nisn}')" class="text-indigo-700 hover:underline text-xs font-semibold cursor-pointer">Nilai</button>
+                        <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
+                    </td>
+                </tr>
+            `;
+            }).join('');
+        }
+
+        function resetFilterNilai() {
+            document.getElementById('filter-nilai-cari').value = '';
+            document.getElementById('filter-nilai-kelas').value = '';
+            document.getElementById('filter-nilai-status').value = '';
+            renderTabelInputNilai();
+        }
+
+        function renderTabelInputNilai() {
+            const thead = document.getElementById('thead-input-nilai');
+            const tbody = document.getElementById('tbody-input-nilai');
+            if (!thead || !tbody) return;
+
+            const q = String(document.getElementById('filter-nilai-cari')?.value || '').trim().toLowerCase();
+            const kelasFilter = String(document.getElementById('filter-nilai-kelas')?.value || '').trim();
+            const statusFilter = String(document.getElementById('filter-nilai-status')?.value || '').trim().toUpperCase();
 
             const siswaBerperingkat = hitungPeringkatSiswa(globalSiswa);
 
@@ -2542,66 +2738,299 @@
                 const kelas = String(s.kelas || '').trim();
                 const status = String(s.status_lulus || '').trim().toUpperCase();
 
-                const cocokFilterStatus = !statusFilter
+                const cocokStatus = !statusFilter
                     || status === statusFilter
                     || (statusFilter === 'LULUS' && s._tuntas)
                     || (statusFilter === 'TIDAK LULUS' && !s._tuntas);
 
-                return (!q || nama.includes(q) || nisn.includes(q)) &&
-                    (!kelasFilter || kelas === kelasFilter) &&
-                    cocokFilterStatus;
+                return (!q || nama.includes(q) || nisn.includes(q))
+                    && (!kelasFilter || kelas === kelasFilter)
+                    && cocokStatus;
             });
 
             updateKartuRingkasanSiswa(filtered);
 
-            const checkAll = document.getElementById('check-all-siswa');
-            if (checkAll) checkAll.checked = false;
+            const info = document.getElementById('info-jumlah-nilai');
+            if (info) {
+                info.textContent = `Menampilkan ${filtered.length} dari ${globalSiswa.length} siswa | Jumlah Mapel: ${globalMapel.length}`;
+            }
 
-            const info = document.getElementById('info-jumlah-siswa');
-            if (info) info.textContent = `Menampilkan ${filtered.length} dari ${globalSiswa.length} siswa (KKM: ${KKM_BATAS})`;
+            const mapelHeaders = globalMapel.map(m => `
+                <th class="p-2.5 border text-center min-w-[78px]" title="${m.nama_mapel}">
+                    <span class="block font-mono font-bold">${m.kode_mapel}</span>
+                    <span class="block text-[10px] font-normal text-slate-600 truncate max-w-[90px] mx-auto">${m.nama_mapel}</span>
+                </th>
+            `).join('');
 
-            const tbody = document.getElementById('tbody-siswa');
-            if (!tbody) return;
+            thead.innerHTML = `
+                <tr>
+                    <th class="p-2.5 border text-center w-16">Rank</th>
+                    <th class="p-2.5 border min-w-[170px]">NISN / Nama Siswa</th>
+                    <th class="p-2.5 border">Kelas</th>
+                    ${mapelHeaders}
+                    <th class="p-2.5 border text-center bg-indigo-100/80 min-w-[84px]">Rata-Rata</th>
+                    <th class="p-2.5 border text-center bg-indigo-100/80 min-w-[74px]">Predikat</th>
+                    <th class="p-2.5 border text-center bg-indigo-100/80 min-w-[125px]">Status Lulus / Tuntas</th>
+                    <th class="p-2.5 border text-center min-w-[92px]">Input Nilai</th>
+                </tr>
+            `;
 
+            const totalKolom = 6 + globalMapel.length;
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="p-6 border text-center text-slate-500 text-xs">Tidak ada data siswa yang cocok.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${totalKolom}" class="p-6 border text-center text-slate-500">Belum ada data siswa atau tidak ada yang cocok dengan filter.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(s => {
+                const nilaiObj = s.nilai_mapel || {};
+                const selMapel = globalMapel.map(m => {
+                    const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
+                    const tampil = !isNaN(parsed) ? parsed : '-';
+                    const warna = !isNaN(parsed) && parsed < KKM_BATAS ? 'text-red-700 font-bold bg-red-50/60' : 'text-slate-800';
+                    return `<td class="p-2 border text-center font-mono ${warna}">${tampil}</td>`;
+                }).join('');
+
                 const isLulus = String(s.status_lulus || '').trim().toUpperCase() === 'LULUS';
                 const isTuntas = Boolean(s._tuntas);
-                const labelKetuntasan = isTuntas ? `TUNTAS (≥${KKM_BATAS})` : `TIDAK TUNTAS (<${KKM_BATAS})`;
-                const badgeClass = isLulus
+                const statusBadge = isLulus
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                     : 'bg-red-100 text-red-800 border border-red-200';
-                const rankBadge = s.peringkat === 1
-                    ? 'bg-amber-100 text-amber-900 border border-amber-300 font-extrabold'
+                const ketuntasanLabel = isTuntas ? `TUNTAS (≥${KKM_BATAS})` : `TIDAK TUNTAS (<${KKM_BATAS})`;
+                const rankClass = s.peringkat === 1
+                    ? 'bg-amber-100 text-amber-950 border border-amber-300 font-extrabold'
                     : 'bg-slate-100 text-slate-700 font-bold';
 
+                const predikatBadge = {
+                    A: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+                    B: 'bg-sky-100 text-sky-900 border-sky-300',
+                    C: 'bg-amber-100 text-amber-900 border-amber-300',
+                    D: 'bg-red-100 text-red-900 border-red-300'
+                }[s._predikat] || 'bg-slate-100 text-slate-700 border-slate-200';
+
                 return `
-                <tr>
-                    <td class="p-2.5 border text-center"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 accent-emerald-700 cursor-pointer"></td>
-                    <td class="p-2.5 border text-center">
-                        <span class="inline-block px-2 py-0.5 rounded-full text-xs ${rankBadge}">#${s.peringkat}</span>
-                    </td>
-                    <td class="p-2.5 border font-mono text-xs">${s.nisn}</td>
-                    <td class="p-2.5 border font-semibold">${s.nama_siswa}</td>
-                    <td class="p-2.5 border">${s.kelas || '-'}</td>
-                    <td class="p-2.5 border text-center font-bold">${s._rataNum.toFixed(2)}</td>
-                    <td class="p-2.5 border text-center">
-                        <div class="flex flex-col items-center gap-0.5">
-                            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeClass}">${s.status_lulus}</span>
-                            <span class="text-[10px] font-semibold tracking-wide ${isTuntas ? 'text-emerald-700' : 'text-red-700'}">${labelKetuntasan}</span>
-                        </div>
-                    </td>
-                    <td class="p-2.5 border text-center space-x-2">
-                        <button type="button" onclick="editSiswaById('${s.id}')" class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
-                        <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
-                    </td>
-                </tr>
-            `;
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="p-2 border text-center">
+                            <span class="inline-block px-2 py-0.5 rounded-full text-xs ${rankClass}">#${s.peringkat}</span>
+                        </td>
+                        <td class="p-2 border">
+                            <span class="font-semibold text-slate-900 block">${s.nama_siswa || '-'}</span>
+                            <span class="font-mono text-[11px] text-slate-500">${s.nisn}</span>
+                        </td>
+                        <td class="p-2 border whitespace-nowrap">${s.kelas || '-'}</td>
+                        ${selMapel}
+                        <td class="p-2 border text-center font-extrabold text-indigo-950 bg-indigo-50/40">${s._rataNum.toFixed(2)}</td>
+                        <td class="p-2 border text-center bg-indigo-50/40">
+                            <span class="inline-block px-2 py-0.5 rounded border text-xs font-extrabold ${predikatBadge}" title="${deskripsiPredikat(s._predikat)}">${s._predikat}</span>
+                        </td>
+                        <td class="p-2 border text-center bg-indigo-50/40">
+                            <div class="flex flex-col items-center gap-0.5">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${statusBadge}">${s.status_lulus || '-'}</span>
+                                <span class="text-[10px] font-semibold ${isTuntas ? 'text-emerald-700' : 'text-red-700'}">${ketuntasanLabel}</span>
+                            </div>
+                        </td>
+                        <td class="p-2 border text-center">
+                            <button type="button" onclick="bukaModalInputNilaiSiswa('${s.nisn}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer">
+                                <i class="fas fa-edit mr-1"></i> Input
+                            </button>
+                        </td>
+                    </tr>
+                `;
             }).join('');
+        }
+
+        function perbaruiPratinjauModalNilai() {
+            let total = 0;
+            let count = 0;
+            document.querySelectorAll('.modal-nilai-mapel-input').forEach(inp => {
+                if (inp.value !== '') {
+                    const val = bersihkanNilaiAngka(inp.value);
+                    if (!isNaN(val)) {
+                        total += val;
+                        count++;
+                    }
+                }
+            });
+
+            const rata = count > 0 ? total / count : 0;
+            const predikat = count > 0 ? hitungPredikatNilai(rata) : '-';
+            const tuntas = count > 0 && cekTuntasSiswa(rata);
+
+            const rataEl = document.getElementById('preview-rata-nilai');
+            const predikatEl = document.getElementById('preview-predikat-nilai');
+            const ketEl = document.getElementById('preview-ketuntasan-nilai');
+
+            if (rataEl) rataEl.textContent = rata.toFixed(2);
+            if (predikatEl) predikatEl.textContent = predikat;
+            if (ketEl) {
+                ketEl.textContent = count === 0
+                    ? 'Belum ada nilai diinput'
+                    : `${tuntas ? 'Tuntas (≥ KKM 70)' : 'Belum Tuntas (< KKM 70)'} • ${deskripsiPredikat(predikat)}`;
+            }
+        }
+
+        function bukaModalInputNilaiSiswa(nisn) {
+            const s = globalSiswa.find(item => String(item.nisn).trim() === String(nisn).trim());
+            if (!s) return;
+
+            document.getElementById('nilai-siswa-nisn').value = s.nisn;
+            document.getElementById('nilai-siswa-nama').value = s.nama_siswa || '';
+            document.getElementById('nilai-siswa-kelas').value = s.kelas || '';
+            document.getElementById('nilai-siswa-status').value = s.status_lulus || 'LULUS';
+            document.getElementById('modal-nilai-identitas-siswa').textContent =
+                `${s.nama_siswa || '-'} • NISN: ${s.nisn} • Kelas: ${s.kelas || '-'}`;
+
+            const existingNilai = s.nilai_mapel || {};
+            const container = document.getElementById('container-modal-nilai-mapel');
+
+            if (globalMapel.length === 0) {
+                container.innerHTML = `<p class="col-span-2 text-xs text-slate-500 text-center py-4">Belum ada mata pelajaran. Tambahkan di menu Mata Pelajaran terlebih dahulu.</p>`;
+            } else {
+                container.innerHTML = globalMapel.map(m => {
+                    const valExisting = existingNilai[m.kode_mapel] ?? '';
+                    return `
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border">
+                            <label class="text-xs font-medium truncate pr-2" title="${m.nama_mapel}">
+                                <span class="font-mono font-bold text-indigo-900">${m.kode_mapel}</span> - ${m.nama_mapel}
+                            </label>
+                            <input type="number" step="0.01" min="0" max="100" data-kode="${m.kode_mapel}" value="${valExisting}" oninput="perbaruiPratinjauModalNilai()" placeholder="0-100" class="modal-nilai-mapel-input w-20 border rounded px-2 py-1 text-xs text-right font-semibold">
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            perbaruiPratinjauModalNilai();
+            bukaModal('modal-input-nilai-siswa');
+        }
+
+        async function simpanNilaiSiswaModal(e) {
+            e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
+            const nisn = document.getElementById('nilai-siswa-nisn').value.trim();
+            const siswaLama = globalSiswa.find(item => String(item.nisn).trim() === nisn);
+            if (!siswaLama) return;
+
+            const nilai_mapel = { ...(siswaLama.nilai_mapel || {}) };
+            let total = 0;
+            let count = 0;
+
+            document.querySelectorAll('.modal-nilai-mapel-input').forEach(inp => {
+                const kode = inp.dataset.kode;
+                if (inp.value !== '') {
+                    const val = bersihkanNilaiAngka(inp.value);
+                    if (!isNaN(val)) {
+                        nilai_mapel[kode] = val;
+                        total += val;
+                        count++;
+                    }
+                } else {
+                    delete nilai_mapel[kode];
+                }
+            });
+
+            const rata_rata = count > 0 ? Number((total / count).toFixed(2)) : 0;
+            const status_lulus = document.getElementById('nilai-siswa-status').value;
+
+            const { error } = await db.from('siswa')
+                .update({ nilai_mapel, rata_rata, status_lulus })
+                .eq('nisn', nisn);
+
+            if (!error) {
+                tutupModal('modal-input-nilai-siswa');
+                await loadDataSiswa();
+                tampilToastPermukaan('Nilai siswa berhasil disimpan');
+            } else {
+                alert('Gagal menyimpan nilai siswa: ' + error.message);
+            }
+        }
+
+        function downloadTemplateNilai() {
+            const sample = {
+                nisn: globalSiswa[0]?.nisn || '0081234567',
+                nama_siswa: globalSiswa[0]?.nama_siswa || 'Ahmad Fauzi',
+                status_lulus: globalSiswa[0]?.status_lulus || 'LULUS'
+            };
+            globalMapel.forEach(m => {
+                sample[m.kode_mapel] = 85;
+            });
+            const ws = XLSX.utils.json_to_sheet([sample]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Nilai');
+            XLSX.writeFile(wb, 'Template_Input_Nilai_Siswa.xlsx');
+        }
+
+        function uploadExcelNilai(e) {
+            if (!pastikanSupabaseSiap()) return;
+            bacaFileExcel(e.target.files[0], async (rows) => {
+                if (globalMapel.length === 0) await loadDataMapel();
+                if (globalSiswa.length === 0) await loadDataSiswa();
+
+                const mapSiswa = new Map(
+                    globalSiswa.map(s => [String(s.nisn || '').trim(), s])
+                );
+
+                let berhasil = 0;
+                for (const r of rows) {
+                    const nisn = String(r.nisn || '').trim();
+                    if (!nisn) continue;
+
+                    const lama = mapSiswa.get(nisn);
+                    const nilai_mapel = { ...(lama?.nilai_mapel || {}) };
+                    let total = 0;
+                    let count = 0;
+
+                    globalMapel.forEach(m => {
+                        const rawCell = r[m.kode_mapel] ?? r[m.nama_mapel];
+                        if (rawCell !== undefined && rawCell !== '') {
+                            const val = bersihkanNilaiAngka(rawCell);
+                            if (!isNaN(val)) {
+                                nilai_mapel[m.kode_mapel] = val;
+                            }
+                        }
+                    });
+
+                    Object.values(nilai_mapel).forEach(v => {
+                        const num = bersihkanNilaiAngka(v);
+                        if (!isNaN(num)) {
+                            total += num;
+                            count++;
+                        }
+                    });
+
+                    const rata_rata = count > 0 ? Number((total / count).toFixed(2)) : 0;
+                    const status_lulus = r.status_lulus
+                        ? String(r.status_lulus).trim().toUpperCase()
+                        : (lama?.status_lulus || 'LULUS');
+
+                    if (lama) {
+                        const { error } = await db.from('siswa')
+                            .update({ nilai_mapel, rata_rata, status_lulus })
+                            .eq('nisn', nisn);
+                        if (!error) berhasil++;
+                    } else {
+                        const payloadBaru = {
+                            nisn,
+                            nis: String(r.nis || '').trim(),
+                            nama_siswa: String(r.nama_siswa || `Siswa ${nisn}`).trim(),
+                            tempat_lahir: String(r.tempat_lahir || '').trim(),
+                            tanggal_lahir: String(r.tanggal_lahir || '').trim(),
+                            nama_ortu: String(r.nama_ortu || '').trim(),
+                            kelas: String(r.kelas || '').trim(),
+                            status_lulus,
+                            nilai_mapel,
+                            rata_rata
+                        };
+                        const { error } = await db.from('siswa').upsert(payloadBaru, { onConflict: 'nisn' });
+                        if (!error) berhasil++;
+                    }
+                }
+
+                await loadDataSiswa();
+                tampilToastPermukaan(
+                    berhasil > 0 ? `Nilai ${berhasil} siswa dari Excel tersimpan` : 'Tidak ada baris nilai valid untuk disimpan'
+                );
+                e.target.value = '';
+            });
         }
 
         async function loadDataSiswa() {
@@ -2610,6 +3039,7 @@
             globalSiswa = data || [];
             updateOpsiFilterKelas();
             renderTabelSiswa();
+            renderTabelInputNilai();
             renderDashboardUtama();
         }
 
@@ -2619,15 +3049,6 @@
         }
 
         function bukaModalTambahSiswa(siswa = null) {
-            const container = document.getElementById('container-input-nilai-mapel');
-            const existingNilai = siswa?.nilai_mapel || {};
-            container.innerHTML = globalMapel.map(m => `
-                <div class="flex items-center justify-between bg-white p-2 rounded border">
-                    <label class="text-xs font-medium truncate pr-2">${m.nama_mapel} <span class="text-slate-400">(${m.kelompok || 'K13'})</span></label>
-                    <input type="number" step="0.01" data-kode="${m.kode_mapel}" value="${existingNilai[m.kode_mapel] ?? ''}" placeholder="0-100" class="input-nilai-mapel w-20 border rounded px-2 py-1 text-xs text-right">
-                </div>
-            `).join('');
-
             document.getElementById('form-siswa-nisn').value = siswa?.nisn || '';
             document.getElementById('form-siswa-nis').value = siswa?.nis || '';
             document.getElementById('form-siswa-nama').value = siswa?.nama_siswa || '';
@@ -2643,21 +3064,11 @@
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
 
-            const nilai_mapel = {};
-            let total = 0, count = 0;
-            document.querySelectorAll('.input-nilai-mapel').forEach(inp => {
-                if (inp.value !== '') {
-                    const val = bersihkanNilaiAngka(inp.value);
-                    if (!isNaN(val)) {
-                        nilai_mapel[inp.dataset.kode] = val;
-                        total += val;
-                        count++;
-                    }
-                }
-            });
+            const nisn = document.getElementById('form-siswa-nisn').value.trim();
+            const existing = globalSiswa.find(item => String(item.nisn).trim() === nisn);
 
             const payload = {
-                nisn: document.getElementById('form-siswa-nisn').value.trim(),
+                nisn,
                 nis: document.getElementById('form-siswa-nis').value.trim(),
                 nama_siswa: document.getElementById('form-siswa-nama').value.trim(),
                 tempat_lahir: document.getElementById('form-siswa-tmp').value.trim(),
@@ -2665,8 +3076,8 @@
                 nama_ortu: document.getElementById('form-siswa-ortu').value.trim(),
                 kelas: document.getElementById('form-siswa-kelas').value.trim(),
                 status_lulus: document.getElementById('form-siswa-status').value,
-                nilai_mapel,
-                rata_rata: count > 0 ? Number((total / count).toFixed(2)) : 0
+                nilai_mapel: existing?.nilai_mapel || {},
+                rata_rata: existing?.rata_rata ?? 0
             };
 
             const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
@@ -2690,7 +3101,6 @@
                 kelas: 'XII IPA 1',
                 status_lulus: 'LULUS'
             };
-            globalMapel.forEach(m => { sample[m.kode_mapel] = 85; });
             const ws = XLSX.utils.json_to_sheet([sample]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Siswa');
@@ -2700,20 +3110,16 @@
         function uploadExcelSiswa(e) {
             if (!pastikanSupabaseSiap()) return;
             bacaFileExcel(e.target.files[0], async (rows) => {
-                if (globalMapel.length === 0) await loadDataMapel();
+                if (globalSiswa.length === 0) await loadDataSiswa();
+                const mapSiswa = new Map(
+                    globalSiswa.map(s => [String(s.nisn || '').trim(), s])
+                );
+
                 const payload = rows.map(r => {
-                    const nilai_mapel = {};
-                    let total = 0, count = 0;
-                    globalMapel.forEach(m => {
-                        const val = bersihkanNilaiAngka(r[m.kode_mapel] ?? r[m.nama_mapel]);
-                        if (!isNaN(val)) {
-                            nilai_mapel[m.kode_mapel] = val;
-                            total += val;
-                            count++;
-                        }
-                    });
+                    const nisn = String(r.nisn).trim();
+                    const lama = mapSiswa.get(nisn);
                     return {
-                        nisn: String(r.nisn).trim(),
+                        nisn,
                         nis: String(r.nis || '').trim(),
                         nama_siswa: String(r.nama_siswa).trim(),
                         tempat_lahir: String(r.tempat_lahir || '').trim(),
@@ -2721,8 +3127,8 @@
                         nama_ortu: String(r.nama_ortu || '').trim(),
                         kelas: String(r.kelas || '').trim(),
                         status_lulus: String(r.status_lulus || 'LULUS').trim().toUpperCase(),
-                        nilai_mapel,
-                        rata_rata: count > 0 ? Number((total / count).toFixed(2)) : 0
+                        nilai_mapel: lama?.nilai_mapel || {},
+                        rata_rata: lama?.rata_rata ?? 0
                     };
                 }).filter(item => item.nisn && item.nama_siswa);
 
