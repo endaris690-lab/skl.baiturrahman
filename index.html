@@ -19,19 +19,20 @@
             width: 100%;
             max-width: 190mm;
             box-sizing: border-box;
-            line-height: 1.32;
+            line-height: 1.28;
         }
 
         #area-skl table,
         #area-skl tr,
-        #area-skl .skl-ttd-blok {
+        #area-skl .skl-ttd-blok,
+        #area-skl .skl-status-blok {
             break-inside: avoid;
             page-break-inside: avoid;
         }
 
         @page {
             size: A4 portrait;
-            margin: 10mm 12mm;
+            margin: 8mm 10mm;
         }
 
         @media print {
@@ -55,24 +56,24 @@
                 width: 190mm !important;
                 max-width: 190mm !important;
                 margin: 0 auto !important;
-                padding: 4mm 6mm !important;
+                padding: 2mm 4mm !important;
                 border: none !important;
                 border-radius: 0 !important;
                 box-shadow: none !important;
-                font-size: 10.5pt !important;
-                line-height: 1.26 !important;
+                font-size: 10pt !important;
+                line-height: 1.22 !important;
             }
             #area-skl table {
-                font-size: 9.5pt !important;
-                margin-bottom: 6px !important;
+                font-size: 9pt !important;
+                margin-bottom: 4px !important;
             }
             #area-skl th,
             #area-skl td {
-                padding-top: 2px !important;
-                padding-bottom: 2px !important;
+                padding-top: 1.5px !important;
+                padding-bottom: 1.5px !important;
             }
             #area-skl .skl-ttd-blok {
-                margin-top: 8px !important;
+                margin-top: 6px !important;
             }
             #skl-stempel-status {
                 display: none !important;
@@ -162,7 +163,7 @@
                 <h2 class="text-base font-bold text-slate-900 mb-1">Cek Status Kelulusan Peserta Didik</h2>
                 <p id="catatan-form-siswa" class="text-xs text-slate-500 mb-4">Pastikan NISN sesuai dengan data madrasah.</p>
                 <form onsubmit="cekKelulusanSiswa(event)" class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="input-nisn" required placeholder="Masukkan NISN Siswa (contoh: 0081234567)" class="flex-1 border border-emerald-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                    <input type="text" id="input-nisn" required placeholder="Masukkan NISN Siswa (contoh: 0093883441)" class="flex-1 border border-emerald-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600" />
                     <button type="submit" id="btn-cek-siswa" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fas fa-search"></i> Cek Status Kelulusan
                     </button>
@@ -202,11 +203,11 @@
 
             <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
-                <div><span class="text-slate-400 block">Nama Siswa</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
+                <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">NISN / NIS</span><strong id="kartu-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">Tempat, Tgl Lahir</span><strong id="kartu-siswa-ttl" class="text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Kelas</span><strong id="kartu-siswa-kelas" class="text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">Nama Orang Tua</span><strong id="kartu-siswa-ortu" class="text-slate-900">-</strong></div>
+                <div><span class="text-slate-400 block">Kelas / Program</span><strong id="kartu-siswa-kelas" class="text-slate-900">-</strong></div>
             </div>
 
             <div id="banner-status" class="p-6 sm:p-8 rounded-2xl text-white text-center shadow-md bg-emerald-600 space-y-2">
@@ -214,48 +215,82 @@
                 <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold tracking-wide">LULUS</div>
             </div>
 
-            <!-- Lembar SKL A4 -->
-            <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-4 sm:p-6 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
-                <div id="skl-stempel-status" class="hidden sm:block absolute top-24 right-8 border-4 border-current px-3 py-1 text-lg font-extrabold tracking-widest opacity-20 -rotate-12 pointer-events-none">
+            <!-- Lembar SKL A4 (Format Resmi Madrasah) -->
+            <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-5 sm:p-7 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
+                <div id="skl-stempel-status" class="hidden sm:block absolute top-28 right-8 border-4 border-current px-3 py-1 text-base font-extrabold tracking-widest opacity-15 -rotate-12 pointer-events-none">
                     STATUS
                 </div>
 
-                <div class="flex items-center border-b-4 border-double border-black pb-2 mb-3">
+                <!-- Kop Madrasah -->
+                <div class="flex items-center border-b-[3px] border-double border-black pb-2 mb-3">
                     <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
-                    <div class="text-center flex-1">
-                        <div id="skl-nama-madrasah" class="text-base font-bold uppercase tracking-wide"></div>
-                        <div id="skl-nsm-npsn" class="text-xs"></div>
-                        <div id="skl-alamat" class="text-xs"></div>
+                    <div class="text-center flex-1 leading-tight">
+                        <div class="text-xs font-bold uppercase tracking-wide">YAYASASN PONDOK PESANTREN BAITURRAHMAN</div>
+                        <div id="skl-nama-madrasah" class="text-[15px] font-bold uppercase tracking-wide mt-0.5"></div>
+                        <div id="skl-nsm-npsn" class="text-[11px] font-semibold mt-0.5"></div>
+                        <div id="skl-alamat" class="text-[10.5px] mt-0.5"></div>
                     </div>
                 </div>
 
+                <!-- Judul & Nomor Surat -->
                 <div class="text-center my-2.5">
-                    <h3 class="text-sm font-bold underline uppercase">SURAT KETERANGAN LULUS</h3>
-                    <div class="text-xs">Nomor: <span id="skl-nomor-surat">-</span></div>
+                    <h3 class="text-[14px] font-bold underline uppercase tracking-wide">SURAT KETERANGAN LULUS</h3>
+                    <div class="text-[11.5px] mt-0.5">Nomor: <span id="skl-nomor-surat">-</span></div>
                 </div>
 
-                <p class="text-xs leading-snug mb-2">
-                    Kepala <span class="skl-nama-madrasah-inline font-semibold"></span> menerangkan bahwa peserta didik berikut ini:
+                <!-- Pembuka & Identitas -->
+                <p class="text-[11.5px] leading-snug mb-1.5">
+                    Kepala <span id="skl-nama-madrasah-pembuka" class="font-bold uppercase"></span> menerangkan dengan sesungguhnya bahwa:
                 </p>
 
-                <table class="w-full text-xs mb-2.5">
-                    <tr><td class="py-0.5 w-40">Nama Peserta Didik</td><td class="w-3">:</td><td id="skl-nama-siswa" class="font-bold"></td></tr>
-                    <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td id="skl-ttl"></td></tr>
-                    <tr><td class="py-0.5">NIS / NISN</td><td>:</td><td id="skl-nis-nisn"></td></tr>
-                    <tr><td class="py-0.5">Nama Orang Tua / Wali</td><td>:</td><td id="skl-ortu"></td></tr>
-                    <tr><td class="py-0.5">Kelas</td><td>:</td><td id="skl-kelas"></td></tr>
+                <table class="w-full text-[11.5px] mb-2">
+                    <tr>
+                        <td class="py-0.5 w-44">Nama Lengkap</td>
+                        <td class="py-0.5 w-3">:</td>
+                        <td id="skl-nama-siswa" class="py-0.5 font-bold uppercase"></td>
+                    </tr>
+                    <tr>
+                        <td class="py-0.5">Tempat, Tanggal Lahir</td>
+                        <td class="py-0.5">:</td>
+                        <td id="skl-ttl" class="py-0.5 uppercase"></td>
+                    </tr>
+                    <tr>
+                        <td class="py-0.5">NISN / NIS</td>
+                        <td class="py-0.5">:</td>
+                        <td id="skl-nis-nisn" class="py-0.5"></td>
+                    </tr>
+                    <tr>
+                        <td class="py-0.5">Nama Orang Tua</td>
+                        <td class="py-0.5">:</td>
+                        <td id="skl-ortu" class="py-0.5 uppercase"></td>
+                    </tr>
+                    <tr>
+                        <td class="py-0.5">Kelas / Program</td>
+                        <td class="py-0.5">:</td>
+                        <td id="skl-kelas" class="py-0.5 uppercase"></td>
+                    </tr>
                 </table>
 
-                <p class="text-xs leading-snug mb-2">
-                    Dinyatakan <strong id="skl-kotak-status" class="uppercase"></strong> dari <span class="skl-nama-madrasah-inline"></span> Tahun Pelajaran <span id="skl-tp"></span> dengan rekap nilai sebagai berikut:
-                </p>
+                <!-- Pernyataan Kelulusan -->
+                <div class="skl-status-blok mb-2">
+                    <p class="text-[11.5px] leading-snug mb-1.5">
+                        Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp" class="font-semibold"></span> dan hasil rapat pleno dewan guru, peserta didik tersebut di atas dinyatakan:
+                    </p>
+                    <div class="my-1.5 flex justify-center">
+                        <div id="skl-kotak-status" class="border-2 border-black px-5 py-1 text-[13px] font-bold uppercase tracking-wider text-center"></div>
+                    </div>
+                    <p class="text-[11.5px] leading-snug mt-1.5">
+                        Dengan daftar nilai ujian madrasah (Struktur Kurikulum 2013) sebagai berikut:
+                    </p>
+                </div>
 
-                <table class="w-full text-xs border-collapse border border-black mb-2.5">
+                <!-- Tabel Nilai -->
+                <table class="w-full text-[11px] border-collapse border border-black mb-2.5">
                     <thead>
                         <tr class="bg-gray-100">
                             <th class="border border-black px-2 py-1 w-10 text-center">No</th>
                             <th class="border border-black px-3 py-1 text-left">Mata Pelajaran</th>
-                            <th class="border border-black px-3 py-1 w-24 text-center">Nilai</th>
+                            <th class="border border-black px-3 py-1 w-20 text-center">Nilai</th>
                         </tr>
                     </thead>
                     <tbody id="skl-tabel-nilai"></tbody>
@@ -267,11 +302,12 @@
                     </tfoot>
                 </table>
 
-                <div class="flex justify-end mt-4 skl-ttd-blok">
-                    <div class="text-center text-xs w-60">
-                        <div>Ditetapkan pada: <span id="skl-tanggal-ttd">-</span></div>
-                        <div class="font-semibold mt-0.5">Kepala Madrasah,</div>
-                        <div class="my-1.5 flex justify-center">
+                <!-- Tanda Tangan -->
+                <div class="flex justify-end mt-3 skl-ttd-blok">
+                    <div class="text-center text-[11.5px] w-64 leading-snug">
+                        <div><span id="skl-tempat-ttd">Bagek Papan</span>, <span id="skl-tanggal-ttd">-</span></div>
+                        <div class="font-semibold">Kepala Madrasah,</div>
+                        <div class="my-1 flex justify-center">
                             <div id="skl-qr-code"></div>
                         </div>
                         <div id="skl-kepala" class="font-bold underline mt-1"></div>
@@ -471,7 +507,7 @@
                             <div><label class="block font-semibold mb-1">Kepala Madrasah</label><input type="text" id="edit-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">NIP Kepala Madrasah</label><input type="text" id="edit-nip-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Nomor SK Kelulusan</label><input type="text" id="edit-nomor-sk" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div><label class="block font-semibold mb-1">Tanggal Penetapan SKL</label><input type="text" id="edit-tgl-pengumuman" placeholder="Contoh: 05 Mei 2026" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Tanggal Penetapan SKL</label><input type="text" id="edit-tgl-pengumuman" placeholder="Contoh: 05 Mei 2027" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Waktu Buka Pengumuman (Countdown)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Unduh</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div class="md:col-span-2 flex items-center gap-4">
@@ -553,11 +589,11 @@
                                         <th class="p-1.5 border w-8 text-center"><input type="checkbox" id="check-all-siswa" onclick="document.querySelectorAll('.chk-siswa').forEach(c => c.checked = this.checked)" /></th>
                                         <th class="p-1.5 border text-left">NISN</th>
                                         <th class="p-1.5 border text-left">NIS</th>
-                                        <th class="p-1.5 border text-left">Nama Siswa</th>
+                                        <th class="p-1.5 border text-left">Nama Lengkap</th>
                                         <th class="p-1.5 border text-left">Tempat Lahir</th>
                                         <th class="p-1.5 border text-left">Tgl Lahir</th>
                                         <th class="p-1.5 border text-left">Orang Tua</th>
-                                        <th class="p-1.5 border text-left">Kelas</th>
+                                        <th class="p-1.5 border text-left">Kelas / Program</th>
                                         <th class="p-1.5 border text-center">Aksi</th>
                                     </tr>
                                 </thead>
@@ -712,11 +748,11 @@
             <form onsubmit="simpanSiswaManual(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div><label class="block font-semibold mb-1">NISN</label><input type="text" id="form-siswa-nisn" required class="w-full border rounded-lg px-3 py-2 font-mono" /></div>
                 <div><label class="block font-semibold mb-1">NIS</label><input type="text" id="form-siswa-nis" class="w-full border rounded-lg px-3 py-2 font-mono" /></div>
-                <div class="sm:col-span-2"><label class="block font-semibold mb-1">Nama Siswa</label><input type="text" id="form-siswa-nama" required class="w-full border rounded-lg px-3 py-2" /></div>
+                <div class="sm:col-span-2"><label class="block font-semibold mb-1">Nama Lengkap</label><input type="text" id="form-siswa-nama" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Tempat Lahir</label><input type="text" id="form-siswa-tmp" class="w-full border rounded-lg px-3 py-2" /></div>
-                <div><label class="block font-semibold mb-1">Tanggal Lahir</label><input type="text" id="form-siswa-tgl" placeholder="Contoh: 12 Mei 2008" class="w-full border rounded-lg px-3 py-2" /></div>
+                <div><label class="block font-semibold mb-1">Tanggal Lahir</label><input type="text" id="form-siswa-tgl" placeholder="Contoh: 15-06-2009" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Nama Orang Tua</label><input type="text" id="form-siswa-ortu" class="w-full border rounded-lg px-3 py-2" /></div>
-                <div><label class="block font-semibold mb-1">Kelas</label><input type="text" id="form-siswa-kelas" placeholder="Contoh: XII IPA 1" class="w-full border rounded-lg px-3 py-2" /></div>
+                <div><label class="block font-semibold mb-1">Kelas / Program</label><input type="text" id="form-siswa-kelas" placeholder="Contoh: XII/IPA" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div class="sm:col-span-2">
                     <label class="block font-semibold mb-1">Status Kelulusan</label>
                     <select id="form-siswa-status" onchange="statusSiswaOverrideManual = true" class="w-full border rounded-lg px-3 py-2">
@@ -1722,8 +1758,8 @@
 
         function klasifikasiKelompokK13(kelompokRaw) {
             const k = String(kelompokRaw || '').trim().toLowerCase();
-            if (k.includes('wajib a') || k.includes('pai') || k === 'a' || k === 'umum') return 'KELOMPOK A (WAJIB / PAI & UMUM)';
-            if (k.includes('wajib b') || k === 'b' || k.includes('kewilayahan') || k.includes('seni') || k.includes('pjok')) return 'KELOMPOK B (WAJIB / KEWILAYAHAN)';
+            if (k.includes('wajib a') || k.includes('pai') || k === 'a' || k === 'umum') return 'KELOMPOK A (WAJIB/PAI & UMUM)';
+            if (k.includes('wajib b') || k === 'b' || k.includes('kewilayahan') || k.includes('seni') || k.includes('pjok')) return 'KELOMPOK B (WAJIB/KEWILAYAHAN)';
             if (k.includes('mulok') || k.includes('muatan lokal')) return 'MUATAN LOKAL (MULOK)';
             return 'KELOMPOK C (PEMINATAN & LINTAS MINAT)';
         }
@@ -1757,7 +1793,14 @@
                 `NISN: ${siswa?.nisn || '-'}`,
                 `STATUS: ${String(siswa?.status_lulus || '-').toUpperCase()}`
             ].filter(Boolean).join('\n');
-            new window.QRCode(wadahQR, { text: teks, width: 52, height: 52, correctLevel: window.QRCode.CorrectLevel.M });
+            new window.QRCode(wadahQR, { text: teks, width: 48, height: 48, correctLevel: window.QRCode.CorrectLevel.M });
+        }
+
+        function ekstrakTempatTtd(alamatStr, namaMadrasahStr) {
+            const gabungan = `${alamatStr || ''} ${namaMadrasahStr || ''}`.toLowerCase();
+            if (gabungan.includes('bagek papan') || gabungan.includes('bagik papan')) return 'Bagek Papan';
+            const parts = String(alamatStr || '').split(',');
+            return parts.length > 1 ? parts[parts.length - 1].trim() : (String(alamatStr || '').trim() || 'Madrasah');
         }
 
         async function tampilkanHasilSiswa(siswa) {
@@ -1769,33 +1812,39 @@
             document.getElementById('label-siswa-aktif').innerText = `${siswa.nama_siswa} (${siswa.nisn})`;
 
             const ttl = `${siswa.tempat_lahir || '-'}, ${siswa.tanggal_lahir || '-'}`;
-            const nisnNis = `${siswa.nisn} / ${siswa.nis || '-'}`;
+            const nisnNis = `${siswa.nisn || '-'}/${siswa.nis || '-'}`;
             document.getElementById('kartu-siswa-nama').innerText = siswa.nama_siswa || '-';
             document.getElementById('kartu-siswa-nisn-nis').innerText = nisnNis;
             document.getElementById('kartu-siswa-ttl').innerText = ttl;
-            document.getElementById('kartu-siswa-kelas').innerText = siswa.kelas || '-';
             document.getElementById('kartu-siswa-ortu').innerText = siswa.nama_ortu || '-';
+            document.getElementById('kartu-siswa-kelas').innerText = siswa.kelas || '-';
 
             const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus);
             document.getElementById('deskripsi-status-lulus').innerText = KETERANGAN_STATUS_SISWA;
             document.getElementById('teks-status-lulus').innerText = statusNorm;
             document.getElementById('banner-status').className = `p-6 sm:p-8 rounded-2xl text-center shadow-md space-y-2 ${kelasWarnaBannerStatus(statusNorm)}`;
 
+            const namaMadrasah = globalProfil.nama_madrasah || 'MAS MA\'ARIF BAITURRAHMAN BAGIK PAPAN';
             document.getElementById('skl-logo').src = globalProfil.logo_url || '';
-            document.getElementById('skl-nama-madrasah').innerText = globalProfil.nama_madrasah || '';
-            document.querySelectorAll('.skl-nama-madrasah-inline').forEach(el => el.innerText = globalProfil.nama_madrasah || '');
+            document.getElementById('skl-nama-madrasah').innerText = namaMadrasah;
+            document.getElementById('skl-nama-madrasah-pembuka').innerText = namaMadrasah;
             document.getElementById('skl-nsm-npsn').innerText = `NSM: ${globalProfil.nsm || '-'} | NPSN: ${globalProfil.npsn || '-'}`;
             document.getElementById('skl-alamat').innerText = globalProfil.alamat || '';
             document.getElementById('skl-nomor-surat').innerText = globalProfil.nomor_sk_kelulusan || '-';
             document.getElementById('skl-tp').innerText = globalProfil.tahun_pelajaran || '';
-            document.getElementById('skl-nama-siswa').innerText = siswa.nama_siswa;
+            document.getElementById('skl-nama-siswa').innerText = siswa.nama_siswa || '-';
             document.getElementById('skl-ttl').innerText = ttl;
             document.getElementById('skl-nis-nisn').innerText = nisnNis;
             document.getElementById('skl-ortu').innerText = siswa.nama_ortu || '-';
             document.getElementById('skl-kelas').innerText = siswa.kelas || '-';
             document.getElementById('skl-kotak-status').innerText = statusNorm;
 
-            const urutanKelompok = ['KELOMPOK A (WAJIB / PAI & UMUM)', 'KELOMPOK B (WAJIB / KEWILAYAHAN)', 'KELOMPOK C (PEMINATAN & LINTAS MINAT)', 'MUATAN LOKAL (MULOK)'];
+            const urutanKelompok = [
+                'KELOMPOK A (WAJIB/PAI & UMUM)',
+                'KELOMPOK B (WAJIB/KEWILAYAHAN)',
+                'KELOMPOK C (PEMINATAN & LINTAS MINAT)',
+                'MUATAN LOKAL (MULOK)'
+            ];
             const grupMapel = {};
             urutanKelompok.forEach(g => { grupMapel[g] = []; });
             globalMapel.forEach(m => grupMapel[klasifikasiKelompokK13(m.kelompok)].push(m));
@@ -1816,6 +1865,7 @@
                 });
             });
             document.getElementById('skl-rata-rata').innerText = count > 0 ? (total / count).toFixed(2) : (siswa.rata_rata || 0);
+            document.getElementById('skl-tempat-ttd').innerText = ekstrakTempatTtd(globalProfil.alamat, namaMadrasah);
             document.getElementById('skl-tanggal-ttd').innerText = globalProfil.tanggal_pengumuman || '-';
             document.getElementById('skl-kepala').innerText = globalProfil.kepala_madrasah || '-';
             document.getElementById('skl-nip-kepala').innerText = globalProfil.nip_kepala || '-';
@@ -1834,12 +1884,12 @@
             const prevBorder = sumber.style.border;
             const prevShadow = sumber.style.boxShadow;
             try {
-                sumber.style.padding = '4mm 6mm';
+                sumber.style.padding = '3mm 4mm';
                 sumber.style.maxWidth = '190mm';
                 sumber.style.border = 'none';
                 sumber.style.boxShadow = 'none';
                 await window.html2pdf().set({
-                    margin: [8, 10, 8, 10],
+                    margin: [7, 10, 7, 10],
                     filename: `SKL_${siswa.nisn}_${siswa.nama_siswa || 'Siswa'}.pdf`,
                     image: { type: 'jpeg', quality: 0.96 },
                     html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
@@ -2126,8 +2176,8 @@
 
         function downloadTemplateSiswa() {
             const ws = XLSX.utils.json_to_sheet([{
-                nisn: '0081234567', nis: '12001', nama_siswa: 'Ahmad Fauzi', tempat_lahir: 'Mataram',
-                tanggal_lahir: '12 Mei 2008', nama_ortu: 'H. Zainudin', kelas: 'XII IPA 1', status_lulus: 'LULUS'
+                nisn: '0093883441', nis: '-', nama_siswa: 'ALPAN GIPARI', tempat_lahir: 'TONTONG SUIT',
+                tanggal_lahir: '15-06-2009', nama_ortu: 'AMAQ SOHRAINI', kelas: 'XII/IPA', status_lulus: 'TIDAK LULUS'
             }]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Siswa');
@@ -2356,9 +2406,9 @@
 
         function downloadTemplateNilai() {
             const baris = {};
-            baris.nisn = '0081234567';
-            baris.nama_siswa = 'Ahmad Fauzi';
-            globalMapel.forEach(m => { baris[m.kode_mapel] = 85; });
+            baris.nisn = '0093883441';
+            baris.nama_siswa = 'ALPAN GIPARI';
+            globalMapel.forEach(m => { baris[m.kode_mapel] = 75; });
             baris.status_lulus = 'LULUS';
             const ws = XLSX.utils.json_to_sheet([baris]);
             const wb = XLSX.utils.book_new();
@@ -2487,7 +2537,7 @@
         }
 
         function downloadTemplateGuru() {
-            const ws = XLSX.utils.json_to_sheet([{ nip: '198501012010011001', nama_guru: 'Hj. Maryam, S.Pd', jabatan: 'Guru Mapel', mapel_diampu: 'Matematika' }]);
+            const ws = XLSX.utils.json_to_sheet([{ nip: '-', nama_guru: 'ROHENDI. S.Kom', jabatan: 'Kepala Madrasah', mapel_diampu: '' }]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Guru');
             XLSX.writeFile(wb, 'Template_Guru.xlsx');
