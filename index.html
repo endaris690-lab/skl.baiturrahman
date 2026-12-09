@@ -528,12 +528,12 @@
                         </form>
                     </div>
 
-                    <!-- TAB 2: DATA SISWA (HANYA BIODATA & STATUS KELULUSAN) -->
+                    <!-- TAB 2: DATA SISWA (BIODATA LENGKAP & STATUS KELULUSAN) -->
                     <div id="tab-siswa" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b pb-3">
                             <div>
                                 <h3 class="font-bold text-lg text-emerald-800">Manajemen Data Siswa (Biodata Lengkap)</h3>
-                                <p class="text-xs text-slate-500">Dilengkapi NISN, NIS, Nama, Tempat Lahir, Tanggal Lahir, Nama Orang Tua, dan Kelas. Pengelolaan nilai ada di menu <strong>Input Nilai</strong>.</p>
+                                <p class="text-xs text-slate-500">Dilengkapi NISN, NIS, Nama, Tempat Lahir, Tanggal Lahir, Nama Orang Tua, dan Kelas. Status otomatis menyesuaikan KKM (70) namun tetap mendukung pilihan <strong>LULUS</strong>, <strong>TIDAK LULUS</strong>, dan <strong>DITUNDA</strong>.</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="hapusTerpilih('siswa', '.chk-siswa', loadDataSiswa)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
@@ -585,14 +585,17 @@
                         </div>
                     </div>
 
-                    <!-- TAB 3: INPUT NILAI (SEMUA MAPEL, RATA-RATA, STATUS LULUS/TUNTAS, PREDIKAT, PERINGKAT) -->
+                    <!-- TAB 3: INPUT NILAI (SEMUA MAPEL, RATA-RATA, STATUS LULUS/TUNTAS, PREDIKAT, PERINGKAT & DOWNLOAD NILAI) -->
                     <div id="tab-nilai" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-sm border space-y-5">
                         <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3">
                             <div>
                                 <h3 class="font-bold text-lg text-indigo-900">Input Nilai Semua Mata Pelajaran, Rata-Rata, Predikat &amp; Peringkat</h3>
-                                <p class="text-xs text-slate-500">KKM: <strong>70</strong> | Predikat: <strong>A</strong> (≥90), <strong>B</strong> (80–89.99), <strong>C</strong> (70–79.99), <strong>D</strong> (&lt;70) | Peringkat otomatis dari rata-rata tertinggi.</p>
+                                <p class="text-xs text-slate-500">KKM: <strong>70</strong> (status otomatis LULUS jika ≥70 atau TIDAK LULUS jika &lt;70, tetap mendukung pilihan <strong>LULUS</strong>, <strong>TIDAK LULUS</strong>, dan <strong>DITUNDA</strong>) | Predikat: <strong>A</strong> (≥90), <strong>B</strong> (80–89.99), <strong>C</strong> (70–79.99), <strong>D</strong> (&lt;70).</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="downloadNilaiTerinput()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+                                    <i class="fas fa-file-excel mr-1"></i> Download Nilai (.xlsx)
+                                </button>
                                 <button type="button" onclick="downloadTemplateNilai()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                                     <i class="fas fa-download mr-1"></i> Template Excel Nilai
                                 </button>
@@ -848,12 +851,13 @@
                         <input type="text" id="form-siswa-kelas" placeholder="Contoh: XII IPA 1" class="w-full border rounded-lg px-3 py-2 text-sm">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold mb-1">Status Kelulusan</label>
-                        <select id="form-siswa-status" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold">
+                        <label class="block text-xs font-semibold mb-1">Status Kelulusan (LULUS / TIDAK LULUS / DITUNDA)</label>
+                        <select id="form-siswa-status" onchange="tandaiStatusManualSiswa()" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold bg-white">
                             <option value="LULUS">LULUS</option>
                             <option value="TIDAK LULUS">TIDAK LULUS</option>
                             <option value="DITUNDA">DITUNDA</option>
                         </select>
+                        <p id="catatan-status-siswa" class="text-[11px] text-slate-500 mt-1">Otomatis mengikuti KKM 70 jika memiliki nilai, atau pilih manual (LULUS / TIDAK LULUS / DITUNDA).</p>
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t">
@@ -881,12 +885,13 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold mb-1">Status Kelulusan</label>
-                        <select id="nilai-siswa-status" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold bg-white">
+                        <label class="block text-xs font-semibold mb-1">Status Kelulusan (LULUS / TIDAK LULUS / DITUNDA)</label>
+                        <select id="nilai-siswa-status" onchange="tandaiStatusManualNilai()" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold bg-white">
                             <option value="LULUS">LULUS</option>
                             <option value="TIDAK LULUS">TIDAK LULUS</option>
                             <option value="DITUNDA">DITUNDA</option>
                         </select>
+                        <p id="catatan-status-nilai" class="text-[11px] text-slate-500 mt-1">Otomatis LULUS (≥70) atau TIDAK LULUS (&lt;70) saat nilai diubah, kecuali dipilih manual.</p>
                     </div>
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2 flex items-center justify-between">
                         <div>
@@ -1000,6 +1005,46 @@
         const STORAGE_BATAS_WAKTU_KEY = 'batas_waktu_pengumuman_target';
         const STORAGE_AKTIVITAS_KEY = 'aktivitas_kelulusan_siswa_v1';
         const KKM_BATAS = 70;
+
+        let statusNilaiOverrideManual = false;
+        let statusSiswaOverrideManual = false;
+
+        function normalisasiStatusKelulusan(rawStatus) {
+            const u = String(rawStatus || '').trim().toUpperCase();
+            if (u === 'LULUS' || u === 'TIDAK LULUS' || u === 'DITUNDA') {
+                return u;
+            }
+            return 'LULUS';
+        }
+
+        function tentukanStatusOtomatisKKM(rataRata, jumlahNilai, statusSaatIni = 'LULUS', pertahankanDitunda = true) {
+            const normSaatIni = normalisasiStatusKelulusan(statusSaatIni);
+            if (pertahankanDitunda && normSaatIni === 'DITUNDA') {
+                return 'DITUNDA';
+            }
+            if (!jumlahNilai || jumlahNilai <= 0) {
+                return normSaatIni;
+            }
+            return Number(rataRata) >= KKM_BATAS ? 'LULUS' : 'TIDAK LULUS';
+        }
+
+        function tandaiStatusManualNilai() {
+            statusNilaiOverrideManual = true;
+            const sel = document.getElementById('nilai-siswa-status');
+            const ket = document.getElementById('catatan-status-nilai');
+            if (sel && ket) {
+                ket.textContent = `Status diatur manual: ${sel.value} (pilihan LULUS / TIDAK LULUS / DITUNDA dipertahankan).`;
+            }
+        }
+
+        function tandaiStatusManualSiswa() {
+            statusSiswaOverrideManual = true;
+            const sel = document.getElementById('form-siswa-status');
+            const ket = document.getElementById('catatan-status-siswa');
+            if (sel && ket) {
+                ket.textContent = `Status diatur manual: ${sel.value} (pilihan LULUS / TIDAK LULUS / DITUNDA dipertahankan).`;
+            }
+        }
 
         let timerToastPermukaan = null;
         function tampilToastPermukaan(pesan, durasiMs = 2200) {
@@ -2599,6 +2644,73 @@
             }));
         }
 
+        function ambilDaftarNilaiTersaring() {
+            const q = String(document.getElementById('filter-nilai-cari')?.value || '').trim().toLowerCase();
+            const kelasFilter = String(document.getElementById('filter-nilai-kelas')?.value || '').trim();
+            const statusFilter = String(document.getElementById('filter-nilai-status')?.value || '').trim().toUpperCase();
+
+            const siswaBerperingkat = hitungPeringkatSiswa(globalSiswa);
+
+            return siswaBerperingkat.filter(s => {
+                const nama = String(s.nama_siswa || '').toLowerCase();
+                const nisn = String(s.nisn || '').toLowerCase();
+                const kelas = String(s.kelas || '').trim();
+                const status = String(s.status_lulus || '').trim().toUpperCase();
+
+                const cocokStatus = !statusFilter
+                    || status === statusFilter
+                    || (statusFilter === 'LULUS' && s._tuntas)
+                    || (statusFilter === 'TIDAK LULUS' && !s._tuntas);
+
+                return (!q || nama.includes(q) || nisn.includes(q))
+                    && (!kelasFilter || kelas === kelasFilter)
+                    && cocokStatus;
+            });
+        }
+
+        function downloadNilaiTerinput() {
+            if (!window.XLSX || typeof window.XLSX.utils?.json_to_sheet !== 'function') {
+                alert('Pustaka Excel (XLSX) belum termuat.');
+                return;
+            }
+
+            const rowsData = ambilDaftarNilaiTersaring();
+            if (rowsData.length === 0) {
+                alert('Tidak ada data nilai untuk diunduh.');
+                return;
+            }
+
+            const rowsExport = rowsData.map((s, idx) => {
+                const nilaiObj = s.nilai_mapel || {};
+                const row = {
+                    No: idx + 1,
+                    Peringkat: s.peringkat,
+                    NISN: s.nisn,
+                    NIS: s.nis || '-',
+                    'Nama Siswa': s.nama_siswa || '-',
+                    Kelas: s.kelas || '-'
+                };
+
+                globalMapel.forEach(m => {
+                    const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
+                    row[`${m.kode_mapel} (${m.nama_mapel})`] = !isNaN(parsed) ? parsed : '';
+                });
+
+                row['Rata-Rata'] = Number(s._rataNum.toFixed(2));
+                row['Predikat'] = s._predikat;
+                row['Ketuntasan KKM (70)'] = s._tuntas ? 'TUNTAS' : 'TIDAK TUNTAS';
+                row['Status Kelulusan'] = normalisasiStatusKelulusan(s.status_lulus);
+                return row;
+            });
+
+            const ws = window.XLSX.utils.json_to_sheet(rowsExport);
+            const wb = window.XLSX.utils.book_new();
+            window.XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Nilai');
+            const tanggalTag = new Date().toISOString().slice(0, 10);
+            window.XLSX.writeFile(wb, `Rekap_Nilai_Siswa_${tanggalTag}.xlsx`);
+            tampilToastPermukaan('File nilai berhasil diunduh');
+        }
+
         function updateKartuRingkasanSiswa(daftarSiswa) {
             const total = daftarSiswa.length;
             let tuntas = 0;
@@ -2687,10 +2799,14 @@
             }
 
             tbody.innerHTML = filtered.map(s => {
-                const isLulus = String(s.status_lulus || '').trim().toUpperCase() === 'LULUS';
+                const statusNorm = normalisasiStatusKelulusan(s.status_lulus);
+                const isLulus = statusNorm === 'LULUS';
+                const isDitunda = statusNorm === 'DITUNDA';
                 const badgeClass = isLulus
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                    : 'bg-red-100 text-red-800 border border-red-200';
+                    : (isDitunda
+                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                        : 'bg-red-100 text-red-800 border border-red-200');
 
                 return `
                 <tr>
@@ -2702,7 +2818,7 @@
                     <td class="p-2.5 border text-xs">${s.nama_ortu || '-'}</td>
                     <td class="p-2.5 border text-xs">${s.kelas || '-'}</td>
                     <td class="p-2.5 border text-center">
-                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeClass}">${s.status_lulus || '-'}</span>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeClass}">${statusNorm}</span>
                     </td>
                     <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
                         <button type="button" onclick="editSiswaById('${s.id}')" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
@@ -2726,28 +2842,7 @@
             const tbody = document.getElementById('tbody-input-nilai');
             if (!thead || !tbody) return;
 
-            const q = String(document.getElementById('filter-nilai-cari')?.value || '').trim().toLowerCase();
-            const kelasFilter = String(document.getElementById('filter-nilai-kelas')?.value || '').trim();
-            const statusFilter = String(document.getElementById('filter-nilai-status')?.value || '').trim().toUpperCase();
-
-            const siswaBerperingkat = hitungPeringkatSiswa(globalSiswa);
-
-            const filtered = siswaBerperingkat.filter(s => {
-                const nama = String(s.nama_siswa || '').toLowerCase();
-                const nisn = String(s.nisn || '').toLowerCase();
-                const kelas = String(s.kelas || '').trim();
-                const status = String(s.status_lulus || '').trim().toUpperCase();
-
-                const cocokStatus = !statusFilter
-                    || status === statusFilter
-                    || (statusFilter === 'LULUS' && s._tuntas)
-                    || (statusFilter === 'TIDAK LULUS' && !s._tuntas);
-
-                return (!q || nama.includes(q) || nisn.includes(q))
-                    && (!kelasFilter || kelas === kelasFilter)
-                    && cocokStatus;
-            });
-
+            const filtered = ambilDaftarNilaiTersaring();
             updateKartuRingkasanSiswa(filtered);
 
             const info = document.getElementById('info-jumlah-nilai');
@@ -2790,11 +2885,15 @@
                     return `<td class="p-2 border text-center font-mono ${warna}">${tampil}</td>`;
                 }).join('');
 
-                const isLulus = String(s.status_lulus || '').trim().toUpperCase() === 'LULUS';
+                const statusNorm = normalisasiStatusKelulusan(s.status_lulus);
+                const isLulus = statusNorm === 'LULUS';
+                const isDitunda = statusNorm === 'DITUNDA';
                 const isTuntas = Boolean(s._tuntas);
                 const statusBadge = isLulus
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                    : 'bg-red-100 text-red-800 border border-red-200';
+                    : (isDitunda
+                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                        : 'bg-red-100 text-red-800 border border-red-200');
                 const ketuntasanLabel = isTuntas ? `TUNTAS (≥${KKM_BATAS})` : `TIDAK TUNTAS (<${KKM_BATAS})`;
                 const rankClass = s.peringkat === 1
                     ? 'bg-amber-100 text-amber-950 border border-amber-300 font-extrabold'
@@ -2824,7 +2923,7 @@
                         </td>
                         <td class="p-2 border text-center bg-indigo-50/40">
                             <div class="flex flex-col items-center gap-0.5">
-                                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${statusBadge}">${s.status_lulus || '-'}</span>
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${statusBadge}">${statusNorm}</span>
                                 <span class="text-[10px] font-semibold ${isTuntas ? 'text-emerald-700' : 'text-red-700'}">${ketuntasanLabel}</span>
                             </div>
                         </td>
@@ -2858,6 +2957,8 @@
             const rataEl = document.getElementById('preview-rata-nilai');
             const predikatEl = document.getElementById('preview-predikat-nilai');
             const ketEl = document.getElementById('preview-ketuntasan-nilai');
+            const statusSelect = document.getElementById('nilai-siswa-status');
+            const ketStatus = document.getElementById('catatan-status-nilai');
 
             if (rataEl) rataEl.textContent = rata.toFixed(2);
             if (predikatEl) predikatEl.textContent = predikat;
@@ -2866,16 +2967,27 @@
                     ? 'Belum ada nilai diinput'
                     : `${tuntas ? 'Tuntas (≥ KKM 70)' : 'Belum Tuntas (< KKM 70)'} • ${deskripsiPredikat(predikat)}`;
             }
+
+            if (statusSelect && !statusNilaiOverrideManual && count > 0) {
+                const otomatis = tentukanStatusOtomatisKKM(rata, count, statusSelect.value, false);
+                statusSelect.value = otomatis;
+                if (ketStatus) {
+                    ketStatus.textContent = `Status otomatis KKM 70: ${otomatis} (dapat diubah manual ke LULUS / TIDAK LULUS / DITUNDA).`;
+                }
+            }
         }
 
         function bukaModalInputNilaiSiswa(nisn) {
             const s = globalSiswa.find(item => String(item.nisn).trim() === String(nisn).trim());
             if (!s) return;
 
+            const statusAwal = normalisasiStatusKelulusan(s.status_lulus);
+            statusNilaiOverrideManual = statusAwal === 'DITUNDA';
+
             document.getElementById('nilai-siswa-nisn').value = s.nisn;
             document.getElementById('nilai-siswa-nama').value = s.nama_siswa || '';
             document.getElementById('nilai-siswa-kelas').value = s.kelas || '';
-            document.getElementById('nilai-siswa-status').value = s.status_lulus || 'LULUS';
+            document.getElementById('nilai-siswa-status').value = statusAwal;
             document.getElementById('modal-nilai-identitas-siswa').textContent =
                 `${s.nama_siswa || '-'} • NISN: ${s.nisn} • Kelas: ${s.kelas || '-'}`;
 
@@ -2899,6 +3011,12 @@
             }
 
             perbaruiPratinjauModalNilai();
+            const ketStatus = document.getElementById('catatan-status-nilai');
+            if (ketStatus) {
+                ketStatus.textContent = statusAwal === 'DITUNDA'
+                    ? 'Status saat ini DITUNDA (dipertahankan; ubah nilai atau pilih manual bila perlu).'
+                    : 'Otomatis LULUS (≥70) atau TIDAK LULUS (<70) saat nilai diubah, kecuali dipilih manual.';
+            }
             bukaModal('modal-input-nilai-siswa');
         }
 
@@ -2929,7 +3047,10 @@
             });
 
             const rata_rata = count > 0 ? Number((total / count).toFixed(2)) : 0;
-            const status_lulus = document.getElementById('nilai-siswa-status').value;
+            const statusDipilih = normalisasiStatusKelulusan(document.getElementById('nilai-siswa-status').value);
+            const status_lulus = statusNilaiOverrideManual
+                ? statusDipilih
+                : tentukanStatusOtomatisKKM(rata_rata, count, statusDipilih, false);
 
             const { error } = await db.from('siswa')
                 .update({ nilai_mapel, rata_rata, status_lulus })
@@ -2998,9 +3119,10 @@
                     });
 
                     const rata_rata = count > 0 ? Number((total / count).toFixed(2)) : 0;
-                    const status_lulus = r.status_lulus
-                        ? String(r.status_lulus).trim().toUpperCase()
-                        : (lama?.status_lulus || 'LULUS');
+                    const statusKolom = String(r.status_lulus || '').trim().toUpperCase();
+                    const status_lulus = statusKolom === 'DITUNDA'
+                        ? 'DITUNDA'
+                        : tentukanStatusOtomatisKKM(rata_rata, count, statusKolom || lama?.status_lulus || 'LULUS', false);
 
                     if (lama) {
                         const { error } = await db.from('siswa')
@@ -3049,6 +3171,9 @@
         }
 
         function bukaModalTambahSiswa(siswa = null) {
+            const statusAwal = normalisasiStatusKelulusan(siswa?.status_lulus);
+            statusSiswaOverrideManual = statusAwal === 'DITUNDA';
+
             document.getElementById('form-siswa-nisn').value = siswa?.nisn || '';
             document.getElementById('form-siswa-nis').value = siswa?.nis || '';
             document.getElementById('form-siswa-nama').value = siswa?.nama_siswa || '';
@@ -3056,7 +3181,12 @@
             document.getElementById('form-siswa-tgl').value = siswa?.tanggal_lahir || '';
             document.getElementById('form-siswa-ortu').value = siswa?.nama_ortu || '';
             document.getElementById('form-siswa-kelas').value = siswa?.kelas || '';
-            document.getElementById('form-siswa-status').value = siswa?.status_lulus || 'LULUS';
+            document.getElementById('form-siswa-status').value = statusAwal;
+
+            const ket = document.getElementById('catatan-status-siswa');
+            if (ket) {
+                ket.textContent = 'Otomatis mengikuti KKM 70 jika memiliki nilai, atau pilih manual (LULUS / TIDAK LULUS / DITUNDA).';
+            }
             bukaModal('modal-tambah-siswa');
         }
 
@@ -3066,6 +3196,26 @@
 
             const nisn = document.getElementById('form-siswa-nisn').value.trim();
             const existing = globalSiswa.find(item => String(item.nisn).trim() === nisn);
+            const nilaiMapelLama = existing?.nilai_mapel || {};
+
+            let totalNilai = 0;
+            let jumlahMapelNilai = 0;
+            Object.values(nilaiMapelLama).forEach(v => {
+                const num = bersihkanNilaiAngka(v);
+                if (!isNaN(num)) {
+                    totalNilai += num;
+                    jumlahMapelNilai++;
+                }
+            });
+
+            const rataLama = jumlahMapelNilai > 0
+                ? Number((totalNilai / jumlahMapelNilai).toFixed(2))
+                : (parseFloat(existing?.rata_rata) || 0);
+
+            const statusDipilih = normalisasiStatusKelulusan(document.getElementById('form-siswa-status').value);
+            const statusFinal = statusSiswaOverrideManual
+                ? statusDipilih
+                : tentukanStatusOtomatisKKM(rataLama, jumlahMapelNilai, statusDipilih, false);
 
             const payload = {
                 nisn,
@@ -3075,9 +3225,9 @@
                 tanggal_lahir: document.getElementById('form-siswa-tgl').value.trim(),
                 nama_ortu: document.getElementById('form-siswa-ortu').value.trim(),
                 kelas: document.getElementById('form-siswa-kelas').value.trim(),
-                status_lulus: document.getElementById('form-siswa-status').value,
-                nilai_mapel: existing?.nilai_mapel || {},
-                rata_rata: existing?.rata_rata ?? 0
+                status_lulus: statusFinal,
+                nilai_mapel: nilaiMapelLama,
+                rata_rata: rataLama
             };
 
             const { error } = await db.from('siswa').upsert(payload, { onConflict: 'nisn' });
@@ -3118,6 +3268,22 @@
                 const payload = rows.map(r => {
                     const nisn = String(r.nisn).trim();
                     const lama = mapSiswa.get(nisn);
+                    const nilaiLama = lama?.nilai_mapel || {};
+                    let total = 0;
+                    let count = 0;
+                    Object.values(nilaiLama).forEach(v => {
+                        const num = bersihkanNilaiAngka(v);
+                        if (!isNaN(num)) {
+                            total += num;
+                            count++;
+                        }
+                    });
+                    const rataLama = count > 0 ? Number((total / count).toFixed(2)) : (parseFloat(lama?.rata_rata) || 0);
+                    const statusRaw = String(r.status_lulus || lama?.status_lulus || 'LULUS').trim().toUpperCase();
+                    const statusFinal = statusRaw === 'DITUNDA'
+                        ? 'DITUNDA'
+                        : tentukanStatusOtomatisKKM(rataLama, count, statusRaw, false);
+
                     return {
                         nisn,
                         nis: String(r.nis || '').trim(),
@@ -3126,9 +3292,9 @@
                         tanggal_lahir: String(r.tanggal_lahir || '').trim(),
                         nama_ortu: String(r.nama_ortu || '').trim(),
                         kelas: String(r.kelas || '').trim(),
-                        status_lulus: String(r.status_lulus || 'LULUS').trim().toUpperCase(),
-                        nilai_mapel: lama?.nilai_mapel || {},
-                        rata_rata: lama?.rata_rata ?? 0
+                        status_lulus: statusFinal,
+                        nilai_mapel: nilaiLama,
+                        rata_rata: rataLama
                     };
                 }).filter(item => item.nisn && item.nama_siswa);
 
