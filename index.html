@@ -168,15 +168,24 @@
     <!-- NAVBAR -->
     <nav class="bg-emerald-900 text-white shadow-lg sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex items-center gap-3">
-                    <img id="nav-logo" src="https://placehold.co/40x40/ffffff/065f46?text=LOGO" alt="Logo" class="h-10 w-10 rounded-full bg-white p-0.5 object-contain">
-                    <div>
-                        <span id="nav-nama-madrasah" class="font-bold text-base sm:text-lg tracking-wide block leading-tight">SISTEM KELULUSAN</span>
-                        <span class="text-[11px] text-emerald-200 block">Pengumuman &amp; Surat Keterangan Lulus</span>
+            <div class="flex justify-between h-16 items-center gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="nav-logo" src="https://placehold.co/40x40/ffffff/065f46?text=LOGO" alt="Logo" class="h-10 w-10 rounded-full bg-white p-0.5 object-contain shrink-0">
+                    <div class="min-w-0">
+                        <span id="nav-nama-madrasah" class="font-bold text-base sm:text-lg tracking-wide block leading-tight truncate">SISTEM KELULUSAN</span>
+                        <span class="text-[11px] text-emerald-200 block truncate">Pengumuman &amp; Surat Keterangan Lulus</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
+                    <div id="nav-admin-info" class="hidden sm:flex items-center gap-2 bg-emerald-800/90 border border-emerald-700/80 text-emerald-50 text-xs px-3 py-1.5 rounded-lg">
+                        <i class="fas fa-user-shield text-emerald-300"></i>
+                        <span class="text-emerald-200">Admin:</span>
+                        <span id="admin-active-name" class="font-semibold text-white"></span>
+                    </div>
+                    <button type="button" id="btn-nav-segarkan" onclick="refreshSemuaDataAdmin()" title="Segarkan Data" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm px-3 py-2 rounded-lg font-medium flex items-center gap-1.5 transition cursor-pointer">
+                        <i id="icon-segarkan" class="fas fa-rotate"></i>
+                        <span class="hidden sm:inline">Segarkan</span>
+                    </button>
                     <button type="button" id="btn-nav-admin-login" onclick="bukaModal('modal-login-admin')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg font-medium flex items-center gap-2 transition cursor-pointer">
                         <i class="fas fa-user-shield"></i> <span>Login Admin</span>
                     </button>
@@ -379,7 +388,7 @@
                         <img id="aside-logo-madrasah" src="https://placehold.co/48x48/ffffff/065f46?text=LOGO" alt="Logo Madrasah" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-emerald-200">
                         <div class="min-w-0">
                             <p id="aside-nama-madrasah" class="font-bold text-sm leading-snug uppercase truncate text-emerald-950">MADRASAH</p>
-                            <p class="text-[11px] text-emerald-800 truncate">Admin: <span id="admin-active-name" class="font-semibold text-emerald-950"></span></p>
+                            <p class="text-[11px] text-emerald-800 truncate">TP: <span id="aside-tahun-pelajaran" class="font-semibold text-emerald-950">2026/2027</span></p>
                         </div>
                     </div>
 
@@ -1713,6 +1722,48 @@
             await loadAktivitasSiswa();
         }
 
+        async function refreshSemuaDataAdmin() {
+            const icon = document.getElementById('icon-segarkan');
+            if (icon) icon.classList.add('fa-spin');
+            try {
+                renderCountdownSiswa();
+                if (!supabaseSiap) {
+                    renderDashboardUtama();
+                    renderTabelSiswa();
+                    renderTabelInputNilai();
+                    tampilToastPermukaan('Tampilan berhasil disegarkan');
+                    return;
+                }
+
+                await loadProfilMadrasah();
+                await loadDataMapel();
+                await loadDataSiswa();
+                await loadAktivitasSiswa();
+
+                const isAdminView = !document.getElementById('view-admin')?.classList.contains('hidden');
+                if (isAdminView) {
+                    await loadDataGuru();
+                    await loadDataAdmins();
+                }
+
+                const siswaSession = sessionStorage.getItem('siswa_session');
+                const isSiswaHasil = !document.getElementById('view-siswa-hasil')?.classList.contains('hidden');
+                if (siswaSession && isSiswaHasil) {
+                    const parsedSiswa = JSON.parse(siswaSession);
+                    const terbaru = globalSiswa.find(s => String(s.nisn).trim() === String(parsedSiswa.nisn).trim()) || parsedSiswa;
+                    sessionStorage.setItem('siswa_session', JSON.stringify(terbaru));
+                    await tampilkanHasilSiswa(terbaru);
+                }
+
+                tampilToastPermukaan('Data berhasil disegarkan');
+            } catch (err) {
+                console.error('Gagal menyegarkan data:', err);
+                alert('Gagal menyegarkan data: ' + (err?.message || err));
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
         function pad2(num) {
             return String(Math.max(0, num)).padStart(2, '0');
         }
@@ -1882,6 +1933,8 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             isiOpsiTahunPelajaran('2026/2027');
+            const asideTp = document.getElementById('aside-tahun-pelajaran');
+            if (asideTp) asideTp.innerText = '2026/2027';
 
             const savedWaktu = ambilTargetPengumuman();
             const inputWaktu = document.getElementById('edit-waktu-pengumuman');
@@ -1923,6 +1976,7 @@
         function logoutAdmin() {
             sessionStorage.removeItem('admin_session');
             document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('nav-admin-info').classList.add('hidden');
             document.getElementById('btn-nav-admin-login').classList.remove('hidden');
             document.getElementById('view-siswa-login').classList.remove('hidden');
             renderCountdownSiswa();
@@ -1934,6 +1988,7 @@
             if (error || !data) return;
 
             globalProfil = data;
+            const tpAktif = data.tahun_pelajaran || '2026/2027';
             const logoSrc = data.logo_url || 'https://placehold.co/80x80/ffffff/065f46?text=LOGO';
             document.getElementById('nav-logo').src = logoSrc;
             document.getElementById('hero-logo').src = logoSrc;
@@ -1943,10 +1998,11 @@
             document.getElementById('nav-nama-madrasah').innerText = data.nama_madrasah || 'SISTEM KELULUSAN';
             document.getElementById('hero-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
             document.getElementById('aside-nama-madrasah').innerText = data.nama_madrasah || 'MADRASAH';
+            document.getElementById('aside-tahun-pelajaran').innerText = tpAktif;
             document.getElementById('hero-tahun').innerText = `Pengumuman Kelulusan Tahun Pelajaran ${data.tahun_pelajaran || ''}`;
 
             document.getElementById('edit-nama-madrasah').value = data.nama_madrasah || '';
-            isiOpsiTahunPelajaran(data.tahun_pelajaran || '2026/2027');
+            isiOpsiTahunPelajaran(tpAktif);
             document.getElementById('edit-nsm').value = data.nsm || '';
             document.getElementById('edit-npsn').value = data.npsn || '';
             document.getElementById('edit-alamat').value = data.alamat || '';
@@ -2535,6 +2591,7 @@
             document.getElementById('view-siswa-hasil').classList.add('hidden');
             document.getElementById('view-admin').classList.remove('hidden');
             document.getElementById('btn-nav-admin-login').classList.add('hidden');
+            document.getElementById('nav-admin-info').classList.remove('hidden');
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
 
             await loadProfilMadrasah();
@@ -2569,8 +2626,8 @@
                     <td class="p-2.5 border text-xs font-medium text-emerald-800">${m.kelompok || 'Wajib A'}</td>
                     <td class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
                     <td class="p-2.5 border text-center space-x-2">
-                        <button type="button" onclick="bukaModalEditMapel('${m.id}')" class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
-                        <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
+                        <button type="button" onclick="bukaModalEditMapel('${m.id}')" title="Edit" aria-label="Edit" class="text-blue-600 hover:text-blue-800 p-1 rounded cursor-pointer"><i class="fas fa-pen-to-square"></i></button>
+                        <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" title="Hapus" aria-label="Hapus" class="text-red-600 hover:text-red-800 p-1 rounded cursor-pointer"><i class="fas fa-trash-alt"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -2929,9 +2986,9 @@
                         <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeClass}">${statusNorm}</span>
                     </td>
                     <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
-                        <button type="button" onclick="editSiswaById('${s.id}')" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
-                        <button type="button" onclick="bukaModalInputNilaiSiswa('${s.nisn}')" class="text-indigo-700 hover:underline text-xs font-semibold cursor-pointer">Nilai</button>
-                        <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
+                        <button type="button" onclick="editSiswaById('${s.id}')" title="Edit" aria-label="Edit" class="text-blue-600 hover:text-blue-800 p-1 rounded cursor-pointer"><i class="fas fa-pen-to-square"></i></button>
+                        <button type="button" onclick="bukaModalInputNilaiSiswa('${s.nisn}')" title="Input Nilai" aria-label="Input Nilai" class="text-indigo-700 hover:text-indigo-900 p-1 rounded cursor-pointer"><i class="fas fa-clipboard-list"></i></button>
+                        <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" title="Hapus" aria-label="Hapus" class="text-red-600 hover:text-red-800 p-1 rounded cursor-pointer"><i class="fas fa-trash-alt"></i></button>
                     </td>
                 </tr>
             `;
@@ -3431,8 +3488,8 @@
                     <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
                     <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
                     <td class="p-2.5 border text-center space-x-2">
-                        <button type="button" onclick="bukaModalTambahGuru('${g.id}')" class="text-blue-600 hover:underline text-xs cursor-pointer">Edit</button>
-                        <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>
+                        <button type="button" onclick="bukaModalTambahGuru('${g.id}')" title="Edit" aria-label="Edit" class="text-blue-600 hover:text-blue-800 p-1 rounded cursor-pointer"><i class="fas fa-pen-to-square"></i></button>
+                        <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" title="Hapus" aria-label="Hapus" class="text-red-600 hover:text-red-800 p-1 rounded cursor-pointer"><i class="fas fa-trash-alt"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -3537,7 +3594,7 @@
                     <td class="p-2.5 border text-xs text-emerald-700">Aktif</td>
                     <td class="p-2.5 border text-center">
                         ${globalAdmins.length > 1
-                            ? `<button type="button" onclick="hapusData('admins', '${a.id}', loadDataAdmins)" class="text-red-600 hover:underline text-xs cursor-pointer">Hapus</button>`
+                            ? `<button type="button" onclick="hapusData('admins', '${a.id}', loadDataAdmins)" title="Hapus" aria-label="Hapus" class="text-red-600 hover:text-red-800 p-1 rounded cursor-pointer"><i class="fas fa-trash-alt"></i></button>`
                             : `<span class="text-xs text-slate-400">Admin Utama</span>`}
                     </td>
                 </tr>
