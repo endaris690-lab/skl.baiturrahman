@@ -376,22 +376,26 @@
                 </div>
             </div>
 
-            <!-- Kolom Kanan: Panel Login Admin & Login Siswa Terpisah (Nuansa Hijau) -->
-            <div class="lg:col-span-5 xl:col-span-4 panel-login-hijau flex flex-col justify-center p-6 sm:p-8">
-                <div class="max-w-md w-full mx-auto space-y-5 bg-white/85 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-950 leading-snug">
-                            Sistem Informasi Kelulusan
-                        </h2>
-                        <div id="panel-nama-madrasah" class="text-xs sm:text-sm font-extrabold uppercase text-emerald-800 mt-1 whitespace-nowrap truncate">
-                            MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
-                        </div>
-                        <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1">
-                            Pilih jalur akses sesuai peran Anda di bawah ini
-                        </p>
-                    </div>
+           <!-- Kolom Kanan: Panel Login Admin & Login Siswa Terpisah (Nuansa Hijau) -->
+<div class="lg:col-span-5 xl:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6">
+    <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
+        <div>
+            <!-- Judul Utama Satu Baris (Responsif & Tidak Turun Baris) -->
+            <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
+                Sistem Informasi Kelulusan
+            </h2>
 
-                    <!-- Switcher Mode Login: Login Admin vs Login Siswa (Keduanya Hijau) -->
+            <!-- Nama Madrasah Utuh Tanpa Terpotong Ellipsis -->
+            <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
+                MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
+            </div>
+
+            <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5">
+                Pilih jalur akses sesuai peran Anda di bawah ini
+            </p>
+        </div>
+
+        <!-- Switcher & Form Login tetap di bawahnya -->
                     <div class="grid grid-cols-2 gap-1.5 bg-emerald-100/80 p-1 rounded-xl border border-emerald-200 text-xs font-bold">
                         <button type="button" id="tab-mode-admin" onclick="gantiModeAksesAwal('admin')" class="py-2 px-3 rounded-lg bg-emerald-600 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
                             <i class="fas fa-user-shield"></i>
