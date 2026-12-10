@@ -14,28 +14,9 @@
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <style>
-        /* =========================================================
-           PENGATURAN WARNA KOLOM TERPILIH (BISA DISESUAIKAN)
-           ========================================================= */
-        :root {
-            --kolom-terpilih-bg: #d1fae5;
-            --kolom-terpilih-teks: #064e3b;
-            --kolom-hover-bg: #ecfdf5;
-        }
-
-        td[data-kol-klik="1"] {
-            cursor: pointer;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-
-        td[data-kol-klik="1"]:hover {
-            background-color: var(--kolom-hover-bg);
-        }
-
-        .kolom-terpilih {
-            background-color: var(--kolom-terpilih-bg) !important;
-            color: var(--kolom-terpilih-teks) !important;
-            font-weight: 600;
+        .sel-terpilih {
+            background-color: #d1fae5 !important;
+            color: #064e3b !important;
         }
 
         @media print {
@@ -451,10 +432,7 @@
                 <div id="tab-mapel" class="admin-panel hidden space-y-5">
                     <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h2 class="text-base font-extrabold text-slate-900">Data Mata Pelajaran</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
-                            </div>
+                            <h2 class="text-base font-extrabold text-slate-900">Data Mata Pelajaran</h2>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="downloadTemplateMapel()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
                                 <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
@@ -480,7 +458,7 @@
                         </form>
 
                         <div class="overflow-x-auto">
-                            <table id="tabel-mapel" class="w-full border-collapse text-xs">
+                            <table class="w-full border-collapse text-xs">
                                 <thead class="bg-emerald-50 text-emerald-950">
                                     <tr>
                                         <th class="p-2.5 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-mapel').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
@@ -501,10 +479,7 @@
                 <div id="tab-siswa" class="admin-panel hidden space-y-5">
                     <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h2 class="text-base font-extrabold text-slate-900">Data Siswa</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
-                            </div>
+                            <h2 class="text-base font-extrabold text-slate-900">Data Siswa</h2>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="bukaModalTambahSiswa()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">+ Tambah Siswa</button>
                                 <button type="button" onclick="downloadTemplateSiswa()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
@@ -527,7 +502,7 @@
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table id="tabel-siswa" class="w-full border-collapse text-xs">
+                            <table class="w-full border-collapse text-xs">
                                 <thead class="bg-emerald-50 text-emerald-950">
                                     <tr>
                                         <th class="p-2 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-siswa').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
@@ -551,10 +526,7 @@
                 <div id="tab-nilai" class="admin-panel hidden space-y-5">
                     <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h2 class="text-base font-extrabold text-slate-900">Input Nilai &amp; Rekap Kelulusan</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
-                            </div>
+                            <h2 class="text-base font-extrabold text-slate-900">Input Nilai &amp; Rekap Kelulusan</h2>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" id="btn-undo-hapus-nilai" onclick="undoHapusNilaiTerakhir()" disabled class="bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
                                     <i class="fas fa-rotate-left"></i> <span id="label-undo-hapus-nilai">Undo Hapus Nilai</span>
@@ -597,7 +569,7 @@
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table id="tabel-input-nilai" class="w-full border-collapse text-xs">
+                            <table class="w-full border-collapse text-xs">
                                 <thead id="thead-input-nilai" class="bg-emerald-50 text-emerald-950"></thead>
                                 <tbody id="tbody-input-nilai"></tbody>
                             </table>
@@ -609,10 +581,7 @@
                 <div id="tab-guru" class="admin-panel hidden space-y-5">
                     <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h2 class="text-base font-extrabold text-slate-900">Data Guru &amp; Tendik</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
-                            </div>
+                            <h2 class="text-base font-extrabold text-slate-900">Data Guru &amp; Tendik</h2>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">+ Tambah Guru</button>
                                 <button type="button" onclick="downloadTemplateGuru()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
@@ -624,7 +593,7 @@
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table id="tabel-guru" class="w-full border-collapse text-xs">
+                            <table class="w-full border-collapse text-xs">
                                 <thead class="bg-emerald-50 text-emerald-950">
                                     <tr>
                                         <th class="p-2.5 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-guru').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
@@ -869,7 +838,31 @@
         let chartLoginDownloadPengumuman = null;
         let bufferKetikanSegarkan = '';
         let timerBufferSegarkan = null;
-        const indeksKolomAktifPerTabel = new Map();
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, select, label')) return;
+            const td = e.target.closest('tbody td');
+            if (!td) return;
+            const tr = td.parentElement;
+            const tbody = tr?.parentElement;
+            if (!tr || !tbody) return;
+
+            const selList = Array.from(tr.children);
+            const idxKlik = selList.indexOf(td);
+            if (idxKlik < 0) return;
+
+            const sudahAktifDiBarisIni = td.classList.contains('sel-terpilih');
+            tbody.querySelectorAll('td.sel-terpilih').forEach(el => el.classList.remove('sel-terpilih'));
+
+            if (!sudahAktifDiBarisIni) {
+                for (let i = idxKlik; i < selList.length; i++) {
+                    const targetTd = selList[i];
+                    if (targetTd && targetTd.tagName === 'TD' && !targetTd.querySelector('input[type="checkbox"]')) {
+                        targetTd.classList.add('sel-terpilih');
+                    }
+                }
+            }
+        });
 
         const pluginLabelBatang = {
             id: 'pluginLabelBatang',
@@ -892,58 +885,6 @@
                 });
             }
         };
-
-        function tandaiSemuaBarisPadaKolom(tabelEl, indeksKolom) {
-            if (!tabelEl) return;
-            const kunci = tabelEl.id || tabelEl;
-            const aktifSebelumnya = indeksKolomAktifPerTabel.get(kunci);
-
-            tabelEl.querySelectorAll('tbody td.kolom-terpilih').forEach(sel => {
-                sel.classList.remove('kolom-terpilih');
-            });
-
-            if (aktifSebelumnya === indeksKolom) {
-                indeksKolomAktifPerTabel.delete(kunci);
-                return;
-            }
-
-            indeksKolomAktifPerTabel.set(kunci, indeksKolom);
-            tabelEl.querySelectorAll('tbody tr').forEach(tr => {
-                const sel = tr.children[indeksKolom];
-                if (sel && sel.tagName === 'TD' && sel.dataset.abaikanKolom !== '1') {
-                    sel.classList.add('kolom-terpilih');
-                }
-            });
-        }
-
-        function terapkanHighlightKolomAktif(tabelId) {
-            const tabelEl = document.getElementById(tabelId);
-            if (!tabelEl) return;
-            const kunci = tabelEl.id || tabelEl;
-            const indeksKolom = indeksKolomAktifPerTabel.get(kunci);
-            if (typeof indeksKolom !== 'number' || indeksKolom < 0) return;
-
-            tabelEl.querySelectorAll('tbody tr').forEach(tr => {
-                const sel = tr.children[indeksKolom];
-                if (sel && sel.tagName === 'TD' && sel.dataset.abaikanKolom !== '1') {
-                    sel.classList.add('kolom-terpilih');
-                }
-            });
-        }
-
-        function aktifkanKlikWarnaKolom(tabelId) {
-            const tabelEl = document.getElementById(tabelId);
-            if (!tabelEl || tabelEl.dataset.klikKolomTerpasang === '1') return;
-            tabelEl.dataset.klikKolomTerpasang = '1';
-
-            tabelEl.addEventListener('click', (e) => {
-                if (e.target.closest('button, a, input, select, label')) return;
-                const td = e.target.closest('tbody td');
-                if (!td || td.dataset.abaikanKolom === '1' || td.dataset.kolKlik !== '1') return;
-                const indeksKolom = Array.from(td.parentElement.children).indexOf(td);
-                tandaiSemuaBarisPadaKolom(tabelEl, indeksKolom);
-            });
-        }
 
         function gantiModeAksesAwal(mode) {
             const isSiswa = mode === 'siswa';
@@ -1917,11 +1858,6 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            aktifkanKlikWarnaKolom('tabel-mapel');
-            aktifkanKlikWarnaKolom('tabel-siswa');
-            aktifkanKlikWarnaKolom('tabel-input-nilai');
-            aktifkanKlikWarnaKolom('tabel-guru');
-
             terapkanProfilKeTampilan(PROFIL_DEFAULT);
             globalAktivitas = ambilAktivitasLokal();
             renderDashboardUtama();
@@ -2347,17 +2283,16 @@
                 ? `<tr><td colspan="6" class="p-4 border text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`
                 : globalMapel.map(m => `
                     <tr>
-                        <td class="p-2.5 border text-center" data-abaikan-kolom="1"><input type="checkbox" value="${m.id}" class="chk-mapel w-4 h-4 cursor-pointer"></td>
-                        <td data-kol-klik="1" class="p-2.5 border font-mono text-xs font-bold">${m.kode_mapel}</td>
-                        <td data-kol-klik="1" class="p-2.5 border">${m.nama_mapel}</td>
-                        <td data-kol-klik="1" class="p-2.5 border text-xs">${m.kelompok || 'Wajib A'}</td>
-                        <td data-kol-klik="1" class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
-                        <td class="p-2.5 border text-center space-x-2" data-abaikan-kolom="1">
+                        <td class="p-2.5 border text-center"><input type="checkbox" value="${m.id}" class="chk-mapel w-4 h-4 cursor-pointer"></td>
+                        <td class="p-2.5 border font-mono text-xs font-bold">${m.kode_mapel}</td>
+                        <td class="p-2.5 border">${m.nama_mapel}</td>
+                        <td class="p-2.5 border text-xs">${m.kelompok || 'Wajib A'}</td>
+                        <td class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
+                        <td class="p-2.5 border text-center space-x-2">
                             <button type="button" onclick="bukaModalEditMapel('${m.id}')" class="text-emerald-600 cursor-pointer" title="Edit"><i class="fas fa-pen-to-square"></i></button>
                             <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 cursor-pointer" title="Hapus"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
-            terapkanHighlightKolomAktif('tabel-mapel');
         }
 
         async function loadDataMapel() {
@@ -2535,21 +2470,20 @@
                 ? `<tr><td colspan="9" class="p-4 border text-center text-slate-400">Belum ada data siswa atau tidak ada yang sesuai.</td></tr>`
                 : filtered.map(s => `
                     <tr>
-                        <td class="p-1.5 border text-center" data-abaikan-kolom="1"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 cursor-pointer"></td>
-                        <td data-kol-klik="1" class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nisn || '-'}</td>
-                        <td data-kol-klik="1" class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nis || '-'}</td>
-                        <td data-kol-klik="1" class="p-1.5 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
-                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.tempat_lahir || '-'}</td>
-                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.tanggal_lahir || '-'}</td>
-                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.nama_ortu || '-'}</td>
-                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.kelas || '-'}</td>
-                        <td class="p-1.5 border text-center space-x-2 whitespace-nowrap" data-abaikan-kolom="1">
+                        <td class="p-1.5 border text-center"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 cursor-pointer"></td>
+                        <td class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nisn || '-'}</td>
+                        <td class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nis || '-'}</td>
+                        <td class="p-1.5 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
+                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.tempat_lahir || '-'}</td>
+                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.tanggal_lahir || '-'}</td>
+                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.nama_ortu || '-'}</td>
+                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.kelas || '-'}</td>
+                        <td class="p-1.5 border text-center space-x-2 whitespace-nowrap">
                             <button type="button" onclick="bukaPreviewSiswaSKL('${s.nisn}')" class="text-sky-600 hover:text-sky-800 cursor-pointer" title="Preview Data Siswa & SKL"><i class="fas fa-eye"></i></button>
                             <button type="button" onclick="bukaModalEditSiswa('${s.nisn}')" class="text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Edit Siswa"><i class="fas fa-pen-to-square"></i></button>
                             <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:text-red-800 cursor-pointer" title="Hapus Siswa"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
-            terapkanHighlightKolomAktif('tabel-siswa');
         }
 
         function bukaModalTambahSiswa() {
@@ -2788,7 +2722,7 @@
                         const parsed = bersihkanNilaiAngka(rawVal);
                         const tampil = !isNaN(parsed) ? parsed : '-';
                         const warna = !isNaN(parsed) ? kelasWarnaNilaiKKM(parsed, KKM_BATAS) : 'text-slate-400';
-                        return `<td data-kol-klik="1" class="p-2 border text-center ${warna}">${tampil}</td>`;
+                        return `<td class="p-2 border text-center ${warna}">${tampil}</td>`;
                     }).join('');
 
                     const { adaRata, rataNum, predikat, adaMapelTerisi } = hitungInfoNilaiSiswa(s);
@@ -2801,35 +2735,35 @@
                         : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : (statusNorm ? 'bg-red-100 text-red-800' : 'text-slate-400'));
 
                     const selStatus = statusNorm
-                        ? `<td data-kol-klik="1" class="p-2 border text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span></td>`
-                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
+                        ? `<td class="p-2 border text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span></td>`
+                        : `<td class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
 
                     const selRata = adaRata
-                        ? `<td data-kol-klik="1" class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${rataNum.toFixed(2)}</td>`
-                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400">-</td>`;
+                        ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${rataNum.toFixed(2)}</td>`
+                        : `<td class="p-2 border text-center text-slate-400">-</td>`;
 
                     const selPredikat = adaRata
-                        ? `<td data-kol-klik="1" class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${predikat}</td>`
-                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400">-</td>`;
+                        ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${predikat}</td>`
+                        : `<td class="p-2 border text-center text-slate-400">-</td>`;
 
                     const selRanking = rankingVal
-                        ? `<td data-kol-klik="1" class="p-2 border text-center font-extrabold text-emerald-800 whitespace-nowrap">#${rankingVal}</td>`
-                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
+                        ? `<td class="p-2 border text-center font-extrabold text-emerald-800 whitespace-nowrap">#${rankingVal}</td>`
+                        : `<td class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
 
                     const tombolHapusNilai = punyaNilaiUntukHapus
                         ? `<button type="button" onclick="hapusNilaiSiswa('${s.nisn}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1" title="Hapus Nilai & Status Siswa"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`
                         : `<button type="button" disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded text-[11px] font-semibold cursor-not-allowed inline-flex items-center gap-1" title="Belum ada nilai"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`;
 
                     return `<tr>
-                        <td data-kol-klik="1" class="p-2 border font-mono whitespace-nowrap">${s.nisn || '-'}</td>
-                        <td data-kol-klik="1" class="p-2 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
-                        <td data-kol-klik="1" class="p-2 border whitespace-nowrap">${s.kelas || '-'}</td>
+                        <td class="p-2 border font-mono whitespace-nowrap">${s.nisn || '-'}</td>
+                        <td class="p-2 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
+                        <td class="p-2 border whitespace-nowrap">${s.kelas || '-'}</td>
                         ${selMapel}
                         ${selRata}
                         ${selPredikat}
                         ${selStatus}
                         ${selRanking}
-                        <td class="p-2 border text-center whitespace-nowrap" data-abaikan-kolom="1">
+                        <td class="p-2 border text-center whitespace-nowrap">
                             <div class="inline-flex items-center justify-center gap-1.5">
                                 <button type="button" onclick="bukaModalInputNilai('${s.nisn}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer">Input Nilai</button>
                                 ${tombolHapusNilai}
@@ -2837,7 +2771,6 @@
                         </td>
                     </tr>`;
                 }).join('');
-            terapkanHighlightKolomAktif('tabel-input-nilai');
         }
 
         async function hapusNilaiSiswa(nisn) {
@@ -3032,17 +2965,16 @@
                 ? `<tr><td colspan="6" class="p-4 border text-center text-slate-400">Belum ada data guru.</td></tr>`
                 : globalGuru.map(g => `
                     <tr>
-                        <td class="p-2.5 border text-center" data-abaikan-kolom="1"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
-                        <td data-kol-klik="1" class="p-2.5 border font-mono text-xs">${g.nip || '-'}</td>
-                        <td data-kol-klik="1" class="p-2.5 border font-semibold">${g.nama_guru}</td>
-                        <td data-kol-klik="1" class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
-                        <td data-kol-klik="1" class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
-                        <td class="p-2.5 border text-center space-x-2" data-abaikan-kolom="1">
+                        <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
+                        <td class="p-2.5 border font-mono text-xs">${g.nip || '-'}</td>
+                        <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
+                        <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
+                        <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
+                        <td class="p-2.5 border text-center space-x-2">
                             <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer" title="Edit"><i class="fas fa-pen-to-square"></i></button>
                             <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 cursor-pointer" title="Hapus"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
-            terapkanHighlightKolomAktif('tabel-guru');
         }
 
         async function loadDataGuru() {
