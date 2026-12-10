@@ -127,9 +127,9 @@
     <!-- Konten Utama -->
     <main class="flex-1 w-full">
         <!-- VIEW 1: TAMPILAN AWAL SEBELUM LOGIN (MODEL SPLIT LANDING + LOGIN TERPISAH) -->
-        <section id="view-siswa-login" class="min-h-[calc(100vh-44px)] grid grid-cols-1 lg:grid-cols-12">
-            <!-- Kolom Kiri: Ilustrasi 3D & Fitur Unggulan -->
-            <div class="lg:col-span-7 xl:col-span-8 ilustrasi-3d-wrap relative flex flex-col justify-between p-5 sm:p-8 lg:p-10 border-b lg:border-b-0 lg:border-r border-emerald-200/80 overflow-hidden">
+        <section id="view-siswa-login" class="min-h-[calc(100vh-44px)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <!-- KOLOM KIRI: Tepat 7 Kolom (lg:col-span-7 xl:col-span-7) -->
+            <div class="lg:col-span-7 xl:col-span-7 ilustrasi-3d-wrap relative flex flex-col justify-between p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-emerald-200/80 overflow-hidden">
                 <!-- Header Brand Kiri Atas -->
                 <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
@@ -183,183 +183,14 @@
                     </div>
                 </div>
 
-                <!-- Ilustrasi Siswa & Gedung Madrasah (Menyesuaikan Gambar Referensi) -->
+                <!-- Ilustrasi Siswa & Gedung Madrasah -->
                 <div class="relative z-10 w-full max-w-2xl mx-auto my-1">
-                    <svg viewBox="0 0 760 320" class="w-full h-auto rounded-2xl border border-emerald-200/90 shadow-md" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Siswa Berpeci dan Siswi Berhijab di Depan Gedung Madrasah">
-                        <defs>
-                            <linearGradient id="skyMadrasah" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#d8efe2" />
-                                <stop offset="65%" stop-color="#eef8f2" />
-                                <stop offset="100%" stop-color="#f7fcf9" />
-                            </linearGradient>
-                            <linearGradient id="gedungKrem" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#f5ecd0" />
-                                <stop offset="100%" stop-color="#e3d5ad" />
-                            </linearGradient>
-                            <linearGradient id="kubahHijau" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#22a35a" />
-                                <stop offset="65%" stop-color="#0f7640" />
-                                <stop offset="100%" stop-color="#064e2b" />
-                            </linearGradient>
-                            <linearGradient id="rumputHijau" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#7ac956" />
-                                <stop offset="100%" stop-color="#459632" />
-                            </linearGradient>
-                        </defs>
-
-                        <!-- Langit & Awan -->
-                        <rect width="760" height="320" fill="url(#skyMadrasah)" />
-                        <ellipse cx="120" cy="48" rx="42" ry="13" fill="#ffffff" opacity="0.88" />
-                        <ellipse cx="640" cy="42" rx="48" ry="14" fill="#ffffff" opacity="0.88" />
-                        <!-- Menara & Pepohonan Latar -->
-                        <g fill="#7bb88e" opacity="0.65">
-                            <rect x="44" y="105" width="16" height="95" rx="2" />
-                            <path d="M40 105 Q52 78 64 105 Z" />
-                            <circle cx="96" cy="160" r="28" />
-                            <circle cx="124" cy="168" r="22" />
-                            <circle cx="672" cy="145" r="34" />
-                            <circle cx="708" cy="155" r="28" />
-                            <circle cx="732" cy="132" r="24" />
-                        </g>
-
-                        <!-- Gedung Madrasah Bertingkat & Berkubah -->
-                        <g transform="translate(155, 16)">
-                            <!-- Sayap Kiri & Kanan -->
-                            <rect x="20" y="96" width="125" height="118" rx="4" fill="url(#gedungKrem)" stroke="#1e293b" stroke-width="2.5" />
-                            <rect x="20" y="88" width="125" height="11" fill="#16a34a" stroke="#1e293b" stroke-width="2.2" />
-                            <rect x="305" y="96" width="125" height="118" rx="4" fill="url(#gedungKrem)" stroke="#1e293b" stroke-width="2.5" />
-                            <rect x="305" y="88" width="125" height="11" fill="#16a34a" stroke="#1e293b" stroke-width="2.2" />
-
-                            <!-- Bangunan Tengah -->
-                            <rect x="135" y="64" width="180" height="150" rx="5" fill="url(#gedungKrem)" stroke="#1e293b" stroke-width="2.6" />
-                            <rect x="130" y="55" width="190" height="12" rx="3" fill="#15803d" stroke="#1e293b" stroke-width="2.4" />
-
-                            <!-- Kubah Hijau & Puncak -->
-                            <path d="M168 55 Q225 -12 282 55 Z" fill="url(#kubahHijau)" stroke="#1e293b" stroke-width="2.6" />
-                            <line x1="225" y1="-8" x2="225" y2="6" stroke="#eab308" stroke-width="3" />
-                            <circle cx="225" cy="-1" r="4.5" fill="#facc15" stroke="#1e293b" stroke-width="1.5" />
-
-                            <!-- Papan Nama MADRASAH -->
-                            <rect x="155" y="76" width="140" height="28" rx="5" fill="#166534" stroke="#1e293b" stroke-width="2.3" />
-                            <text x="225" y="95" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="900" letter-spacing="1" font-family="sans-serif">MADRASAH</text>
-
-                            <!-- Gerbang & Tangga Tengah -->
-                            <path d="M182 214 L182 142 Q225 112 268 142 L268 214 Z" fill="#86efac" stroke="#1e293b" stroke-width="2.4" />
-                            <path d="M198 214 L198 152 Q225 130 252 152 L252 214 Z" fill="#14532d" stroke="#1e293b" stroke-width="2" />
-                            <rect x="172" y="196" width="106" height="6" fill="#d6c598" stroke="#1e293b" stroke-width="1.6" />
-                            <rect x="166" y="202" width="118" height="6" fill="#c9b787" stroke="#1e293b" stroke-width="1.6" />
-                            <rect x="160" y="208" width="130" height="6" fill="#b8a574" stroke="#1e293b" stroke-width="1.6" />
-
-                            <!-- Jendela-Jendela Madrasah -->
-                            <g fill="#0284c7" stroke="#1e293b" stroke-width="2">
-                                <path d="M42 134 L42 114 Q54 104 66 114 L66 134 Z" />
-                                <path d="M84 134 L84 114 Q96 104 108 114 L108 134 Z" />
-                                <path d="M42 174 L42 154 Q54 144 66 154 L66 174 Z" />
-                                <path d="M84 174 L84 154 Q96 144 108 154 L108 174 Z" />
-
-                                <path d="M342 134 L342 114 Q354 104 366 114 L366 134 Z" />
-                                <path d="M384 134 L384 114 Q396 104 408 114 L408 134 Z" />
-                                <path d="M342 174 L342 154 Q354 144 366 154 L366 174 Z" />
-                                <path d="M384 174 L384 154 Q396 144 408 154 L408 174 Z" />
-                            </g>
-                        </g>
-
-                        <!-- Hamparan Rumput Depan -->
-                        <path d="M0 212 Q190 194 380 210 T760 202 L760 320 L0 320 Z" fill="url(#rumputHijau)" />
-                        <path d="M0 245 Q240 226 520 248 T760 238 L760 320 L0 320 Z" fill="#54a83b" opacity="0.65" />
-
-                        <!-- Siswa Putra Berpeci Hitam & Dasi Hijau dengan Laptop -->
-                        <g transform="translate(145, 118)">
-                            <!-- Kaki Bersila -->
-                            <path d="M22 142 Q55 124 98 144 Q114 154 96 164 Q56 168 18 158 Q8 150 22 142 Z" fill="#15803d" stroke="#1e293b" stroke-width="2.5" />
-                            <ellipse cx="42" cy="156" rx="14" ry="8" fill="#1e293b" />
-                            <ellipse cx="42" cy="156" rx="10" ry="4.5" fill="#f8fafc" />
-
-                            <!-- Badan & Kemeja Putih -->
-                            <path d="M34 86 Q64 74 96 86 L104 142 L26 142 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
-                            <!-- Dasi Hijau -->
-                            <polygon points="62,88 70,88 73,116 66,124 59,116" fill="#15803d" stroke="#1e293b" stroke-width="1.8" />
-
-                            <!-- Kepala -->
-                            <circle cx="66" cy="54" r="29" fill="#fbc89b" stroke="#1e293b" stroke-width="2.5" />
-                            <circle cx="36" cy="57" r="6.5" fill="#fbc89b" stroke="#1e293b" stroke-width="2.2" />
-                            <circle cx="96" cy="57" r="6.5" fill="#fbc89b" stroke="#1e293b" stroke-width="2.2" />
-                            <!-- Peci Hitam -->
-                            <path d="M36 36 L41 18 Q66 13 91 18 L96 36 Q66 31 36 36 Z" fill="#1e293b" stroke="#1e293b" stroke-width="2.2" />
-
-                            <!-- Mata & Senyum -->
-                            <circle cx="55" cy="56" r="4.2" fill="#1e293b" />
-                            <circle cx="53.6" cy="54.5" r="1.4" fill="#ffffff" />
-                            <circle cx="77" cy="56" r="4.2" fill="#1e293b" />
-                            <circle cx="75.6" cy="54.5" r="1.4" fill="#ffffff" />
-                            <path d="M58 67 Q66 74 74 67" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
-
-                            <!-- Laptop di Depan -->
-                            <polygon points="74,116 144,116 154,142 84,142" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.3" />
-                            <polygon points="82,119 138,119 145,137 89,137" fill="#0f766e" />
-                            <line x1="84" y1="142" x2="154" y2="142" stroke="#1e293b" stroke-width="3" />
-
-                            <!-- Lengan Menunjuk Laptop -->
-                            <path d="M36 96 Q24 114 48 122 L84 125" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" />
-                            <path d="M36 96 Q24 114 48 122 L84 125" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
-                            <circle cx="86" cy="125" r="6" fill="#fbc89b" stroke="#1e293b" stroke-width="2" />
-                        </g>
-
-                        <!-- Siswi Putri Berhijab Putih Memegang Buku Madrasah -->
-                        <g transform="translate(362, 118)">
-                            <!-- Rok/Kaki Bersila -->
-                            <path d="M22 144 Q64 128 106 146 Q116 156 96 164 Q64 168 24 160 Q10 152 22 144 Z" fill="#15803d" stroke="#1e293b" stroke-width="2.5" />
-
-                            <!-- Tubuh Baju Putih -->
-                            <path d="M36 90 Q66 78 96 90 L102 142 L30 142 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
-
-                            <!-- Hijab Putih -->
-                            <path d="M32 54 Q34 22 66 22 Q98 22 100 54 Q112 86 98 112 Q66 116 34 112 Q20 86 32 54 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" />
-                            <path d="M40 94 Q66 106 92 94" fill="none" stroke="#94a3b8" stroke-width="1.8" />
-
-                            <!-- Wajah -->
-                            <circle cx="66" cy="58" r="24" fill="#fbc89b" stroke="#1e293b" stroke-width="2.2" />
-                            <circle cx="56" cy="58" r="4.2" fill="#1e293b" />
-                            <circle cx="54.6" cy="56.5" r="1.4" fill="#ffffff" />
-                            <circle cx="76" cy="58" r="4.2" fill="#1e293b" />
-                            <circle cx="74.6" cy="56.5" r="1.4" fill="#ffffff" />
-                            <path d="M59 69 Q66 75 73 69" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
-
-                            <!-- Buku Hijau Berlogo Madrasah -->
-                            <g transform="translate(46, 94) rotate(8)">
-                                <rect x="0" y="0" width="44" height="54" rx="4" fill="#15803d" stroke="#1e293b" stroke-width="2.4" />
-                                <rect x="5" y="0" width="4" height="54" fill="#166534" stroke="#1e293b" stroke-width="1.6" />
-                                <polygon points="26,16 35,23 31,34 21,34 17,23" fill="#facc15" stroke="#1e293b" stroke-width="1.5" />
-                                <circle cx="26" cy="25" r="4" fill="#15803d" />
-                            </g>
-
-                            <!-- Tangan Memegang Buku -->
-                            <path d="M38 102 Q34 120 50 124" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" />
-                            <path d="M38 102 Q34 120 50 124" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" />
-                            <circle cx="52" cy="124" r="5.5" fill="#fbc89b" stroke="#1e293b" stroke-width="2" />
-                        </g>
-
-                        <!-- Bunga Kuning di Kanan Bawah -->
-                        <g transform="translate(565, 255)">
-                            <line x1="18" y1="16" x2="18" y2="48" stroke="#15803d" stroke-width="3" />
-                            <ellipse cx="10" cy="34" rx="8" ry="4" transform="rotate(-25 10 34)" fill="#22c55e" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="18" cy="12" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="26" cy="18" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="22" cy="26" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="13" cy="26" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="10" cy="18" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="18" cy="20" r="5.5" fill="#ea580c" stroke="#1e293b" stroke-width="1.5" />
-                        </g>
-                        <g transform="translate(612, 268) scale(0.82)">
-                            <line x1="18" y1="16" x2="18" y2="48" stroke="#15803d" stroke-width="3" />
-                            <circle cx="18" cy="12" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="26" cy="18" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="22" cy="26" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="13" cy="26" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="10" cy="18" r="6" fill="#fde047" stroke="#1e293b" stroke-width="1.6" />
-                            <circle cx="18" cy="20" r="5.5" fill="#ea580c" stroke="#1e293b" stroke-width="1.5" />
-                        </g>
-                    </svg>
+                    <img
+                        src="assets/Cuplikan layar 2026-12-10 091141_2.jpg"
+                        onerror="this.onerror=null; this.src='assets/ilustrasi-madrasah.png';"
+                        alt="Ilustrasi Siswa Madrasah"
+                        class="w-full h-auto rounded-2xl border border-emerald-200/90 shadow-md object-cover"
+                    />
                 </div>
 
                 <!-- Baris Keunggulan Bawah Kiri -->
@@ -376,26 +207,26 @@
                 </div>
             </div>
 
-           <!-- Kolom Kanan: Panel Login Admin & Login Siswa Terpisah (Nuansa Hijau) -->
-<div class="lg:col-span-5 xl:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6">
-    <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
-        <div>
-            <!-- Judul Utama Satu Baris (Responsif & Tidak Turun Baris) -->
-            <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
-                Sistem Informasi Kelulusan
-            </h2>
+            <!-- KOLOM KANAN: Tepat 5 Kolom (7 + 5 = 12) -->
+            <div class="lg:col-span-5 xl:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6">
+                <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
+                    <div>
+                        <!-- Judul Satu Baris -->
+                        <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
+                            Sistem Informasi Kelulusan
+                        </h2>
 
-            <!-- Nama Madrasah Utuh Tanpa Terpotong Ellipsis -->
-            <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
-                MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
-            </div>
+                        <!-- Nama Madrasah Lengkap Tanpa Terpotong -->
+                        <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
+                            MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
+                        </div>
 
-            <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5">
-                Pilih jalur akses sesuai peran Anda di bawah ini
-            </p>
-        </div>
+                        <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5">
+                            Pilih jalur akses sesuai peran Anda di bawah ini
+                        </p>
+                    </div>
 
-        <!-- Switcher & Form Login tetap di bawahnya -->
+                    <!-- Switcher Mode Login: Login Admin vs Login Siswa (Keduanya Hijau) -->
                     <div class="grid grid-cols-2 gap-1.5 bg-emerald-100/80 p-1 rounded-xl border border-emerald-200 text-xs font-bold">
                         <button type="button" id="tab-mode-admin" onclick="gantiModeAksesAwal('admin')" class="py-2 px-3 rounded-lg bg-emerald-600 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
                             <i class="fas fa-user-shield"></i>
@@ -407,7 +238,7 @@
                         </button>
                     </div>
 
-                    <!-- FORM 1: LOGIN ADMIN (TERPISAH, WARNA HIJAU, TANPA TULISAN BAWAH) -->
+                    <!-- FORM 1: LOGIN ADMIN -->
                     <div id="panel-login-admin" class="space-y-3">
                         <div class="text-[11px] font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
                             Akses khusus Operator &amp; Pengelola Kelulusan Madrasah.
@@ -451,9 +282,8 @@
                         </form>
                     </div>
 
-                    <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA (TERPISAH + INFO PENTING DI BAWAH) -->
+                    <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA -->
                     <div id="panel-login-siswa" class="hidden space-y-3">
-                        <!-- Countdown Ringkas Khusus Mode Siswa -->
                         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
                             <div id="countdown-label" class="font-bold text-emerald-900 flex items-center gap-1.5">
                                 <i class="fas fa-clock text-emerald-700"></i> Portal Pengumuman Kelulusan
@@ -487,7 +317,6 @@
                             </button>
                         </form>
 
-                        <!-- INFO PENTING KHUSUS LOGIN SISWA -->
                         <div class="pt-3 border-t border-emerald-200 text-[11px] leading-relaxed">
                             <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-lg p-2.5">
                                 <p class="font-extrabold uppercase tracking-wide text-red-700 flex items-center gap-1.5">
@@ -522,7 +351,6 @@
                 </div>
             </div>
 
-            <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                 <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">NISN / NIS</span><strong id="kartu-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
@@ -536,7 +364,6 @@
                 <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold tracking-wide">LULUS</div>
             </div>
 
-            <!-- Wadah Lembar SKL A4 -->
             <div id="wadah-skl-utama" class="mx-auto">
                 <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-5 sm:p-7 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
                     <div class="flex items-center border-b-[3px] border-double border-black pb-2 mb-3">
@@ -830,7 +657,6 @@
                             <div class="md:col-span-2 pt-2"><button type="submit" id="btn-simpan-profil" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">Simpan Profil Madrasah</button></div>
                         </form>
 
-                        <!-- Sub-menu Ubah Username & Password Admin -->
                         <div class="mt-6 pt-6 border-t border-emerald-200">
                             <h4 class="text-sm font-bold text-slate-900 mb-3">Ubah Username &amp; Password Akun Admin</h4>
                             <form onsubmit="ubahKredensialAdmin(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
