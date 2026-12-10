@@ -2789,19 +2789,9 @@
             const btn = document.getElementById('btn-undo-hapus-nilai');
             const label = document.getElementById('label-undo-hapus-nilai');
             if (!btn || !label) return;
-            const jumlahAntrean = stackHapusNilai.length;
-            btn.disabled = jumlahAntrean === 0;
-            if (jumlahAntrean > 0) {
-                const topItem = stackHapusNilai[jumlahAntrean - 1];
-                const namaPendek = String(topItem.nama_siswa || topItem.nisn).split(' ')[0];
-                label.textContent = jumlahAntrean > 1
-                    ? `Undo Hapus (${jumlahAntrean})`
-                    : `Undo Hapus (${namaPendek})`;
-                btn.title = `Urungkan penghapusan nilai terakhir: ${topItem.nama_siswa} (${topItem.nisn}) — total ${jumlahAntrean} riwayat`;
-            } else {
-                label.textContent = 'Undo Hapus Nilai';
-                btn.title = 'Urungkan penghapusan nilai terakhir';
-            }
+            btn.disabled = stackHapusNilai.length === 0;
+            label.textContent = 'Undo Hapus Nilai';
+            btn.title = 'Urungkan penghapusan nilai terakhir';
         }
 
         function renderTabelInputNilai() {
@@ -2928,7 +2918,7 @@
                     status_lulus: snapshotStatus
                 });
                 await loadDataSiswa();
-                tampilkanStatusAtasTengah(`Nilai ${labelNama} dihapus — klik Undo Hapus untuk memulihkan`, { loading: false, durasi: 3200 });
+                tampilkanStatusAtasTengah(`Nilai ${labelNama} dihapus — klik Undo Hapus Nilai untuk memulihkan`, { loading: false, durasi: 3200 });
             } else {
                 alert('Gagal menghapus nilai: ' + error.message);
             }
