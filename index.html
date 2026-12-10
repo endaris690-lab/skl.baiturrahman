@@ -790,6 +790,10 @@
                                 <button type="button" onclick="downloadTemplateNilai()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
                                 <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Nilai Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelNilai(event)" class="hidden" /></label>
                                 <button type="button" onclick="downloadNilaiTerinput()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Export Rekap Excel</button>
+                                <button type="button" id="btn-undo-hapus-nilai" onclick="undoHapusNilaiTerakhir()" disabled title="Urungkan penghapusan nilai terakhir" class="bg-amber-600 hover:bg-amber-700 disabled:bg-slate-200 disabled:text-slate-400 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1.5 transition">
+                                    <i class="fas fa-rotate-left"></i>
+                                    <span id="label-undo-hapus-nilai">Undo Hapus Nilai</span>
+                                </button>
                             </div>
                         </div>
 
@@ -1054,6 +1058,7 @@
 
         let statusSiswaOverrideManual = false;
         let statusNilaiOverrideManual = false;
+        let riwayatHapusNilaiTerakhir = null;
         let chartStatusKelulusan = null;
         let chartNilaiTertinggiTerendah = null;
         let chartLoginDownloadPengumuman = null;
@@ -1982,6 +1987,7 @@
             terapkanProfilKeTampilan(PROFIL_DEFAULT);
             globalAktivitas = ambilAktivitasLokal();
             renderDashboardUtama();
+            sinkronkanTombolUndoHapusNilai();
             mulaiCountdownSiswa();
             cekSesiLogin();
             if (supabaseSiap) {
@@ -2370,6 +2376,7 @@
             document.getElementById('nav-admin-info').classList.remove('hidden');
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
             isiFormKredensialAdmin();
+            sinkronkanTombolUndoHapusNilai();
             switchAdminTab(ambilTabAdminAktif());
 
             await Promise.allSettled([
@@ -2778,7 +2785,24 @@
             return peringkat;
         }
 
+        function sinkronkanTombolUndoHapusNilai() {
+            const btn = document.getElementById('btn-undo-hapus-nilai');
+            const label = document.getElementById('label-undo-hapus-nilai');
+            if (!btn || !label) return;
+            const tersedia = Boolean(riwayatHapusNilaiTerakhir && riwayatHapusNilaiTerakhir.nisn);
+            btn.disabled = !tersedia;
+            if (tersedia) {
+                const namaPendek = String(riwayatHapusNilaiTerakhir.nama_siswa || riwayatHapusNilaiTerakhir.nisn).split(' ')[0];
+                label.textContent = `Undo Hapus (${namaPendek})`;
+                btn.title = `Urungkan penghapusan nilai ${riwayatHapusNilaiTerakhir.nama_siswa} (${riwayatHapusNilaiTerakhir.nisn})`;
+            } else {
+                label.textContent = 'Undo Hapus Nilai';
+                btn.title = 'Urungkan penghapusan nilai terakhir';
+            }
+        }
+
         function renderTabelInputNilai() {
+            sinkronkanTombolUndoHapusNilai();
             const thead = document.getElementById('thead-input-nilai');
             const tbody = document.getElementById('tbody-input-nilai');
             const info = document.getElementById('info-jumlah-nilai');
@@ -2883,16 +2907,47 @@
             const labelNama = siswa ? `${siswa.nama_siswa} (${key})` : key;
             if (!confirm(`Yakin ingin menghapus seluruh nilai mata pelajaran untuk ${labelNama}?`)) return;
 
+            const snapshotNilai = { ...(siswa?.nilai_mapel || {}) };
+            const snapshotRata = parseFloat(siswa?.rata_rata) || 0;
+            const snapshotStatus = normalisasiStatusKelulusan(siswa?.status_lulus || 'LULUS');
+
             const { error } = await db.from('siswa').update({
                 nilai_mapel: {},
                 rata_rata: 0
             }).eq('nisn', key);
 
             if (!error) {
+                riwayatHapusNilaiTerakhir = {
+                    nisn: key,
+                    nama_siswa: siswa?.nama_siswa || key,
+                    nilai_mapel: snapshotNilai,
+                    rata_rata: snapshotRata,
+                    status_lulus: snapshotStatus
+                };
                 await loadDataSiswa();
-                tampilkanStatusAtasTengah(`Nilai ${labelNama} berhasil dihapus`, { loading: false });
+                tampilkanStatusAtasTengah(`Nilai ${labelNama} dihapus — klik Undo Hapus Nilai untuk memulihkan`, { loading: false, durasi: 3200 });
             } else {
                 alert('Gagal menghapus nilai: ' + error.message);
+            }
+        }
+
+        async function undoHapusNilaiTerakhir() {
+            if (!riwayatHapusNilaiTerakhir || !riwayatHapusNilaiTerakhir.nisn) return;
+            if (!pastikanSupabaseSiap()) return;
+
+            const snapshot = riwayatHapusNilaiTerakhir;
+            const { error } = await db.from('siswa').update({
+                nilai_mapel: snapshot.nilai_mapel || {},
+                rata_rata: snapshot.rata_rata ?? 0,
+                status_lulus: snapshot.status_lulus || 'LULUS'
+            }).eq('nisn', snapshot.nisn);
+
+            if (!error) {
+                riwayatHapusNilaiTerakhir = null;
+                await loadDataSiswa();
+                tampilkanStatusAtasTengah(`Nilai ${snapshot.nama_siswa} (${snapshot.nisn}) berhasil dipulihkan`, { loading: false });
+            } else {
+                alert('Gagal mengurungkan penghapusan nilai: ' + error.message);
             }
         }
 
