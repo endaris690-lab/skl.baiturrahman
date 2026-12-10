@@ -2743,6 +2743,41 @@
             };
         }
 
+        function hitungInfoNilaiSiswa(s) {
+            const nilaiObj = s.nilai_mapel || {};
+            let total = 0, count = 0;
+            globalMapel.forEach(m => {
+                const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
+                if (!isNaN(parsed)) { total += parsed; count++; }
+            });
+            const adaMapelTerisi = count > 0;
+            const rataFromDb = parseFloat(s.rata_rata);
+            const adaRataDb = !isNaN(rataFromDb) && rataFromDb > 0;
+            const adaRata = adaMapelTerisi || adaRataDb;
+            const rataNum = adaMapelTerisi ? Number((total / count).toFixed(2)) : (adaRataDb ? Number(rataFromDb.toFixed(2)) : 0);
+            const predikat = adaRata ? hitungPredikatNilai(rataNum) : '-';
+            return { adaRata, rataNum, predikat, adaMapelTerisi };
+        }
+
+        function hitungPetaRankingSiswa(daftarSiswa) {
+            const peringkat = new Map();
+            const bernilai = daftarSiswa
+                .map(s => ({ nisn: String(s.nisn), info: hitungInfoNilaiSiswa(s) }))
+                .filter(item => item.info.adaRata)
+                .sort((a, b) => b.info.rataNum - a.info.rataNum);
+
+            let rank = 0;
+            let prevRata = null;
+            bernilai.forEach((item, idx) => {
+                if (prevRata === null || item.info.rataNum < prevRata) {
+                    rank = idx + 1;
+                    prevRata = item.info.rataNum;
+                }
+                peringkat.set(item.nisn, rank);
+            });
+            return peringkat;
+        }
+
         function renderTabelInputNilai() {
             const thead = document.getElementById('thead-input-nilai');
             const tbody = document.getElementById('tbody-input-nilai');
@@ -2759,6 +2794,8 @@
                 const cocokStatus = !statusFilter || normalisasiStatusKelulusan(s.status_lulus) === statusFilter;
                 return cocokKelas && cocokCari && cocokStatus;
             });
+
+            const petaRanking = hitungPetaRankingSiswa(filtered);
 
             const stat = hitungStatistikNilai(filtered);
             document.getElementById('stat-lulus-siswa').textContent = stat.lulus;
@@ -2780,25 +2817,24 @@
                 <th class="p-2 border text-center">Rata-Rata</th>
                 <th class="p-2 border text-center">Predikat</th>
                 <th class="p-2 border text-center">Status</th>
+                <th class="p-2 border text-center">Ranking</th>
                 <th class="p-2 border text-center">Aksi</th>
             </tr>`;
 
-            const totalKolom = 6 + globalMapel.length;
+            const totalKolom = 7 + globalMapel.length;
             tbody.innerHTML = filtered.length === 0
                 ? `<tr><td colspan="${totalKolom}" class="p-4 border text-center text-slate-400">Belum ada data nilai atau tidak ada yang sesuai filter.</td></tr>`
                 : filtered.map(s => {
                     const nilaiObj = s.nilai_mapel || {};
-                    let total = 0, count = 0;
                     const selMapel = globalMapel.map(m => {
                         const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
-                        if (!isNaN(parsed)) { total += parsed; count++; }
                         return selNilaiKKM(parsed, KKM_BATAS);
                     }).join('');
 
-                    const rataNum = count > 0 ? Number((total / count).toFixed(2)) : (parseFloat(s.rata_rata) || 0);
-                    const adaRata = count > 0 || !isNaN(parseFloat(s.rata_rata));
-                    const predikat = adaRata ? hitungPredikatNilai(rataNum) : '-';
+                    const { adaRata, rataNum, predikat, adaMapelTerisi } = hitungInfoNilaiSiswa(s);
                     const statusNorm = normalisasiStatusKelulusan(s.status_lulus);
+                    const rankingVal = petaRanking.get(String(s.nisn));
+                    const punyaNilaiUntukHapus = adaMapelTerisi || Object.keys(nilaiObj).length > 0 || (parseFloat(s.rata_rata) || 0) > 0;
 
                     const warnaStatus = statusNorm === 'LULUS'
                         ? 'bg-emerald-100 text-emerald-800'
@@ -2812,6 +2848,14 @@
                         ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${predikat}</td>`
                         : `<td class="p-2 border text-center text-slate-400">-</td>`;
 
+                    const selRanking = rankingVal
+                        ? `<td class="p-2 border text-center font-extrabold text-emerald-800 whitespace-nowrap">#${rankingVal}</td>`
+                        : `<td class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
+
+                    const tombolHapusNilai = punyaNilaiUntukHapus
+                        ? `<button type="button" onclick="hapusNilaiSiswa('${s.nisn}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1" title="Hapus Nilai Siswa"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`
+                        : `<button type="button" disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded text-[11px] font-semibold cursor-not-allowed inline-flex items-center gap-1" title="Belum ada nilai"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`;
+
                     return `<tr>
                         <td class="p-2 border font-mono whitespace-nowrap">${s.nisn || '-'}</td>
                         <td class="p-2 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
@@ -2820,9 +2864,36 @@
                         ${selRata}
                         ${selPredikat}
                         <td class="p-2 border text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span></td>
-                        <td class="p-2 border text-center whitespace-nowrap"><button type="button" onclick="bukaModalInputNilai('${s.nisn}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer">Input Nilai</button></td>
+                        ${selRanking}
+                        <td class="p-2 border text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="bukaModalInputNilai('${s.nisn}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer">Input Nilai</button>
+                                ${tombolHapusNilai}
+                            </div>
+                        </td>
                     </tr>`;
                 }).join('');
+        }
+
+        async function hapusNilaiSiswa(nisn) {
+            if (!pastikanSupabaseSiap()) return;
+            const key = String(nisn || '').trim();
+            if (!key) return;
+            const siswa = globalSiswa.find(item => String(item.nisn) === key);
+            const labelNama = siswa ? `${siswa.nama_siswa} (${key})` : key;
+            if (!confirm(`Yakin ingin menghapus seluruh nilai mata pelajaran untuk ${labelNama}?`)) return;
+
+            const { error } = await db.from('siswa').update({
+                nilai_mapel: {},
+                rata_rata: 0
+            }).eq('nisn', key);
+
+            if (!error) {
+                await loadDataSiswa();
+                tampilkanStatusAtasTengah(`Nilai ${labelNama} berhasil dihapus`, { loading: false });
+            } else {
+                alert('Gagal menghapus nilai: ' + error.message);
+            }
         }
 
         function hitungPreviewModalNilai() {
@@ -2941,12 +3012,14 @@
         }
 
         function downloadNilaiTerinput() {
+            const petaRanking = hitungPetaRankingSiswa(globalSiswa);
             const rows = globalSiswa.map((s, idx) => {
                 const obj = { No: idx + 1, NISN: s.nisn, 'Nama Siswa': s.nama_siswa, Kelas: s.kelas || '' };
                 const nm = s.nilai_mapel || {};
                 globalMapel.forEach(m => { obj[m.kode_mapel] = nm[m.kode_mapel] ?? ''; });
                 obj['Rata-Rata'] = s.rata_rata ?? 0;
                 obj.Status = normalisasiStatusKelulusan(s.status_lulus);
+                obj.Ranking = petaRanking.get(String(s.nisn)) ?? '-';
                 return obj;
             });
             const ws = XLSX.utils.json_to_sheet(rows);
