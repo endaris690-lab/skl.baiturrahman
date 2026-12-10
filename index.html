@@ -3,54 +3,62 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sistem Informasi Kelulusan - MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</title>
+    <title>Pengumuman Kelulusan & SKL Digital</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <style>
-        #area-skl {
+        /* =========================================================
+           PENGATURAN WARNA HIJAU KOLOM AKTIF (BISA DISESUAIKAN)
+           ========================================================= */
+        :root {
+            --kolom-hover-bg: #ecfdf5;
+            --kolom-hover-ring: #10b981;
+            --kolom-aktif-bg: #f0fdf4;
+            --kolom-aktif-fokus-bg: #ffffff;
+            --kolom-aktif-border: #059669;
+            --kolom-aktif-fokus-border: #047857;
+            --kolom-aktif-teks: #064e3b;
+            --kolom-aktif-glow: rgba(16, 185, 129, 0.25);
+        }
+
+        .sel-bisa-edit {
+            cursor: pointer;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+        }
+
+        .sel-bisa-edit:hover {
+            background-color: var(--kolom-hover-bg) !important;
+            box-shadow: inset 0 0 0 1.5px var(--kolom-hover-ring);
+        }
+
+        .input-inline-sel {
             width: 100%;
-            max-width: 190mm;
-            box-sizing: border-box;
-            line-height: 1.28;
+            min-width: 72px;
+            padding: 4px 7px;
+            font-size: 12px;
+            font-family: inherit;
+            color: var(--kolom-aktif-teks);
+            background-color: var(--kolom-aktif-bg);
+            border: 1.5px solid var(--kolom-aktif-border);
+            border-radius: 6px;
+            outline: none;
+            box-shadow: 0 0 0 3px var(--kolom-aktif-glow);
         }
 
-        #area-skl table,
-        #area-skl tr,
-        #area-skl .skl-ttd-blok,
-        #area-skl .skl-status-blok {
-            break-inside: avoid;
-            page-break-inside: avoid;
-        }
-
-        .ilustrasi-3d-wrap {
-            background: radial-gradient(circle at 65% 35%, #ffffff 0%, #eef5f2 52%, #dceae4 100%);
-        }
-
-        .panel-login-hijau {
-            background: linear-gradient(180deg, #ecfdf5 0%, #f7fef9 55%, #dcfce7 100%);
-        }
-
-        @page {
-            size: A4 portrait;
-            margin: 8mm 10mm;
+        .input-inline-sel:focus {
+            background-color: var(--kolom-aktif-fokus-bg);
+            border-color: var(--kolom-aktif-fokus-border);
+            box-shadow: 0 0 0 3px var(--kolom-aktif-glow);
         }
 
         @media print {
-            html, body {
-                width: 210mm;
-                height: 297mm;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-            }
             body * {
                 visibility: hidden;
             }
@@ -61,816 +69,616 @@
                 position: fixed;
                 left: 0;
                 top: 0;
-                width: 190mm !important;
-                max-width: 190mm !important;
-                margin: 0 auto !important;
-                padding: 2mm 4mm !important;
+                width: 100%;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 8mm 10mm !important;
                 border: none !important;
-                border-radius: 0 !important;
                 box-shadow: none !important;
-                font-size: 10pt !important;
-                line-height: 1.22 !important;
-            }
-            #area-skl table {
-                font-size: 9pt !important;
-                margin-bottom: 4px !important;
-            }
-            #area-skl th,
-            #area-skl td {
-                padding-top: 1.5px !important;
-                padding-bottom: 1.5px !important;
-            }
-            #area-skl .skl-ttd-blok {
-                margin-top: 6px !important;
+                background: #ffffff !important;
             }
         }
     </style>
 </head>
-<body class="bg-emerald-50 text-slate-800 min-h-screen flex flex-col">
-    <!-- Toast Notifikasi -->
-    <div id="toast-permukaan" class="fixed bottom-5 right-5 z-[100] hidden bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg border border-emerald-400/40"></div>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
 
-    <!-- Banner Status Atas Tengah -->
-    <div id="banner-segarkan-ketik" class="fixed top-16 left-1/2 -translate-x-1/2 z-[95] hidden bg-emerald-600 text-white text-sm font-extrabold px-5 py-2.5 rounded-xl shadow-xl border border-emerald-200 flex items-center gap-2.5">
+    <!-- BANNER STATUS ATAS TENGAH -->
+    <div id="banner-segarkan-ketik" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[70] bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
         <i id="banner-status-icon" class="fas fa-check-circle"></i>
-        <span id="banner-status-teks">Berhasil menyimpan</span>
+        <span id="banner-status-teks">Siap</span>
     </div>
 
-    <!-- Navbar (Muncul saat sudah masuk mode Hasil Siswa atau Dashboard Admin) -->
-    <header id="main-navbar" class="hidden bg-emerald-900 text-white shadow-md sticky top-0 z-30 border-b border-emerald-700">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <img id="nav-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0" />
-                <div class="truncate">
-                    <div id="nav-nama-madrasah" class="text-sm sm:text-base font-extrabold tracking-wide truncate">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
-                    <div class="text-[11px] text-emerald-200 font-medium">Sistem Informasi Kelulusan &amp; SKL Digital</div>
+    <!-- TOAST PERMUKAAN -->
+    <div id="toast-permukaan" class="hidden fixed bottom-4 right-4 z-[70] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+    <!-- NAVBAR UTAMA -->
+    <nav id="main-navbar" class="hidden bg-emerald-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <img id="nav-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="w-9 h-9 rounded-full bg-white object-contain p-0.5" />
+                <div>
+                    <div id="nav-nama-madrasah" class="text-sm font-extrabold tracking-wide leading-tight">MADRASAH</div>
+                    <div class="text-[11px] text-emerald-200">Sistem Informasi Kelulusan & SKL</div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <div id="nav-admin-info" class="hidden items-center gap-2">
-                    <button type="button" id="btn-nav-segarkan" onclick="picuMenuSegarkan(true)" title="Ketik 'segarkan' di layar untuk menyegarkan" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+            <div class="flex items-center gap-2 text-xs">
+                <div id="nav-admin-info" class="hidden flex items-center gap-2">
+                    <span id="admin-active-name" class="bg-emerald-900/80 px-3 py-1.5 rounded-lg font-semibold">Admin</span>
+                    <button type="button" onclick="picuMenuSegarkan(true)" class="bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 cursor-pointer" title="Segarkan Data">
                         <i id="icon-segarkan-admin" class="fas fa-rotate"></i>
-                        <span class="hidden sm:inline">Segarkan</span>
+                        <span>Segarkan</span>
                     </button>
-                    <span id="admin-active-name" class="hidden md:inline text-xs bg-emerald-950/70 border border-emerald-600 text-emerald-100 px-3 py-1.5 rounded-lg font-medium"></span>
+                    <button type="button" onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-right-from-bracket"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HALAMAN LOGIN AWAL (ADMIN & SISWA) -->
+    <section id="view-siswa-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-950">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5">
+            <div class="text-center space-y-2">
+                <img id="hero-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-16 h-16 mx-auto rounded-full border-2 border-emerald-200 bg-white object-contain p-1 shadow" />
+                <div class="inline-block bg-emerald-100 text-emerald-800 text-[11px] font-bold px-3 py-0.5 rounded-full">
+                    <span id="hero-tahun">TP 2026/2027</span>
+                </div>
+                <h1 id="hero-nama-madrasah" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</h1>
+            </div>
+
+            <!-- PILIH MODE LOGIN -->
+            <div class="grid grid-cols-2 gap-1.5 bg-emerald-50 p-1.5 rounded-xl border border-emerald-200 text-xs font-bold">
+                <button type="button" id="tab-mode-admin" onclick="gantiModeAksesAwal('admin')" class="py-2 px-3 rounded-lg bg-emerald-600 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                    <i class="fas fa-user-shield"></i> Login Admin
+                </button>
+                <button type="button" id="tab-mode-siswa" onclick="gantiModeAksesAwal('siswa')" class="py-2 px-3 rounded-lg text-emerald-900 hover:bg-white/80 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                    <i class="fas fa-user-graduate"></i> Cek Siswa
+                </button>
+            </div>
+
+            <!-- PANEL LOGIN ADMIN -->
+            <form id="panel-login-admin" onsubmit="prosesLoginAdminAwal(event)" class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Tahun Pelajaran</label>
+                    <select id="login-tahun-pelajaran" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-semibold">
+                        <option value="2026/2027">2026/2027</option>
+                        <option value="2025/2026">2025/2026</option>
+                        <option value="2027/2028">2027/2028</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Username Admin</label>
+                    <input type="text" id="login-admin-user" required placeholder="Masukkan username admin" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-600 focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Password Admin</label>
+                    <div class="relative">
+                        <input type="password" id="login-admin-pass" required placeholder="Masukkan password admin" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 pr-10 focus:border-emerald-600 focus:outline-none" />
+                        <button type="button" onclick="togglePasswordLoginAwal()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                            <i id="icon-toggle-pass-awal" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="bukaModalLupaPasswordAdmin()" class="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer">Lupa password?</button>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow cursor-pointer transition">
+                    Masuk Panel Admin
+                </button>
+            </form>
+
+            <!-- PANEL CEK KELULUSAN SISWA -->
+            <div id="panel-login-siswa" class="hidden space-y-4 text-xs">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-center space-y-1.5">
+                    <div id="countdown-label" class="text-[11px] font-bold text-emerald-900">Portal Pengumuman Kelulusan Aktif</div>
+                    <div id="countdown-grid" class="hidden justify-center gap-2 py-1">
+                        <div class="bg-white border border-emerald-200 rounded-lg px-2.5 py-1"><div id="cd-hari" class="font-extrabold text-sm text-emerald-800">00</div><div class="text-[10px] text-slate-500">Hari</div></div>
+                        <div class="bg-white border border-emerald-200 rounded-lg px-2.5 py-1"><div id="cd-jam" class="font-extrabold text-sm text-emerald-800">00</div><div class="text-[10px] text-slate-500">Jam</div></div>
+                        <div class="bg-white border border-emerald-200 rounded-lg px-2.5 py-1"><div id="cd-menit" class="font-extrabold text-sm text-emerald-800">00</div><div class="text-[10px] text-slate-500">Menit</div></div>
+                        <div class="bg-white border border-emerald-200 rounded-lg px-2.5 py-1"><div id="cd-detik" class="font-extrabold text-sm text-emerald-800">00</div><div class="text-[10px] text-slate-500">Detik</div></div>
+                    </div>
+                    <div id="countdown-target-teks" class="text-[11px] text-slate-600">NISN peserta didik dapat dicek langsung.</div>
+                    <div id="countdown-batas-teks-isi" class="text-[10px] text-slate-500">Batas waktu lihat & download: Belum diatur</div>
                 </div>
 
-                <button type="button" id="btn-nav-admin-login" onclick="kembaliKeHalamanAwal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer shadow-sm">
-                    <i class="fas fa-home"></i>
-                    <span>Halaman Awal</span>
+                <form onsubmit="cekKelulusanSiswa(event)" class="space-y-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nomor Induk Siswa Nasional (NISN)</label>
+                        <input type="text" id="input-nisn" required placeholder="Contoh: 0093883441" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-mono focus:border-emerald-600 focus:outline-none" />
+                    </div>
+                    <button type="submit" id="btn-cek-siswa" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow inline-flex items-center justify-center gap-2 cursor-pointer transition">
+                        <i class="fas fa-search"></i> <span>Login &amp; Cek Kelulusan</span>
+                    </button>
+                    <p id="catatan-form-siswa" class="text-[11px] text-slate-500 text-center">Masukkan NISN yang terdaftar untuk melihat status dan mengunduh SKL.</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- HALAMAN HASIL KELULUSAN & SKL SISWA -->
+    <section id="view-siswa-hasil" class="hidden max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+        <div class="bg-white rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs">
+                <span class="text-slate-400">Peserta Didik:</span>
+                <span id="label-siswa-aktif" class="font-bold text-slate-900 ml-1">-</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button type="button" id="btn-cetak-skl" onclick="cetakSKLSiswa()" class="bg-slate-800 hover:bg-slate-900 disabled:bg-slate-300 text-white font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-print"></i> Cetak SKL
+                </button>
+                <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-file-pdf"></i> Download PDF
+                </button>
+                <button type="button" onclick="logoutSiswa()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-right-from-bracket"></i> Keluar
                 </button>
             </div>
         </div>
-    </header>
 
-    <!-- Konten Utama -->
-    <main class="flex-1 w-full">
-        <!-- VIEW 1: TAMPILAN AWAL SEBELUM LOGIN (MODEL SPLIT LANDING + LOGIN TERPISAH) -->
-        <section id="view-siswa-login" class="min-h-[calc(100vh-44px)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <!-- KOLOM KIRI: Tepat 7 Kolom (lg:col-span-7 xl:col-span-7) -->
-            <div class="lg:col-span-7 xl:col-span-7 ilustrasi-3d-wrap relative flex flex-col justify-between p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-emerald-200/80 overflow-hidden">
-                <!-- Header Brand Kiri Atas -->
-                <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                        <img id="hero-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-11 h-11 rounded-xl bg-white p-1 object-contain shadow-sm border border-emerald-200" />
-                        <div>
-                            <div class="text-lg sm:text-xl font-black tracking-tight text-emerald-800 leading-none">SIKLUS MADRASAH</div>
-                            <div id="hero-nama-madrasah" class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
-                        </div>
-                    </div>
-                    <span id="hero-tahun" class="text-xs font-bold bg-white/90 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full shadow-sm">
-                        TP 2026/2027
-                    </span>
-                </div>
+        <div id="banner-status" class="p-6 sm:p-8 rounded-2xl text-center shadow-md space-y-2 bg-emerald-600 text-white">
+            <p id="deskripsi-status-lulus" class="text-xs sm:text-sm opacity-95"></p>
+            <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-black tracking-wider">LULUS</div>
+        </div>
 
-                <!-- Headline & Kartu Fitur -->
-                <div class="relative z-10 my-5 max-w-2xl">
-                    <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-800 leading-tight">
-                        Sistem Informasi Kelulusan<br />
-                        <span class="text-emerald-700">Madrasah Hebat Bermartabat</span>
-                    </h1>
+        <div class="bg-white rounded-2xl border p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div><div class="text-slate-400">Nama Lengkap</div><div id="kartu-siswa-nama" class="font-bold text-slate-900 text-sm">-</div></div>
+            <div><div class="text-slate-400">NISN / NIS</div><div id="kartu-siswa-nisn-nis" class="font-mono font-semibold">-</div></div>
+            <div><div class="text-slate-400">Kelas / Program</div><div id="kartu-siswa-kelas" class="font-semibold">-</div></div>
+            <div><div class="text-slate-400">Tempat, Tanggal Lahir</div><div id="kartu-siswa-ttl" class="font-semibold">-</div></div>
+            <div class="sm:col-span-2"><div class="text-slate-400">Nama Orang Tua / Wali</div><div id="kartu-siswa-ortu" class="font-semibold">-</div></div>
+        </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
-                        <div class="bg-white/90 backdrop-blur border border-emerald-200/80 rounded-xl p-3 shadow-sm">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs mb-1.5">
-                                <i class="fas fa-file-lines"></i>
-                            </div>
-                            <div class="text-xs font-extrabold text-slate-800">SKL Digital</div>
-                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Cetak &amp; unduh SKL format A4 siap pakai</div>
-                        </div>
-                        <div class="bg-white/90 backdrop-blur border border-emerald-200/80 rounded-xl p-3 shadow-sm">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs mb-1.5">
-                                <i class="fas fa-user-graduate"></i>
-                            </div>
-                            <div class="text-xs font-extrabold text-slate-800">Data Siswa</div>
-                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Kelola data peserta didik terintegrasi</div>
-                        </div>
-                        <div class="bg-white/90 backdrop-blur border border-emerald-200/80 rounded-xl p-3 shadow-sm">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs mb-1.5">
-                                <i class="fas fa-chart-column"></i>
-                            </div>
-                            <div class="text-xs font-extrabold text-slate-800">Analisis Nilai</div>
-                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Pantau rekap nilai &amp; ketuntasan KKM</div>
-                        </div>
-                        <div class="bg-white/90 backdrop-blur border border-emerald-200/80 rounded-xl p-3 shadow-sm">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs mb-1.5">
-                                <i class="fas fa-shield-halved"></i>
-                            </div>
-                            <div class="text-xs font-extrabold text-slate-800">Aman &amp; Terpercaya</div>
-                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Data tersimpan terstruktur &amp; terkendali</div>
-                        </div>
+        <div id="wadah-skl-utama">
+            <div id="area-skl" class="bg-white max-w-[210mm] mx-auto p-6 sm:p-8 border border-slate-300 shadow text-black text-xs leading-normal space-y-3">
+                <div class="flex items-center gap-4 border-b-2 border-black pb-2.5">
+                    <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain shrink-0" />
+                    <div class="text-center flex-1">
+                        <div id="skl-nama-madrasah" class="text-sm sm:text-base font-extrabold uppercase">MADRASAH</div>
+                        <div id="skl-nsm-npsn" class="text-[11px]">NSM: - | NPSN: -</div>
+                        <div id="skl-alamat" class="text-[11px]">-</div>
                     </div>
                 </div>
-
-                <!-- Baris Keunggulan Bawah Kiri -->
-                <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-300/60 text-[11px] text-slate-600">
-                    <div class="flex flex-wrap items-center gap-4">
-                        <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-check-circle text-emerald-600"></i> Terintegrasi</span>
-                        <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-bolt text-emerald-600"></i> Efisien</span>
-                        <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-mobile-screen text-emerald-600"></i> Akses Mudah</span>
-                        <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-eye text-emerald-600"></i> Transparan</span>
+                <div class="text-center font-bold underline uppercase tracking-wide pt-1">SURAT KETERANGAN LULUS (SKL)</div>
+                <div class="text-center text-[11px] -mt-2">Nomor: <span id="skl-nomor-surat">-</span> • Tahun Pelajaran <span id="skl-tp">-</span></div>
+                <p class="text-[11px]">
+                    Kepala <span id="skl-nama-madrasah-pembuka" class="font-semibold">Madrasah</span> menerangkan bahwa peserta didik berikut ini:
+                </p>
+                <table class="w-full text-[11px]">
+                    <tr><td class="w-36 py-0.5">Nama Peserta Didik</td><td class="w-3">:</td><td id="skl-nama-siswa" class="font-bold">-</td></tr>
+                    <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td id="skl-ttl">-</td></tr>
+                    <tr><td class="py-0.5">NISN / NIS</td><td>:</td><td id="skl-nis-nisn" class="font-mono">-</td></tr>
+                    <tr><td class="py-0.5">Nama Orang Tua / Wali</td><td>:</td><td id="skl-ortu">-</td></tr>
+                    <tr><td class="py-0.5">Kelas / Program</td><td>:</td><td id="skl-kelas">-</td></tr>
+                </table>
+                <div class="border border-black p-2 text-center font-extrabold text-sm bg-slate-50">
+                    DINYATAKAN: <span id="skl-kotak-status">-</span>
+                </div>
+                <table class="w-full border-collapse border border-black text-[11px]">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="border border-black px-2 py-1 w-10 text-center">No</th>
+                            <th class="border border-black px-3 py-1 text-left">Mata Pelajaran</th>
+                            <th class="border border-black px-3 py-1 w-20 text-center">Nilai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="skl-tabel-nilai"></tbody>
+                    <tfoot>
+                        <tr class="font-bold bg-gray-100">
+                            <td colspan="2" class="border border-black px-3 py-1 text-right">Rata-Rata Nilai</td>
+                            <td id="skl-rata-rata" class="border border-black px-3 py-1 text-center">0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="flex justify-end pt-3">
+                    <div class="text-center text-[11px] w-56 space-y-1">
+                        <div><span id="skl-tempat-ttd">Madrasah</span>, <span id="skl-tanggal-ttd">-</span></div>
+                        <div>Kepala Madrasah,</div>
+                        <div class="flex justify-center py-1"><div id="skl-qr-code"></div></div>
+                        <div id="skl-kepala" class="font-bold underline">-</div>
+                        <div>NIP. <span id="skl-nip-kepala">-</span></div>
                     </div>
-                    <span class="bg-emerald-800 text-white font-extrabold px-3 py-1 rounded-md text-xs tracking-wide shadow-sm">
-                        SKL DIGITAL
-                    </span>
                 </div>
             </div>
+        </div>
+    </section>
 
-            <!-- KOLOM KANAN: Tepat 5 Kolom (7 + 5 = 12) -->
-            <div class="lg:col-span-5 xl:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6">
-                <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
-                    <div>
-                        <!-- Judul Satu Baris -->
-                        <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
-                            Sistem Informasi Kelulusan
-                        </h2>
-
-                        <!-- Nama Madrasah Lengkap Tanpa Terpotong -->
-                        <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
-                            MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
-                        </div>
-
-                        <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5">
-                            Pilih jalur akses sesuai peran Anda di bawah ini
-                        </p>
+    <!-- HALAMAN PANEL ADMIN -->
+    <section id="view-admin" class="hidden max-w-7xl mx-auto p-4 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- SIDEBAR ADMIN -->
+            <aside class="lg:col-span-3 bg-emerald-800 text-white rounded-2xl p-4 shadow-md space-y-4 lg:sticky lg:top-20">
+                <div class="flex items-center gap-3 border-b border-emerald-700 pb-3">
+                    <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="w-11 h-11 rounded-full bg-white object-contain p-0.5 shrink-0" />
+                    <div class="min-w-0">
+                        <div id="aside-nama-madrasah" class="text-xs font-extrabold leading-snug truncate">MADRASAH</div>
+                        <div class="text-[11px] text-emerald-200">TP <span id="aside-tahun-pelajaran">2026/2027</span></div>
                     </div>
+                </div>
 
-                    <!-- Switcher Mode Login: Login Admin vs Login Siswa (Keduanya Hijau) -->
-                    <div class="grid grid-cols-2 gap-1.5 bg-emerald-100/80 p-1 rounded-xl border border-emerald-200 text-xs font-bold">
-                        <button type="button" id="tab-mode-admin" onclick="gantiModeAksesAwal('admin')" class="py-2 px-3 rounded-lg bg-emerald-600 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
-                            <i class="fas fa-user-shield"></i>
-                            <span>Login Admin</span>
-                        </button>
-                        <button type="button" id="tab-mode-siswa" onclick="gantiModeAksesAwal('siswa')" class="py-2 px-3 rounded-lg text-emerald-900 hover:bg-white/80 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
-                            <i class="fas fa-id-card"></i>
-                            <span>Login Siswa</span>
-                        </button>
-                    </div>
+                <nav class="space-y-1 text-xs font-semibold">
+                    <button type="button" data-admin-tab="tab-dashboard" onclick="switchAdminTab('tab-dashboard')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl bg-emerald-600 text-white flex items-center gap-2.5 cursor-pointer transition">
+                        <i class="fas fa-chart-pie w-4"></i> <span>Dashboard</span>
+                    </button>
+                    <button type="button" data-admin-tab="tab-profil" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl text-emerald-50 hover:bg-emerald-600 flex items-center gap-2.5 cursor-pointer transition">
+                        <i class="fas fa-school w-4"></i> <span>Profil Madrasah</span>
+                    </button>
+                    <button type="button" data-admin-tab="tab-mapel" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl text-emerald-50 hover:bg-emerald-600 flex items-center gap-2.5 cursor-pointer transition">
+                        <i class="fas fa-book-open w-4"></i> <span>Mata Pelajaran</span>
+                    </button>
+                    <button type="button" data-admin-tab="tab-siswa" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl text-emerald-50 hover:bg-emerald-600 flex items-center gap-2.5 cursor-pointer transition">
+                        <i class="fas fa-users w-4"></i> <span>Data Siswa</span>
+                    </button>
+                    <button type="button" data-admin-tab="tab-nilai" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl text-emerald-50 hover:bg-emerald-600 flex items-center gap-2.5 cursor-pointer transition">
+                        <i class="fas fa-square-poll-vertical w-4"></i> <span>Input Nilai</span>
+                    </button>
+                    <button type="button" data-admin-tab="tab-guru" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl text-emerald-50 hover:bg-emerald-600 flex items-center gap-2.5 cursor-pointer transition">
+                        <i class="fas fa-chalkboard-user w-4"></i> <span>Data Guru</span>
+                    </button>
+                    <button type="button" data-admin-tab="tab-admin-akun" onclick="switchAdminTab('tab-admin-akun')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl text-emerald-50 hover:bg-emerald-600 flex items-center gap-2.5 cursor-pointer transition">
+                        <i class="fas fa-user-gear w-4"></i> <span>Akun Admin</span>
+                    </button>
+                </nav>
+            </aside>
 
-                    <!-- FORM 1: LOGIN ADMIN -->
-                    <div id="panel-login-admin" class="space-y-3">
-                        <div class="text-[11px] font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-                            Akses khusus Operator &amp; Pengelola Kelulusan Madrasah.
-                        </div>
-
-                        <form onsubmit="prosesLoginAdminAwal(event)" class="space-y-3 text-xs">
-                            <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                    <i class="fas fa-user"></i>
-                                </span>
-                                <input type="text" id="login-admin-user" required placeholder="Username Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
-                            </div>
-
-                            <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                    <i class="fas fa-key"></i>
-                                </span>
-                                <input type="password" id="login-admin-pass" required placeholder="Password Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
-                                <button type="button" onclick="togglePasswordLoginAwal()" aria-label="Tampilkan atau sembunyikan password" class="w-10 h-10 bg-emerald-50 hover:bg-emerald-100 border-l border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0 cursor-pointer">
-                                    <i id="icon-toggle-pass-awal" class="fas fa-eye"></i>
-                                </button>
-                            </div>
-
-                            <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                    <i class="fas fa-calendar-days"></i>
-                                </span>
-                                <select id="login-tahun-pelajaran" class="w-full px-3 py-2.5 text-xs text-slate-800 bg-white focus:outline-none">
-                                    <option value="2026/2027" selected>2026/2027</option>
-                                    <option value="2025/2026">2025/2026</option>
-                                    <option value="2027/2028">2027/2028</option>
-                                </select>
-                            </div>
-
-                            <div class="pt-1">
-                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-md shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2">
-                                    <i class="fas fa-right-to-bracket"></i>
-                                    <span>Login Admin</span>
-                                </button>
-                            </div>
-                        </form>
-
-                        <!-- Menu Lupa Password di Bawah Login Admin -->
-                        <div class="pt-2 border-t border-emerald-200 flex items-center justify-between text-[11px]">
-                            <span class="text-slate-500">Kesulitan masuk akun?</span>
-                            <button type="button" onclick="bukaModalLupaPasswordAdmin()" class="font-bold text-emerald-700 hover:text-emerald-900 underline inline-flex items-center gap-1 cursor-pointer">
-                                <i class="fas fa-unlock-keyhole"></i>
-                                <span>Lupa Password? Ubah Password</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA -->
-                    <div id="panel-login-siswa" class="hidden space-y-3">
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
-                            <div id="countdown-label" class="font-bold text-emerald-900 flex items-center gap-1.5">
-                                <i class="fas fa-clock text-emerald-700"></i> Portal Pengumuman Kelulusan
-                            </div>
-                            <div id="countdown-grid" class="hidden flex-row flex-wrap items-center justify-between gap-1.5 mt-2">
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-hari" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Hr</span></div>
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-jam" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Jam</span></div>
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-menit" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Mnt</span></div>
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-detik" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Dtk</span></div>
-                            </div>
-                            <div id="countdown-target-teks" class="text-[11px] text-slate-600 mt-1"></div>
-                            <div id="countdown-batas-teks" class="text-[11px] font-semibold text-amber-800 mt-1">
-                                <span id="countdown-batas-teks-isi">Batas waktu lihat &amp; download: Belum diatur</span>
-                            </div>
-                        </div>
-
-                        <form onsubmit="cekKelulusanSiswa(event)" class="space-y-3 text-xs">
+            <!-- KONTEN TAB ADMIN -->
+            <div class="lg:col-span-9 space-y-5">
+                <!-- TAB DASHBOARD -->
+                <div id="tab-dashboard" class="admin-panel space-y-5">
+                    <div class="bg-white rounded-2xl border p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <label for="input-nisn" class="block text-xs font-bold text-emerald-950 mb-1">NISN Peserta Didik</label>
-                                <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                    <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                        <i class="fas fa-id-card"></i>
-                                    </span>
-                                    <input type="text" id="input-nisn" required placeholder="Masukkan 10 digit NISN" class="w-full px-3 py-2.5 text-xs font-mono text-slate-800 focus:outline-none" />
-                                </div>
+                                <h2 id="panel-nama-madrasah" class="text-base font-extrabold text-slate-900">Dashboard Kelulusan</h2>
+                                <p class="text-xs text-slate-500">Ringkasan statistik kelulusan, nilai, dan aktivitas akses siswa.</p>
                             </div>
-
-                            <button type="submit" id="btn-cek-siswa" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-md shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition">
-                                <i class="fas fa-search"></i>
-                                <span>Login &amp; Cek Kelulusan</span>
+                            <button type="button" id="btn-muat-ulang-dashboard" onclick="refreshDashboardUtama(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-2 cursor-pointer">
+                                <i id="icon-muat-ulang-dashboard" class="fas fa-rotate"></i> Muat Ulang
                             </button>
-                        </form>
+                        </div>
 
-                        <div class="pt-3 border-t border-emerald-200 text-[11px] leading-relaxed">
-                            <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-lg p-2.5">
-                                <p class="font-extrabold uppercase tracking-wide text-red-700 flex items-center gap-1.5">
-                                    <i class="fas fa-triangle-exclamation"></i> INFO PENTING
-                                </p>
-                                <p class="font-semibold mt-1">
-                                    "Dilarang Melakukan Konvoi, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas"
-                                </p>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                            <div class="bg-slate-50 border rounded-xl p-3"><div class="text-[11px] text-slate-500">Total Siswa</div><div id="dash-total-siswa" class="text-lg font-extrabold text-slate-900">0</div></div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="text-[11px] text-emerald-700">Sudah Lihat</div><div id="dash-sudah-lihat" class="text-lg font-extrabold text-emerald-800">0</div></div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="text-[11px] text-emerald-700">Sudah Download</div><div id="dash-sudah-download" class="text-lg font-extrabold text-emerald-800">0</div></div>
+                            <div class="bg-slate-50 border rounded-xl p-3"><div class="text-[11px] text-slate-500">% Lihat</div><div id="dash-persen-lihat" class="text-lg font-extrabold text-emerald-700">0.0%</div></div>
+                            <div class="bg-slate-50 border rounded-xl p-3"><div class="text-[11px] text-slate-500">% Download</div><div id="dash-persen-download" class="text-lg font-extrabold text-emerald-700">0.0%</div></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="border rounded-2xl p-4 space-y-2">
+                                <div class="text-xs font-bold text-slate-800">Distribusi Status Kelulusan</div>
+                                <div class="h-44"><canvas id="chart-status-kelulusan"></canvas></div>
+                                <div class="flex justify-around text-[11px] pt-1">
+                                    <span>Lulus: <strong id="grafik-jml-lulus">0</strong></span>
+                                    <span>Tidak: <strong id="grafik-jml-tidak-lulus">0</strong></span>
+                                    <span>Ditunda: <strong id="grafik-jml-ditunda">0</strong></span>
+                                </div>
+                            </div>
+                            <div class="border rounded-2xl p-4 space-y-2">
+                                <div class="text-xs font-bold text-slate-800">Nilai Rata-Rata Tertinggi & Terendah</div>
+                                <div class="h-44"><canvas id="chart-nilai-tertinggi-terendah"></canvas></div>
+                                <div class="flex justify-around text-[11px] pt-1">
+                                    <span>Max: <strong id="grafik-nilai-tertinggi">0.00</strong></span>
+                                    <span>Min: <strong id="grafik-nilai-terendah">0.00</strong></span>
+                                </div>
+                            </div>
+                            <div class="border rounded-2xl p-4 space-y-2">
+                                <div class="text-xs font-bold text-slate-800">Aktivitas Login & Download SKL</div>
+                                <div class="h-44"><canvas id="chart-login-download-pengumuman"></canvas></div>
+                                <div class="flex justify-around text-[11px] pt-1">
+                                    <span>Login: <strong id="grafik-sudah-login">0</strong></span>
+                                    <span>Unduh: <strong id="grafik-sudah-download">0</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 text-xs">
+                        <div class="bg-white rounded-2xl border p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-extrabold text-slate-900">Siswa Sudah Melihat (<span id="badge-count-lihat">0</span>)</h3>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="eksporExcelAktivitas('lihat')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-lg cursor-pointer">Excel</button>
+                                    <button type="button" onclick="eksporPDFAktivitas('lihat')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-2.5 py-1 rounded-lg cursor-pointer">PDF</button>
+                                    <button type="button" onclick="hapusSemuaHistoriAktivitas('lihat')" class="bg-red-50 hover:bg-red-100 text-red-700 font-semibold px-2.5 py-1 rounded-lg cursor-pointer">Hapus Semua</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto max-h-64">
+                                <table class="w-full border-collapse">
+                                    <thead class="bg-slate-50">
+                                        <tr>
+                                            <th class="p-2 border w-10 text-center">No</th>
+                                            <th class="p-2 border text-left">Nama</th>
+                                            <th class="p-2 border text-left">NISN (Kelas)</th>
+                                            <th class="p-2 border text-left">Waktu</th>
+                                            <th class="p-2 border w-12 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-dash-lihat"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-extrabold text-slate-900">Siswa Sudah Download SKL (<span id="badge-count-download">0</span>)</h3>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="eksporExcelAktivitas('download')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-lg cursor-pointer">Excel</button>
+                                    <button type="button" onclick="eksporPDFAktivitas('download')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-2.5 py-1 rounded-lg cursor-pointer">PDF</button>
+                                    <button type="button" onclick="hapusSemuaHistoriAktivitas('download')" class="bg-red-50 hover:bg-red-100 text-red-700 font-semibold px-2.5 py-1 rounded-lg cursor-pointer">Hapus Semua</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto max-h-64">
+                                <table class="w-full border-collapse">
+                                    <thead class="bg-slate-50">
+                                        <tr>
+                                            <th class="p-2 border w-10 text-center">No</th>
+                                            <th class="p-2 border text-left">Nama</th>
+                                            <th class="p-2 border text-left">NISN (Kelas)</th>
+                                            <th class="p-2 border text-left">Waktu</th>
+                                            <th class="p-2 border w-12 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-dash-download"></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- VIEW 2: HASIL KELULUSAN & SKL SISWA -->
-        <section id="view-siswa-hasil" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                <div class="text-xs sm:text-sm font-semibold text-slate-700">
-                    Peserta Didik: <span id="label-siswa-aktif" class="font-extrabold text-emerald-700"></span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="btn-download-skl" onclick="downloadPDFSKL()" class="bg-red-600 hover:bg-red-700 disabled:bg-slate-400 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-file-pdf"></i> Unduh PDF SKL
-                    </button>
-                    <button type="button" id="btn-cetak-skl" onclick="cetakSKLSiswa()" class="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-print"></i> Cetak A4
-                    </button>
-                    <button type="button" id="btn-logout-siswa" onclick="logoutSiswa()" class="bg-red-800 hover:bg-red-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-right-from-bracket"></i> Logout
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
-                <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">NISN / NIS</span><strong id="kartu-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Tempat, Tgl Lahir</span><strong id="kartu-siswa-ttl" class="text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Nama Orang Tua</span><strong id="kartu-siswa-ortu" class="text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Kelas / Program</span><strong id="kartu-siswa-kelas" class="text-slate-900">-</strong></div>
-            </div>
-
-            <div id="banner-status" class="p-6 sm:p-8 rounded-2xl text-white text-center shadow-md bg-emerald-600 space-y-2">
-                <p id="deskripsi-status-lulus" class="text-xs sm:text-sm opacity-95">Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan:</p>
-                <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold tracking-wide">LULUS</div>
-            </div>
-
-            <div id="wadah-skl-utama" class="mx-auto">
-                <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-5 sm:p-7 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
-                    <div class="flex items-center border-b-[3px] border-double border-black pb-2 mb-3">
-                        <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
-                        <div class="text-center flex-1 leading-tight">
-                            <div class="text-xs font-bold uppercase tracking-wide">YAYASAN PONDOK PESASNTREN BAITURRAHMAN</div>
-                            <div id="skl-nama-madrasah" class="text-[15px] font-bold uppercase tracking-wide mt-0.5"></div>
-                            <div id="skl-nsm-npsn" class="text-[11px] font-semibold mt-0.5"></div>
-                            <div id="skl-alamat" class="text-[10.5px] mt-0.5"></div>
+                <!-- TAB PROFIL MADRASAH -->
+                <div id="tab-profil" class="admin-panel hidden space-y-5">
+                    <form onsubmit="simpanProfilMadrasah(event)" class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
+                        <div class="flex items-center justify-between gap-3">
+                            <h2 class="text-base font-extrabold text-slate-900">Profil Madrasah & Pengaturan SKL</h2>
+                            <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Preview Logo" class="w-12 h-12 rounded-full border object-contain p-0.5" />
                         </div>
-                    </div>
-
-                    <div class="text-center my-2.5">
-                        <h3 class="text-[14px] font-bold underline uppercase tracking-wide">SURAT KETERANGAN LULUS</h3>
-                        <div class="text-[11.5px] mt-0.5">Nomor: <span id="skl-nomor-surat">-</span></div>
-                    </div>
-
-                    <p class="text-[11.5px] leading-snug mb-1.5">
-                        Kepala <span id="skl-nama-madrasah-pembuka" class="font-bold uppercase"></span> menerangkan dengan sesungguhnya bahwa:
-                    </p>
-
-                    <table class="w-full text-[11.5px] mb-2">
-                        <tr>
-                            <td class="py-0.5 w-44">Nama Lengkap</td>
-                            <td class="py-0.5 w-3">:</td>
-                            <td id="skl-nama-siswa" class="py-0.5 font-bold uppercase"></td>
-                        </tr>
-                        <tr>
-                            <td class="py-0.5">Tempat, Tanggal Lahir</td>
-                            <td class="py-0.5">:</td>
-                            <td id="skl-ttl" class="py-0.5 uppercase"></td>
-                        </tr>
-                        <tr>
-                            <td class="py-0.5">NISN / NIS</td>
-                            <td class="py-0.5">:</td>
-                            <td id="skl-nis-nisn" class="py-0.5"></td>
-                        </tr>
-                        <tr>
-                            <td class="py-0.5">Nama Orang Tua</td>
-                            <td class="py-0.5">:</td>
-                            <td id="skl-ortu" class="py-0.5 uppercase"></td>
-                        </tr>
-                        <tr>
-                            <td class="py-0.5">Kelas / Program</td>
-                            <td class="py-0.5">:</td>
-                            <td id="skl-kelas" class="py-0.5 uppercase"></td>
-                        </tr>
-                    </table>
-
-                    <div class="skl-status-blok mb-2">
-                        <p class="text-[11.5px] leading-snug mb-1.5">
-                            Berdasarkan kriteria kelulusan peserta didik Tahun Pelajaran <span id="skl-tp" class="font-semibold"></span> dan hasil rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik tersebut di atas dinyatakan:
-                        </p>
-                        <div class="my-1.5 flex justify-center">
-                            <div id="skl-kotak-status" class="border-2 border-black px-5 py-1 text-[13px] font-bold uppercase tracking-wider text-center"></div>
-                        </div>
-                        <p class="text-[11.5px] leading-snug mt-1.5">
-                            Dengan daftar nilai ujian madrasah sebagai berikut:
-                        </p>
-                    </div>
-
-                    <table class="w-full text-[11px] border-collapse border border-black mb-2.5">
-                        <thead>
-                            <tr class="bg-gray-100">
-                                <th class="border border-black px-2 py-1 w-10 text-center">No</th>
-                                <th class="border border-black px-3 py-1 text-left">Mata Pelajaran</th>
-                                <th class="border border-black px-3 py-1 w-20 text-center">Nilai</th>
-                            </tr>
-                        </thead>
-                        <tbody id="skl-tabel-nilai"></tbody>
-                        <tfoot>
-                            <tr class="font-bold bg-gray-50">
-                                <td colspan="2" class="border border-black px-3 py-1 text-right">Rata-Rata Nilai</td>
-                                <td id="skl-rata-rata" class="border border-black px-3 py-1 text-center">0.00</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-
-                    <div class="flex justify-end mt-3 skl-ttd-blok">
-                        <div class="text-center text-[11.5px] w-64 leading-snug">
-                            <div><span id="skl-tempat-ttd">Bagek Papan</span>, <span id="skl-tanggal-ttd">-</span></div>
-                            <div class="font-semibold">Kepala Madrasah,</div>
-                            <div class="my-1 flex justify-center">
-                                <div id="skl-qr-code"></div>
-                            </div>
-                            <div id="skl-kepala" class="font-bold underline mt-1"></div>
-                            <div>NIP. <span id="skl-nip-kepala">-</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW 3: DASHBOARD ADMIN -->
-        <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 py-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <aside class="lg:col-span-3 bg-emerald-800 border border-emerald-700 rounded-2xl p-4 shadow-md h-fit space-y-4 text-white">
-                    <div class="flex items-center gap-3 pb-3 border-b border-emerald-700">
-                        <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="w-11 h-11 rounded-full bg-white border p-0.5 object-contain shrink-0" />
-                        <div class="min-w-0">
-                            <div id="aside-nama-madrasah" class="text-xs font-extrabold text-white truncate">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
-                            <div class="text-[11px] text-emerald-200 font-semibold">TP <span id="aside-tahun-pelajaran">2026/2027</span></div>
-                        </div>
-                    </div>
-
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 px-2">Menu Utama</div>
-                    <nav class="space-y-1 text-xs font-semibold">
-                        <button type="button" data-admin-tab="tab-dashboard" onclick="switchAdminTab('tab-dashboard')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left bg-emerald-600 text-white cursor-pointer transition">
-                            <i class="fas fa-chart-pie w-4"></i> Dashboard Utama
-                        </button>
-                        <button type="button" data-admin-tab="tab-profil" onclick="switchAdminTab('tab-profil')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
-                            <i class="fas fa-school w-4"></i> Profil Madrasah &amp; Jadwal
-                        </button>
-                        <button type="button" data-admin-tab="tab-guru" onclick="switchAdminTab('tab-guru')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
-                            <i class="fas fa-chalkboard-user w-4"></i> Data Guru
-                        </button>
-                        <button type="button" data-admin-tab="tab-mapel" onclick="switchAdminTab('tab-mapel')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
-                            <i class="fas fa-book w-4"></i> Mata Pelajaran
-                        </button>
-                        <button type="button" data-admin-tab="tab-siswa" onclick="switchAdminTab('tab-siswa')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
-                            <i class="fas fa-users w-4"></i> Data Siswa
-                        </button>
-                        <button type="button" data-admin-tab="tab-nilai" onclick="switchAdminTab('tab-nilai')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
-                            <i class="fas fa-clipboard-list w-4"></i> Input Nilai &amp; Rekap
-                        </button>
-                        <button type="button" data-admin-tab="tab-admin-akun" onclick="switchAdminTab('tab-admin-akun')" class="admin-tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-emerald-50 hover:bg-emerald-600 hover:text-white cursor-pointer transition">
-                            <i class="fas fa-user-cog w-4"></i> Akun Admin
-                        </button>
-                    </nav>
-
-                    <div class="pt-3 border-t border-emerald-700">
-                        <button type="button" onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-red-900 hover:bg-red-950 text-white cursor-pointer transition shadow-sm">
-                            <i class="fas fa-right-from-bracket w-4"></i> Keluar
-                        </button>
-                    </div>
-                </aside>
-
-                <div class="lg:col-span-9 space-y-6">
-                    <!-- TAB 1: DASHBOARD UTAMA -->
-                    <div id="tab-dashboard" class="admin-panel space-y-6">
-                        <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                            <div class="flex justify-end mb-2">
-                                <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
-                                    Memperbarui data siswa, aktivitas &amp; grafik terbaru
-                                </span>
-                            </div>
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <h3 class="text-base font-bold text-slate-900">Ringkasan Aktivitas Siswa</h3>
-                                <button type="button" id="btn-muat-ulang-dashboard" onclick="refreshDashboardUtama(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
-                                    <i id="icon-muat-ulang-dashboard" class="fas fa-sync-alt"></i> Muat Ulang Data
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <div class="text-xs text-slate-500">Total Siswa Terdaftar</div>
-                                <div id="dash-total-siswa" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-                                <div class="text-[11px] text-slate-400 mt-1">Data induk kelulusan</div>
-                            </div>
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <div class="flex items-center justify-between text-xs text-slate-500">
-                                    <span>Sudah Login / Lihat</span>
-                                    <span id="dash-persen-lihat" class="font-bold text-emerald-700">0.0%</span>
-                                </div>
-                                <div id="dash-sudah-lihat" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-                                <div class="text-[11px] text-slate-400 mt-1">Siswa membuka pengumuman</div>
-                            </div>
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <div class="flex items-center justify-between text-xs text-slate-500">
-                                    <span>Sudah Download Pengumuman</span>
-                                    <span id="dash-persen-download" class="font-bold text-amber-700">0.0%</span>
-                                </div>
-                                <div id="dash-sudah-download" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
-                                <div class="text-[11px] text-slate-400 mt-1">Siswa mengunduh / mencetak SKL</div>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
-                                    Status Kelulusan (Lulus, Tidak Lulus &amp; Ditunda)
-                                </h4>
-                                <div class="h-56"><canvas id="chart-status-kelulusan"></canvas></div>
-                                <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
-                                    <div class="bg-emerald-50 rounded-lg p-1.5"><span id="grafik-jml-lulus" class="font-bold text-emerald-700">0</span><span class="block text-[10px] text-slate-600">Lulus</span></div>
-                                    <div class="bg-red-50 rounded-lg p-1.5"><span id="grafik-jml-tidak-lulus" class="font-bold text-red-700">0</span><span class="block text-[10px] text-slate-600">Tidak Lulus</span></div>
-                                    <div class="bg-amber-50 rounded-lg p-1.5"><span id="grafik-jml-ditunda" class="font-bold text-amber-700">0</span><span class="block text-[10px] text-slate-600">Ditunda</span></div>
-                                </div>
-                            </div>
-
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
-                                    Nilai Tertinggi &amp; Terendah
-                                </h4>
-                                <div class="h-56"><canvas id="chart-nilai-tertinggi-terendah"></canvas></div>
-                                <div class="grid grid-cols-2 gap-2 mt-3 text-center text-xs">
-                                    <div class="bg-emerald-50 rounded-lg p-1.5"><span id="grafik-nilai-tertinggi" class="font-bold text-emerald-700">0.00</span><span class="block text-[10px] text-slate-600">Tertinggi</span></div>
-                                    <div class="bg-orange-50 rounded-lg p-1.5"><span id="grafik-nilai-terendah" class="font-bold text-orange-700">0.00</span><span class="block text-[10px] text-slate-600">Terendah</span></div>
-                                </div>
-                            </div>
-
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
-                                    Sudah Login &amp; Download Pengumuman
-                                </h4>
-                                <div class="h-56"><canvas id="chart-login-download-pengumuman"></canvas></div>
-                                <div class="grid grid-cols-2 gap-2 mt-3 text-center text-xs">
-                                    <div class="bg-emerald-50 rounded-lg p-1.5"><span id="grafik-sudah-login" class="font-bold text-emerald-700">0</span><span class="block text-[10px] text-slate-600">Sudah Login</span></div>
-                                    <div class="bg-yellow-50 rounded-lg p-1.5"><span id="grafik-sudah-download" class="font-bold text-yellow-700">0</span><span class="block text-[10px] text-slate-600">Download</span></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                    <h4 class="text-sm font-bold text-slate-900">Siswa Sudah Login / Melihat (<span id="badge-count-lihat">0</span>)</h4>
-                                    <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="eksporExcelAktivitas('lihat')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer"><i class="fas fa-file-excel mr-1"></i> Excel</button>
-                                        <button type="button" onclick="eksporPDFAktivitas('lihat')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer"><i class="fas fa-file-pdf mr-1"></i> PDF</button>
-                                        <button type="button" onclick="hapusSemuaHistoriAktivitas('lihat')" class="bg-slate-200 hover:bg-red-100 text-red-700 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer"><i class="fas fa-trash-alt mr-1"></i> Hapus Semua</button>
-                                    </div>
-                                </div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-xs border-collapse">
-                                        <thead>
-                                            <tr class="bg-emerald-50 text-slate-700">
-                                                <th class="p-2 border text-center w-10">No</th>
-                                                <th class="p-2 border text-left">Nama</th>
-                                                <th class="p-2 border text-left">NISN (Kelas)</th>
-                                                <th class="p-2 border text-left">Waktu</th>
-                                                <th class="p-2 border text-center w-12">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tbody-dash-lihat">
-                                            <tr><td colspan="5" class="p-4 border text-center text-slate-400">Belum ada siswa yang login / melihat pengumuman.</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                    <h4 class="text-sm font-bold text-slate-900">Siswa Sudah Download Pengumuman (<span id="badge-count-download">0</span>)</h4>
-                                    <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="eksporExcelAktivitas('download')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer"><i class="fas fa-file-excel mr-1"></i> Excel</button>
-                                        <button type="button" onclick="eksporPDFAktivitas('download')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer"><i class="fas fa-file-pdf mr-1"></i> PDF</button>
-                                        <button type="button" onclick="hapusSemuaHistoriAktivitas('download')" class="bg-slate-200 hover:bg-red-100 text-red-700 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer"><i class="fas fa-trash-alt mr-1"></i> Hapus Semua</button>
-                                    </div>
-                                </div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-xs border-collapse">
-                                        <thead>
-                                            <tr class="bg-emerald-50 text-slate-700">
-                                                <th class="p-2 border text-center w-10">No</th>
-                                                <th class="p-2 border text-left">Nama</th>
-                                                <th class="p-2 border text-left">NISN (Kelas)</th>
-                                                <th class="p-2 border text-left">Waktu</th>
-                                                <th class="p-2 border text-center w-12">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tbody-dash-download">
-                                            <tr><td colspan="5" class="p-4 border text-center text-slate-400">Belum ada siswa yang mengunduh SKL.</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- TAB 2: PROFIL MADRASAH -->
-                    <div id="tab-profil" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
-                        <h3 class="text-base font-bold text-slate-900 mb-4">Profil Madrasah &amp; Pengaturan Waktu Pengumuman</h3>
-                        <form onsubmit="simpanProfilMadrasah(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div><label class="block font-semibold mb-1">Nama Madrasah</label><input type="text" id="edit-nama-madrasah" required class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div><label class="block font-semibold mb-1">Tahun Pelajaran</label><select id="edit-tp" class="w-full border rounded-lg px-3 py-2"></select></div>
+                            <div><label class="block font-semibold mb-1">Tahun Pelajaran</label><select id="edit-tp" class="w-full border rounded-lg px-3 py-2 bg-white"></select></div>
                             <div><label class="block font-semibold mb-1">NSM</label><input type="text" id="edit-nsm" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">NPSN</label><input type="text" id="edit-npsn" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div class="md:col-span-2"><label class="block font-semibold mb-1">Alamat Madrasah</label><input type="text" id="edit-alamat" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div class="md:col-span-2"><label class="block font-semibold mb-1">Alamat Lengkap</label><input type="text" id="edit-alamat" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Kepala Madrasah</label><input type="text" id="edit-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">NIP Kepala Madrasah</label><input type="text" id="edit-nip-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Nomor SK Kelulusan</label><input type="text" id="edit-nomor-sk" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div><label class="block font-semibold mb-1">Tanggal Penetapan SKL</label><input type="text" id="edit-tgl-pengumuman" placeholder="Contoh: 05 Mei 2027" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div><label class="block font-semibold mb-1">Waktu Buka Pengumuman (Countdown)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Unduh</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div class="md:col-span-2 flex items-center gap-4">
-                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Preview Logo" class="w-14 h-14 rounded-full border p-0.5 object-contain" />
-                                <div class="flex-1"><label class="block font-semibold mb-1">Logo Madrasah (Supabase Storage: aset_madrasah)</label><input type="file" id="file-logo" accept="image/*" class="w-full border rounded-lg px-3 py-1.5 text-xs" /></div>
-                            </div>
-                            <div class="md:col-span-2 pt-2"><button type="submit" id="btn-simpan-profil" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">Simpan Profil Madrasah</button></div>
-                        </form>
-
-                        <div class="mt-6 pt-6 border-t border-emerald-200">
-                            <h4 class="text-sm font-bold text-slate-900 mb-3">Ubah Username &amp; Password Akun Admin</h4>
-                            <form onsubmit="ubahKredensialAdmin(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                                <div>
-                                    <label class="block font-semibold mb-1">Username Baru</label>
-                                    <input type="text" id="edit-admin-username" required class="w-full border rounded-lg px-3 py-2 font-mono" />
-                                </div>
-                                <div>
-                                    <label class="block font-semibold mb-1">Password Baru</label>
-                                    <input type="password" id="edit-admin-password" required placeholder="Masukkan password baru" class="w-full border rounded-lg px-3 py-2" />
-                                </div>
-                                <div>
-                                    <label class="block font-semibold mb-1">Konfirmasi Password Baru</label>
-                                    <input type="password" id="edit-admin-password-konfirmasi" required placeholder="Ulangi password baru" class="w-full border rounded-lg px-3 py-2" />
-                                </div>
-                                <div class="md:col-span-3 pt-1">
-                                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">
-                                        Simpan Username &amp; Password
-                                    </button>
-                                </div>
-                            </form>
+                            <div><label class="block font-semibold mb-1">Tanggal Pengumuman (Teks SKL)</label><input type="text" id="edit-tgl-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Jadwal Buka Pengumuman (Hitung Mundur)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Download</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div class="md:col-span-2"><label class="block font-semibold mb-1">Upload Logo Madrasah (Opsional)</label><input type="file" id="file-logo" accept="image/*" class="w-full border rounded-lg px-3 py-2 bg-slate-50" /></div>
                         </div>
-                    </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer">Simpan Profil Madrasah</button>
+                        </div>
+                    </form>
 
-                    <!-- TAB 3: MATA PELAJARAN -->
-                    <div id="tab-mapel" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
+                    <form onsubmit="ubahKredensialAdmin(event)" class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
+                        <h3 class="text-sm font-extrabold text-slate-900">Ubah Username &amp; Password Admin Aktif</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div><label class="block font-semibold mb-1">Username Baru</label><input type="text" id="edit-admin-username" required class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Password Baru</label><input type="password" id="edit-admin-password" required class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Konfirmasi Password Baru</label><input type="password" id="edit-admin-password-konfirmasi" required class="w-full border rounded-lg px-3 py-2" /></div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-xl cursor-pointer">Perbarui Kredensial</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TAB MATA PELAJARAN -->
+                <div id="tab-mapel" class="admin-panel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-base font-bold text-slate-900">Mata Pelajaran (K13)</h3>
-                            <div class="flex flex-wrap items-center gap-2 text-xs">
-                                <button type="button" onclick="downloadTemplateMapel()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
-                                <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelMapel(event)" class="hidden" /></label>
-                                <button type="button" onclick="hapusTerpilih('mata_pelajaran', '.chk-mapel', loadDataMapel)" class="bg-red-700 hover:bg-red-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Hapus Terpilih</button>
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Data Mata Pelajaran</h2>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom Kode, Nama, Kelompok, atau Urutan untuk mengedit.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="downloadTemplateMapel()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
+                                <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                                    Import Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadExcelMapel(event)" class="hidden" />
+                                </label>
+                                <button type="button" onclick="hapusTerpilih('mata_pelajaran', '.chk-mapel', loadDataMapel)" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Hapus Terpilih</button>
                             </div>
                         </div>
 
-                        <form onsubmit="tambahMapelManual(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
-                            <input type="text" id="mapel-kode" required placeholder="Kode (MTK)" class="border rounded-lg px-3 py-2 uppercase" />
-                            <input type="text" id="mapel-nama" required placeholder="Nama Mata Pelajaran" class="border rounded-lg px-3 py-2 sm:col-span-2" />
-                            <select id="mapel-kelompok" class="border rounded-lg px-3 py-2">
+                        <form onsubmit="tambahMapelManual(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-slate-50 p-3 rounded-xl border">
+                            <input type="text" id="mapel-kode" required placeholder="Kode (MTK)" class="border rounded-lg px-3 py-2 uppercase font-mono bg-white" />
+                            <input type="text" id="mapel-nama" required placeholder="Nama Mata Pelajaran" class="border rounded-lg px-3 py-2 bg-white sm:col-span-2" />
+                            <select id="mapel-kelompok" class="border rounded-lg px-3 py-2 bg-white">
                                 <option value="Wajib A">Wajib A</option>
                                 <option value="Wajib B">Wajib B</option>
-                                <option value="Peminatan & Lintas Minat">Peminatan &amp; Lintas Minat</option>
+                                <option value="Peminatan &amp; Lintas Minat">Peminatan &amp; Lintas Minat</option>
                                 <option value="Muatan Lokal">Muatan Lokal</option>
                             </select>
                             <div class="flex gap-2">
-                                <input type="number" id="mapel-urutan" value="1" min="1" class="w-16 border rounded-lg px-2 py-2 text-center" />
-                                <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg px-3 py-2 cursor-pointer">Tambah</button>
+                                <input type="number" id="mapel-urutan" min="1" value="1" class="w-16 border rounded-lg px-2 py-2 bg-white text-center" />
+                                <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-lg cursor-pointer">Tambah</button>
                             </div>
                         </form>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full text-xs border-collapse">
-                                <thead>
-                                    <tr class="bg-emerald-50">
-                                        <th class="p-2.5 border w-10 text-center"><input type="checkbox" id="check-all-mapel" onclick="document.querySelectorAll('.chk-mapel').forEach(c => c.checked = this.checked)" /></th>
+                            <table class="w-full border-collapse text-xs">
+                                <thead class="bg-emerald-50 text-emerald-950">
+                                    <tr>
+                                        <th class="p-2.5 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-mapel').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
                                         <th class="p-2.5 border text-left">Kode</th>
-                                        <th class="p-2.5 border text-left">Nama Mapel</th>
+                                        <th class="p-2.5 border text-left">Nama Mata Pelajaran</th>
                                         <th class="p-2.5 border text-left">Kelompok</th>
-                                        <th class="p-2.5 border text-center">Urutan</th>
-                                        <th class="p-2.5 border text-center">Aksi</th>
+                                        <th class="p-2.5 border w-20 text-center">Urutan</th>
+                                        <th class="p-2.5 border w-24 text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-mapel"></tbody>
                             </table>
                         </div>
                     </div>
+                </div>
 
-                    <!-- TAB 4: DATA SISWA -->
-                    <div id="tab-siswa" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
+                <!-- TAB DATA SISWA -->
+                <div id="tab-siswa" class="admin-panel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-base font-bold text-slate-900">Data Siswa</h3>
-                                <p id="info-jumlah-siswa" class="text-xs text-slate-500">Menampilkan 0 dari 0 siswa</p>
+                                <h2 class="text-base font-extrabold text-slate-900">Data Siswa</h2>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom data siswa untuk mengedit secara instan.</p>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2 text-xs">
-                                <button type="button" onclick="bukaModalTambahSiswa()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">+ Tambah Siswa</button>
-                                <button type="button" onclick="downloadTemplateSiswa()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
-                                <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelSiswa(event)" class="hidden" /></label>
-                                <button type="button" onclick="hapusTerpilih('siswa', '.chk-siswa', loadDataSiswa)" class="bg-red-700 hover:bg-red-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Hapus Terpilih</button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="bukaModalTambahSiswa()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">+ Tambah Siswa</button>
+                                <button type="button" onclick="downloadTemplateSiswa()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
+                                <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                                    Import Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadExcelSiswa(event)" class="hidden" />
+                                </label>
+                                <button type="button" onclick="hapusTerpilih('siswa', '.chk-siswa', loadDataSiswa)" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Hapus Terpilih</button>
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 text-xs">
-                            <input type="text" id="filter-siswa-cari" oninput="renderTabelSiswa()" placeholder="Cari nama, NISN, NIS, kelas..." class="border rounded-lg px-3 py-2 flex-1 min-w-[200px]" />
-                            <select id="filter-siswa-kelas" onchange="renderTabelSiswa()" class="border rounded-lg px-3 py-2"><option value="">Semua Kelas</option></select>
-                            <button type="button" onclick="resetFilterSiswa()" class="bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg font-semibold cursor-pointer">Reset</button>
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="filter-siswa-cari" oninput="renderTabelSiswa()" placeholder="Cari nama, NISN, NIS, ortu..." class="border rounded-lg px-3 py-1.5 bg-white w-56" />
+                                <select id="filter-siswa-kelas" onchange="renderTabelSiswa()" class="border rounded-lg px-3 py-1.5 bg-white">
+                                    <option value="">Semua Kelas</option>
+                                </select>
+                                <button type="button" onclick="resetFilterSiswa()" class="text-slate-600 hover:text-slate-900 px-2 py-1 cursor-pointer">Reset</button>
+                            </div>
+                            <div id="info-jumlah-siswa" class="text-slate-500 font-semibold">Menampilkan 0 dari 0 siswa</div>
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full text-xs border-collapse">
-                                <thead>
-                                    <tr class="bg-emerald-50">
-                                        <th class="p-1.5 border w-8 text-center"><input type="checkbox" id="check-all-siswa" onclick="document.querySelectorAll('.chk-siswa').forEach(c => c.checked = this.checked)" /></th>
-                                        <th class="p-1.5 border text-left">NISN</th>
-                                        <th class="p-1.5 border text-left">NIS</th>
-                                        <th class="p-1.5 border text-left">Nama Lengkap</th>
-                                        <th class="p-1.5 border text-left">Tempat Lahir</th>
-                                        <th class="p-1.5 border text-left">Tgl Lahir</th>
-                                        <th class="p-1.5 border text-left">Orang Tua</th>
-                                        <th class="p-1.5 border text-left">Kelas / Program</th>
-                                        <th class="p-1.5 border text-center">Aksi</th>
+                            <table class="w-full border-collapse text-xs">
+                                <thead class="bg-emerald-50 text-emerald-950">
+                                    <tr>
+                                        <th class="p-2 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-siswa').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
+                                        <th class="p-2 border text-left">NISN</th>
+                                        <th class="p-2 border text-left">NIS</th>
+                                        <th class="p-2 border text-left">Nama Lengkap</th>
+                                        <th class="p-2 border text-left">Tempat Lahir</th>
+                                        <th class="p-2 border text-left">Tanggal Lahir</th>
+                                        <th class="p-2 border text-left">Nama Orang Tua</th>
+                                        <th class="p-2 border text-left">Kelas / Program</th>
+                                        <th class="p-2 border text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-siswa"></tbody>
                             </table>
                         </div>
                     </div>
+                </div>
 
-                    <!-- TAB 5: INPUT NILAI & REKAP -->
-                    <div id="tab-nilai" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                                <div class="text-emerald-800">Tuntas (≥70)</div>
-                                <div id="stat-lulus-siswa" class="text-lg font-extrabold text-emerald-900">0</div>
-                                <div id="stat-persen-lulus" class="text-[11px] text-emerald-700">0.0%</div>
+                <!-- TAB INPUT NILAI -->
+                <div id="tab-nilai" class="admin-panel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Input Nilai &amp; Rekap Kelulusan</h2>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom nilai mapel atau Status untuk mengubah secara cepat.</p>
                             </div>
-                            <div class="bg-red-50 border border-red-200 rounded-xl p-3">
-                                <div class="text-red-800">Belum Tuntas (&lt;70)</div>
-                                <div id="stat-tidak-lulus-siswa" class="text-lg font-extrabold text-red-900">0</div>
-                                <div id="stat-persen-tidak-lulus" class="text-[11px] text-red-700">0.0%</div>
-                            </div>
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                                <div class="text-emerald-800">Rata-Rata Nilai</div>
-                                <div id="stat-rata-nilai-siswa" class="text-lg font-extrabold text-emerald-900">0.00</div>
-                            </div>
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                                <div class="text-emerald-800">Nilai Tertinggi</div>
-                                <div id="stat-nilai-tertinggi" class="text-lg font-extrabold text-emerald-900">0.00</div>
-                                <div id="stat-siswa-tertinggi" class="text-[11px] text-emerald-700 truncate">-</div>
-                            </div>
-                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                                <div class="text-amber-800">Nilai Terendah</div>
-                                <div id="stat-nilai-terendah" class="text-lg font-extrabold text-amber-900">0.00</div>
-                                <div id="stat-siswa-terendah" class="text-[11px] text-amber-700 truncate">-</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div id="info-jumlah-nilai" class="text-slate-500">Menampilkan 0 dari 0 siswa</div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="downloadTemplateNilai()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
-                                <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Nilai Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelNilai(event)" class="hidden" /></label>
-                                <button type="button" onclick="downloadNilaiTerinput()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Export Rekap Excel</button>
-                                <button type="button" id="btn-undo-hapus-nilai" onclick="undoHapusNilaiTerakhir()" disabled title="Urungkan penghapusan nilai terakhir" class="bg-amber-600 hover:bg-amber-700 disabled:bg-slate-200 disabled:text-slate-400 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1.5 transition">
-                                    <i class="fas fa-rotate-left"></i>
-                                    <span id="label-undo-hapus-nilai">Undo Hapus Nilai</span>
+                                <button type="button" id="btn-undo-hapus-nilai" onclick="undoHapusNilaiTerakhir()" disabled class="bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fas fa-rotate-left"></i> <span id="label-undo-hapus-nilai">Undo Hapus Nilai</span>
                                 </button>
+                                <button type="button" onclick="downloadTemplateNilai()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
+                                <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                                    Import Nilai <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadExcelNilai(event)" class="hidden" />
+                                </label>
+                                <button type="button" onclick="downloadNilaiTerinput()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">Ekspor Rekap</button>
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 text-xs">
-                            <input type="text" id="filter-nilai-cari" oninput="renderTabelInputNilai()" placeholder="Cari nama atau NISN..." class="border rounded-lg px-3 py-2 flex-1 min-w-[180px]" />
-                            <select id="filter-nilai-kelas" onchange="renderTabelInputNilai()" class="border rounded-lg px-3 py-2"><option value="">Semua Kelas</option></select>
-                            <select id="filter-nilai-status" onchange="renderTabelInputNilai()" class="border rounded-lg px-3 py-2">
-                                <option value="">Semua Status</option>
-                                <option value="LULUS">LULUS</option>
-                                <option value="TIDAK LULUS">TIDAK LULUS</option>
-                                <option value="DITUNDA">DITUNDA</option>
-                            </select>
-                            <button type="button" onclick="resetFilterNilai()" class="bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg font-semibold cursor-pointer">Reset</button>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 text-center">
+                            <div><div class="text-[10px] text-slate-500">Tuntas KKM</div><div id="stat-lulus-siswa" class="font-extrabold text-emerald-700">0</div></div>
+                            <div><div class="text-[10px] text-slate-500">Belum Tuntas</div><div id="stat-tidak-lulus-siswa" class="font-extrabold text-red-600">0</div></div>
+                            <div><div class="text-[10px] text-slate-500">% Tuntas</div><div id="stat-persen-lulus" class="font-extrabold text-emerald-700">0.0%</div></div>
+                            <div><div class="text-[10px] text-slate-500">% Belum</div><div id="stat-persen-tidak-lulus" class="font-extrabold text-red-600">0.0%</div></div>
+                            <div><div class="text-[10px] text-slate-500">Rata-Rata</div><div id="stat-rata-nilai-siswa" class="font-extrabold text-slate-900">0.00</div></div>
+                            <div><div class="text-[10px] text-slate-500">Tertinggi</div><div id="stat-nilai-tertinggi" class="font-extrabold text-emerald-700">0.00</div></div>
+                            <div><div class="text-[10px] text-slate-500">Terendah</div><div id="stat-nilai-terendah" class="font-extrabold text-orange-600">0.00</div></div>
+                            <div><div class="text-[10px] text-slate-500">Siswa Top</div><div id="stat-siswa-tertinggi" class="font-bold text-slate-800 truncate">-</div></div>
+                            <div><div class="text-[10px] text-slate-500">Siswa Min</div><div id="stat-siswa-terendah" class="font-bold text-slate-800 truncate">-</div></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="filter-nilai-cari" oninput="renderTabelInputNilai()" placeholder="Cari nama atau NISN..." class="border rounded-lg px-3 py-1.5 bg-white w-48" />
+                                <select id="filter-nilai-kelas" onchange="renderTabelInputNilai()" class="border rounded-lg px-3 py-1.5 bg-white">
+                                    <option value="">Semua Kelas</option>
+                                </select>
+                                <select id="filter-nilai-status" onchange="renderTabelInputNilai()" class="border rounded-lg px-3 py-1.5 bg-white">
+                                    <option value="">Semua Status</option>
+                                    <option value="LULUS">LULUS</option>
+                                    <option value="TIDAK LULUS">TIDAK LULUS</option>
+                                    <option value="DITUNDA">DITUNDA</option>
+                                </select>
+                                <button type="button" onclick="resetFilterNilai()" class="text-slate-600 hover:text-slate-900 px-2 py-1 cursor-pointer">Reset</button>
+                            </div>
+                            <div id="info-jumlah-nilai" class="text-slate-500 font-semibold">Menampilkan 0 dari 0 siswa</div>
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full text-xs border-collapse">
-                                <thead id="thead-input-nilai" class="bg-emerald-50"></thead>
+                            <table class="w-full border-collapse text-xs">
+                                <thead id="thead-input-nilai" class="bg-emerald-50 text-emerald-950"></thead>
                                 <tbody id="tbody-input-nilai"></tbody>
                             </table>
                         </div>
                     </div>
+                </div>
 
-                    <!-- TAB 6: DATA GURU -->
-                    <div id="tab-guru" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <h3 class="text-base font-bold text-slate-900">Data Guru</h3>
+                <!-- TAB DATA GURU -->
+                <div id="tab-guru" class="admin-panel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Data Guru &amp; Tendik</h2>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom NIP, Nama Guru, Jabatan, atau Mapel Diampu untuk mengedit.</p>
+                            </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">+ Tambah Guru</button>
-                                <button type="button" onclick="downloadTemplateGuru()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
-                                <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelGuru(event)" class="hidden" /></label>
-                                <button type="button" onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-700 hover:bg-red-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Hapus Terpilih</button>
+                                <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">+ Tambah Guru</button>
+                                <button type="button" onclick="downloadTemplateGuru()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
+                                <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                                    Import Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadExcelGuru(event)" class="hidden" />
+                                </label>
+                                <button type="button" onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Hapus Terpilih</button>
                             </div>
                         </div>
+
                         <div class="overflow-x-auto">
-                            <table class="w-full text-xs border-collapse">
-                                <thead>
-                                    <tr class="bg-emerald-50">
-                                        <th class="p-2.5 border w-10 text-center"><input type="checkbox" onclick="document.querySelectorAll('.chk-guru').forEach(c => c.checked = this.checked)" /></th>
+                            <table class="w-full border-collapse text-xs">
+                                <thead class="bg-emerald-50 text-emerald-950">
+                                    <tr>
+                                        <th class="p-2.5 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-guru').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
                                         <th class="p-2.5 border text-left">NIP</th>
                                         <th class="p-2.5 border text-left">Nama Guru</th>
                                         <th class="p-2.5 border text-left">Jabatan</th>
                                         <th class="p-2.5 border text-left">Mapel Diampu</th>
-                                        <th class="p-2.5 border text-center">Aksi</th>
+                                        <th class="p-2.5 border w-24 text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-guru"></tbody>
                             </table>
                         </div>
                     </div>
+                </div>
 
-                    <!-- TAB 7: AKUN ADMIN -->
-                    <div id="tab-admin-akun" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
-                        <h3 class="text-base font-bold text-slate-900">Kelola Akun Admin</h3>
-                        <form onsubmit="tambahAdminBaru(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-                            <input type="text" id="new-admin-nama" required placeholder="Nama Lengkap" class="border rounded-lg px-3 py-2" />
-                            <input type="text" id="new-admin-user" required placeholder="Username" class="border rounded-lg px-3 py-2" />
-                            <input type="password" id="new-admin-pass" required placeholder="Password" class="border rounded-lg px-3 py-2" />
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg px-3 py-2 cursor-pointer">Tambah Admin</button>
+                <!-- TAB AKUN ADMIN -->
+                <div id="tab-admin-akun" class="admin-panel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border p-5 space-y-4 text-xs">
+                        <h2 class="text-base font-extrabold text-slate-900">Kelola Akun Admin</h2>
+                        <form onsubmit="tambahAdminBaru(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border">
+                            <input type="text" id="new-admin-nama" required placeholder="Nama Lengkap" class="border rounded-lg px-3 py-2 bg-white" />
+                            <input type="text" id="new-admin-user" required placeholder="Username" class="border rounded-lg px-3 py-2 bg-white" />
+                            <input type="password" id="new-admin-pass" required placeholder="Password" class="border rounded-lg px-3 py-2 bg-white" />
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">Tambah Admin</button>
                         </form>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-xs border-collapse">
-                                <thead>
-                                    <tr class="bg-emerald-50">
+                            <table class="w-full border-collapse text-xs">
+                                <thead class="bg-slate-100">
+                                    <tr>
                                         <th class="p-2.5 border text-left">Nama Lengkap</th>
                                         <th class="p-2.5 border text-left">Username</th>
-                                        <th class="p-2.5 border text-left">Status</th>
-                                        <th class="p-2.5 border text-center">Aksi</th>
+                                        <th class="p-2.5 border text-left w-28">Status</th>
+                                        <th class="p-2.5 border text-center w-24">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-admin"></tbody>
@@ -879,81 +687,54 @@
                     </div>
                 </div>
             </div>
-        </section>
-    </main>
-
-    <!-- Footer Bawah -->
-    <footer class="bg-emerald-950 text-emerald-100 border-t border-emerald-800 py-3 px-4 text-center text-xs">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span>&copy; 2027 Sistem Informasi Kelulusan Baiturrahman — MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</span>
-            <span class="text-emerald-300 font-medium">Layanan Kelulusan &amp; SKL Digital Madrasah</span>
         </div>
-    </footer>
+    </section>
 
-    <!-- MODAL LUPA / UBAH PASSWORD ADMIN -->
+    <!-- MODAL LUPA PASSWORD ADMIN -->
     <div id="modal-lupa-password-admin" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 border border-emerald-200">
-            <div class="flex items-center justify-between border-b pb-3">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Lupa Password Admin</h3>
-                    <p class="text-xs text-slate-500">Masukkan username akun admin untuk mengatur password baru</p>
-                </div>
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Reset Password Admin</h3>
                 <button type="button" onclick="tutupModal('modal-lupa-password-admin')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="prosesLupaPasswordAdmin(event)" class="space-y-3 text-xs">
-                <div>
-                    <label class="block font-semibold mb-1">Username Admin</label>
-                    <input type="text" id="lupa-admin-username" required placeholder="Masukkan username admin" class="w-full border rounded-lg px-3 py-2 font-mono" />
-                </div>
-                <div>
-                    <label class="block font-semibold mb-1">Nama Lengkap (Opsional untuk verifikasi)</label>
-                    <input type="text" id="lupa-admin-nama" placeholder="Nama lengkap admin terdaftar" class="w-full border rounded-lg px-3 py-2" />
-                </div>
-                <div>
-                    <label class="block font-semibold mb-1">Password Baru</label>
-                    <input type="password" id="lupa-admin-pass-baru" required placeholder="Masukkan password baru" class="w-full border rounded-lg px-3 py-2" />
-                </div>
-                <div>
-                    <label class="block font-semibold mb-1">Konfirmasi Password Baru</label>
-                    <input type="password" id="lupa-admin-pass-konfirmasi" required placeholder="Ulangi password baru" class="w-full border rounded-lg px-3 py-2" />
-                </div>
+                <div><label class="block font-semibold mb-1">Username Admin</label><input type="text" id="lupa-admin-username" required class="w-full border rounded-lg px-3 py-2" /></div>
+                <div><label class="block font-semibold mb-1">Nama Lengkap (Opsional)</label><input type="text" id="lupa-admin-nama" class="w-full border rounded-lg px-3 py-2" /></div>
+                <div><label class="block font-semibold mb-1">Password Baru</label><input type="password" id="lupa-admin-pass-baru" required class="w-full border rounded-lg px-3 py-2" /></div>
+                <div><label class="block font-semibold mb-1">Konfirmasi Password Baru</label><input type="password" id="lupa-admin-pass-konfirmasi" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="tutupModal('modal-lupa-password-admin')" class="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">Simpan Password Baru</button>
+                    <button type="button" onclick="tutupModal('modal-lupa-password-admin')" class="bg-slate-200 px-4 py-2 rounded-lg font-semibold cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">Simpan Password</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL PREVIEW DATA SISWA & SKL -->
-    <div id="modal-preview-siswa-skl" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-slate-100 rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-emerald-200 rounded-xl px-4 py-3 sticky top-0 z-10">
+    <!-- MODAL PREVIEW SISWA & SKL -->
+    <div id="modal-preview-siswa-skl" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
                 <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Preview Data Siswa &amp; SKL</h3>
+                    <h3 class="text-base font-extrabold text-slate-900">Preview Data Siswa &amp; SKL</h3>
                     <p id="preview-modal-subjudul" class="text-xs text-slate-500">-</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="cetakDariPreviewModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-print"></i> Cetak A4
-                    </button>
-                    <button type="button" onclick="tutupModalPreviewSiswaSKL()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer">
-                        <i class="fas fa-times"></i> Tutup
-                    </button>
+                    <button type="button" onclick="cetakDariPreviewModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Cetak</button>
+                    <button type="button" onclick="tutupModalPreviewSiswaSKL()" class="text-slate-400 hover:text-slate-700 px-2 py-1 cursor-pointer"><i class="fas fa-times text-lg"></i></button>
                 </div>
             </div>
 
-            <div class="bg-white border border-emerald-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="prev-siswa-nama" class="text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">NISN / NIS</span><strong id="prev-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Tempat, Tgl Lahir</span><strong id="prev-siswa-ttl" class="text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Nama Orang Tua</span><strong id="prev-siswa-ortu" class="text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Kelas / Program</span><strong id="prev-siswa-kelas" class="text-slate-900">-</strong></div>
-                <div><span class="text-slate-400 block">Rata-Rata Nilai</span><strong id="prev-siswa-rata" class="text-slate-900">-</strong></div>
-                <div class="sm:col-span-2"><span class="text-slate-400 block">Status Kelulusan</span><span id="prev-siswa-status-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold">-</span></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border">
+                <div><div class="text-slate-400">Nama</div><div id="prev-siswa-nama" class="font-bold text-slate-900">-</div></div>
+                <div><div class="text-slate-400">NISN / NIS</div><div id="prev-siswa-nisn-nis" class="font-mono font-semibold">-</div></div>
+                <div><div class="text-slate-400">TTL</div><div id="prev-siswa-ttl" class="font-semibold">-</div></div>
+                <div><div class="text-slate-400">Orang Tua</div><div id="prev-siswa-ortu" class="font-semibold">-</div></div>
+                <div><div class="text-slate-400">Kelas</div><div id="prev-siswa-kelas" class="font-semibold">-</div></div>
+                <div><div class="text-slate-400">Rata-Rata</div><div id="prev-siswa-rata" class="font-bold text-emerald-700">0.00</div></div>
+                <div class="col-span-2"><div class="text-slate-400">Status</div><span id="prev-siswa-status-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold">-</span></div>
             </div>
 
-            <div id="wadah-skl-preview" class="overflow-x-auto pb-2"></div>
+            <div id="wadah-skl-preview"></div>
         </div>
     </div>
 
@@ -969,32 +750,32 @@
                 <div><label class="block font-semibold mb-1">NIS</label><input type="text" id="form-siswa-nis" class="w-full border rounded-lg px-3 py-2 font-mono" /></div>
                 <div class="sm:col-span-2"><label class="block font-semibold mb-1">Nama Lengkap</label><input type="text" id="form-siswa-nama" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Tempat Lahir</label><input type="text" id="form-siswa-tmp" class="w-full border rounded-lg px-3 py-2" /></div>
-                <div><label class="block font-semibold mb-1">Tanggal Lahir</label><input type="text" id="form-siswa-tgl" placeholder="Contoh: 15-06-2009" class="w-full border rounded-lg px-3 py-2" /></div>
+                <div><label class="block font-semibold mb-1">Tanggal Lahir</label><input type="text" id="form-siswa-tgl" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Nama Orang Tua</label><input type="text" id="form-siswa-ortu" class="w-full border rounded-lg px-3 py-2" /></div>
-                <div><label class="block font-semibold mb-1">Kelas / Program</label><input type="text" id="form-siswa-kelas" placeholder="Contoh: XII/IPA" class="w-full border rounded-lg px-3 py-2" /></div>
+                <div><label class="block font-semibold mb-1">Kelas / Program</label><input type="text" id="form-siswa-kelas" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div class="sm:col-span-2">
                     <label class="block font-semibold mb-1">Status Kelulusan</label>
-                    <select id="form-siswa-status" onchange="statusSiswaOverrideManual = true" class="w-full border rounded-lg px-3 py-2">
+                    <select id="form-siswa-status" onchange="statusSiswaOverrideManual = true" class="w-full border rounded-lg px-3 py-2 bg-white">
                         <option value="LULUS">LULUS</option>
                         <option value="TIDAK LULUS">TIDAK LULUS</option>
                         <option value="DITUNDA">DITUNDA</option>
                     </select>
                 </div>
-                <div class="sm:col-span-2 pt-2 flex justify-end gap-2">
+                <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
                     <button type="button" onclick="tutupModal('modal-tambah-siswa')" class="bg-slate-200 px-4 py-2 rounded-lg font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">Simpan</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">Simpan Siswa</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL INPUT NILAI SISWA -->
-    <div id="modal-input-nilai-siswa" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b pb-3">
+    <div id="modal-input-nilai-siswa" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4 my-auto max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Input Nilai Mata Pelajaran</h3>
-                    <p id="modal-nilai-identitas-siswa" class="text-xs text-slate-500"></p>
+                    <p id="modal-nilai-identitas-siswa" class="text-xs text-slate-500">-</p>
                 </div>
                 <button type="button" onclick="tutupModal('modal-input-nilai-siswa')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
@@ -1008,7 +789,7 @@
                 </div>
                 <div>
                     <label class="block font-semibold mb-1">Status Kelulusan</label>
-                    <select id="nilai-siswa-status" onchange="statusNilaiOverrideManual = true" class="w-full border rounded-lg px-3 py-2">
+                    <select id="nilai-siswa-status" onchange="statusNilaiOverrideManual = true" class="w-full border rounded-lg px-3 py-2 bg-white">
                         <option value="LULUS">LULUS</option>
                         <option value="TIDAK LULUS">TIDAK LULUS</option>
                         <option value="DITUNDA">DITUNDA</option>
@@ -1035,10 +816,10 @@
                 <div><label class="block font-semibold mb-1">Nama Mata Pelajaran</label><input type="text" id="edit-mapel-nama" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div>
                     <label class="block font-semibold mb-1">Kelompok</label>
-                    <select id="edit-mapel-kelompok" class="w-full border rounded-lg px-3 py-2">
+                    <select id="edit-mapel-kelompok" class="w-full border rounded-lg px-3 py-2 bg-white">
                         <option value="Wajib A">Wajib A</option>
                         <option value="Wajib B">Wajib B</option>
-                        <option value="Peminatan & Lintas Minat">Peminatan &amp; Lintas Minat</option>
+                        <option value="Peminatan &amp; Lintas Minat">Peminatan &amp; Lintas Minat</option>
                         <option value="Muatan Lokal">Muatan Lokal</option>
                     </select>
                 </div>
@@ -1065,7 +846,7 @@
                 <div><label class="block font-semibold mb-1">Jabatan</label><input type="text" id="form-guru-jabatan" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div>
                     <label class="block font-semibold mb-1">Mata Pelajaran Diampu</label>
-                    <select id="form-guru-mapel-select" onchange="toggleInputMapelGuruLainnya()" class="w-full border rounded-lg px-3 py-2"></select>
+                    <select id="form-guru-mapel-select" onchange="toggleInputMapelGuruLainnya()" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
                     <input type="text" id="form-guru-mapel-custom" placeholder="Tulis nama mata pelajaran..." class="hidden w-full border rounded-lg px-3 py-2 mt-2" />
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
@@ -1108,6 +889,7 @@
         let chartLoginDownloadPengumuman = null;
         let bufferKetikanSegarkan = '';
         let timerBufferSegarkan = null;
+        let sedangInlineEdit = false;
 
         const pluginLabelBatang = {
             id: 'pluginLabelBatang',
@@ -1130,6 +912,81 @@
                 });
             }
         };
+
+        function escapeAttr(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function aktifkanEditSel(td, { tipe = 'text', nilaiAwal = '', opsi = null, onSimpan, onBatalRender }) {
+            if (!td || sedangInlineEdit) return;
+            sedangInlineEdit = true;
+            let sudahSelesai = false;
+
+            const selesaikan = async (simpan) => {
+                if (sudahSelesai) return;
+                sudahSelesai = true;
+                sedangInlineEdit = false;
+                if (!simpan) {
+                    if (typeof onBatalRender === 'function') onBatalRender();
+                    return;
+                }
+                const nilaiBaru = elInput.value;
+                if (String(nilaiBaru) === String(nilaiAwal)) {
+                    if (typeof onBatalRender === 'function') onBatalRender();
+                    return;
+                }
+                if (typeof onSimpan === 'function') {
+                    await onSimpan(nilaiBaru);
+                }
+            };
+
+            let elInput;
+            if (Array.isArray(opsi)) {
+                elInput = document.createElement('select');
+                elInput.className = 'input-inline-sel';
+                opsi.forEach(opt => {
+                    const o = document.createElement('option');
+                    o.value = opt.value;
+                    o.textContent = opt.label;
+                    if (String(opt.value) === String(nilaiAwal)) o.selected = true;
+                    elInput.appendChild(o);
+                });
+            } else {
+                elInput = document.createElement('input');
+                elInput.type = tipe;
+                elInput.className = 'input-inline-sel';
+                if (tipe === 'number') {
+                    elInput.step = 'any';
+                }
+                elInput.value = nilaiAwal ?? '';
+            }
+
+            td.innerHTML = '';
+            td.appendChild(elInput);
+            elInput.focus();
+            if (typeof elInput.select === 'function') elInput.select();
+
+            elInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    selesaikan(true);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    selesaikan(false);
+                }
+            });
+            elInput.addEventListener('change', () => {
+                if (Array.isArray(opsi)) selesaikan(true);
+            });
+            elInput.addEventListener('blur', () => {
+                selesaikan(true);
+            });
+        }
 
         function gantiModeAksesAwal(mode) {
             const isSiswa = mode === 'siswa';
@@ -1419,12 +1276,6 @@
             const num = bersihkanNilaiAngka(nilai);
             if (isNaN(num)) return 'text-slate-400';
             return num < kkm ? 'text-red-600 font-bold' : 'text-slate-800';
-        }
-
-        function selNilaiKKM(nilai, kkm = KKM_BATAS, ekstraKelas = '') {
-            const num = bersihkanNilaiAngka(nilai);
-            if (isNaN(num)) return `<td class="p-2 border text-center text-slate-400 ${ekstraKelas}">-</td>`;
-            return `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(num, kkm)} ${ekstraKelas}">${num}</td>`;
         }
 
         function kelasWarnaBannerStatus(statusNorm) {
@@ -2521,6 +2372,35 @@
             renderTabelAdmin();
         }
 
+        async function simpanKolomMapelInline(id, field, nilaiBaru) {
+            if (!pastikanSupabaseSiap()) { renderTabelMapel(); return; }
+            const item = globalMapel.find(m => String(m.id) === String(id));
+            if (!item) return;
+
+            let valSimpan = nilaiBaru;
+            if (field === 'kode_mapel') {
+                valSimpan = String(nilaiBaru || '').trim().toUpperCase();
+                if (!valSimpan) { alert('Kode mapel tidak boleh kosong.'); renderTabelMapel(); return; }
+            } else if (field === 'nama_mapel') {
+                valSimpan = String(nilaiBaru || '').trim();
+                if (!valSimpan) { alert('Nama mapel tidak boleh kosong.'); renderTabelMapel(); return; }
+            } else if (field === 'urutan') {
+                valSimpan = parseInt(nilaiBaru, 10) || 1;
+            } else if (field === 'kelompok') {
+                valSimpan = String(nilaiBaru || 'Wajib A').trim();
+            }
+
+            const { error } = await db.from('mata_pelajaran').update({ [field]: valSimpan }).eq('id', id);
+            if (!error) {
+                item[field] = valSimpan;
+                await loadDataMapel();
+                tampilkanStatusAtasTengah('Perubahan kolom mapel tersimpan', { loading: false, durasi: 1600 });
+            } else {
+                alert('Gagal menyimpan perubahan mapel: ' + error.message);
+                renderTabelMapel();
+            }
+        }
+
         function renderTabelMapel() {
             populateSelectMapelGuru();
             renderTabelInputNilai();
@@ -2535,13 +2415,13 @@
                 : globalMapel.map(m => `
                     <tr>
                         <td class="p-2.5 border text-center"><input type="checkbox" value="${m.id}" class="chk-mapel w-4 h-4 cursor-pointer"></td>
-                        <td class="p-2.5 border font-mono text-xs font-bold">${m.kode_mapel}</td>
-                        <td class="p-2.5 border">${m.nama_mapel}</td>
-                        <td class="p-2.5 border text-xs">${m.kelompok || 'Wajib A'}</td>
-                        <td class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(m.kode_mapel)}', onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'kode_mapel', v), onBatalRender: renderTabelMapel })" class="p-2.5 border font-mono text-xs font-bold sel-bisa-edit" title="Klik untuk edit kode mapel">${escapeAttr(m.kode_mapel)}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(m.nama_mapel)}', onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'nama_mapel', v), onBatalRender: renderTabelMapel })" class="p-2.5 border sel-bisa-edit" title="Klik untuk edit nama mapel">${escapeAttr(m.nama_mapel)}</td>
+                        <td onclick="aktifkanEditSel(this, { nilaiAwal: '${escapeAttr(m.kelompok || 'Wajib A')}', opsi: [{ value: 'Wajib A', label: 'Wajib A' }, { value: 'Wajib B', label: 'Wajib B' }, { value: 'Peminatan & Lintas Minat', label: 'Peminatan & Lintas Minat' }, { value: 'Muatan Lokal', label: 'Muatan Lokal' }], onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'kelompok', v), onBatalRender: renderTabelMapel })" class="p-2.5 border text-xs sel-bisa-edit" title="Klik untuk ubah kelompok">${escapeAttr(m.kelompok || 'Wajib A')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'number', nilaiAwal: '${escapeAttr(m.urutan ?? 1)}', onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'urutan', v), onBatalRender: renderTabelMapel })" class="p-2.5 border text-center text-xs sel-bisa-edit" title="Klik untuk edit urutan">${m.urutan ?? 1}</td>
                         <td class="p-2.5 border text-center space-x-2">
-                            <button type="button" onclick="bukaModalEditMapel('${m.id}')" class="text-emerald-600 cursor-pointer"><i class="fas fa-pen-to-square"></i></button>
-                            <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                            <button type="button" onclick="bukaModalEditMapel('${m.id}')" class="text-emerald-600 cursor-pointer" title="Edit Lengkap"><i class="fas fa-pen-to-square"></i></button>
+                            <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 cursor-pointer" title="Hapus"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
         }
@@ -2705,6 +2585,29 @@
             renderDashboardUtama();
         }
 
+        async function simpanKolomSiswaInline(id, field, nilaiBaru) {
+            if (!pastikanSupabaseSiap()) { renderTabelSiswa(); return; }
+            const s = globalSiswa.find(item => String(item.id) === String(id));
+            if (!s) return;
+
+            const valSimpan = String(nilaiBaru ?? '').trim();
+            if ((field === 'nisn' || field === 'nama_siswa') && !valSimpan) {
+                alert(`${field === 'nisn' ? 'NISN' : 'Nama Lengkap'} tidak boleh kosong.`);
+                renderTabelSiswa();
+                return;
+            }
+
+            const { error } = await db.from('siswa').update({ [field]: valSimpan }).eq('id', id);
+            if (!error) {
+                s[field] = valSimpan;
+                await loadDataSiswa();
+                tampilkanStatusAtasTengah('Perubahan kolom siswa tersimpan', { loading: false, durasi: 1600 });
+            } else {
+                alert('Gagal menyimpan perubahan siswa: ' + error.message);
+                renderTabelSiswa();
+            }
+        }
+
         function renderTabelSiswa() {
             const tbody = document.getElementById('tbody-siswa');
             const info = document.getElementById('info-jumlah-siswa');
@@ -2722,13 +2625,13 @@
                 : filtered.map(s => `
                     <tr>
                         <td class="p-1.5 border text-center"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 cursor-pointer"></td>
-                        <td class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nisn || '-'}</td>
-                        <td class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nis || '-'}</td>
-                        <td class="p-1.5 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
-                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.tempat_lahir || '-'}</td>
-                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.tanggal_lahir || '-'}</td>
-                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.nama_ortu || '-'}</td>
-                        <td class="p-1.5 border text-xs whitespace-nowrap">${s.kelas || '-'}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nisn || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nisn', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border font-mono text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit NISN">${escapeAttr(s.nisn || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nis || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nis', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border font-mono text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit NIS">${escapeAttr(s.nis || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nama_siswa || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nama_siswa', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border font-semibold whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Nama Lengkap">${escapeAttr(s.nama_siswa || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.tempat_lahir || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'tempat_lahir', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Tempat Lahir">${escapeAttr(s.tempat_lahir || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.tanggal_lahir || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'tanggal_lahir', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Tanggal Lahir">${escapeAttr(s.tanggal_lahir || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nama_ortu || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nama_ortu', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Nama Orang Tua">${escapeAttr(s.nama_ortu || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.kelas || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'kelas', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Kelas / Program">${escapeAttr(s.kelas || '-')}</td>
                         <td class="p-1.5 border text-center space-x-2 whitespace-nowrap">
                             <button type="button" onclick="bukaPreviewSiswaSKL('${s.nisn}')" class="text-sky-600 hover:text-sky-800 cursor-pointer" title="Preview Data Siswa & SKL"><i class="fas fa-eye"></i></button>
                             <button type="button" onclick="bukaModalEditSiswa('${s.nisn}')" class="text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Edit Siswa"><i class="fas fa-pen-to-square"></i></button>
@@ -2919,6 +2822,64 @@
             btn.title = 'Urungkan penghapusan nilai terakhir';
         }
 
+        async function simpanNilaiMapelInline(nisn, kodeMapel, nilaiBaru) {
+            if (!pastikanSupabaseSiap()) { renderTabelInputNilai(); return; }
+            const s = globalSiswa.find(item => String(item.nisn) === String(nisn));
+            if (!s) return;
+
+            const nilaiMapel = { ...(s.nilai_mapel || {}) };
+            const trimmed = String(nilaiBaru ?? '').trim();
+            if (trimmed === '') {
+                delete nilaiMapel[kodeMapel];
+            } else {
+                const parsed = bersihkanNilaiAngka(trimmed);
+                if (isNaN(parsed) || parsed < 0 || parsed > 100) {
+                    alert('Nilai harus berupa angka antara 0 sampai 100.');
+                    renderTabelInputNilai();
+                    return;
+                }
+                nilaiMapel[kodeMapel] = parsed;
+            }
+
+            let total = 0, count = 0;
+            globalMapel.forEach(m => {
+                const n = bersihkanNilaiAngka(nilaiMapel[m.kode_mapel]);
+                if (!isNaN(n)) { total += n; count++; }
+            });
+            const rataRata = count > 0 ? Number((total / count).toFixed(2)) : 0;
+            const statusLama = normalisasiStatusKelulusan(s.status_lulus);
+            const statusBaru = count > 0
+                ? (statusLama === 'DITUNDA' ? 'DITUNDA' : (rataRata >= KKM_BATAS ? 'LULUS' : 'TIDAK LULUS'))
+                : (statusLama || null);
+
+            const { error } = await db.from('siswa').update({
+                nilai_mapel: nilaiMapel,
+                rata_rata: rataRata,
+                status_lulus: statusBaru
+            }).eq('nisn', String(nisn));
+
+            if (!error) {
+                await loadDataSiswa();
+                tampilkanStatusAtasTengah(`Nilai ${kodeMapel} tersimpan`, { loading: false, durasi: 1500 });
+            } else {
+                alert('Gagal menyimpan nilai: ' + error.message);
+                renderTabelInputNilai();
+            }
+        }
+
+        async function simpanStatusNilaiInline(nisn, statusBaru) {
+            if (!pastikanSupabaseSiap()) { renderTabelInputNilai(); return; }
+            const norm = normalisasiStatusKelulusan(statusBaru) || null;
+            const { error } = await db.from('siswa').update({ status_lulus: norm }).eq('nisn', String(nisn));
+            if (!error) {
+                await loadDataSiswa();
+                tampilkanStatusAtasTengah('Status kelulusan tersimpan', { loading: false, durasi: 1500 });
+            } else {
+                alert('Gagal mengubah status: ' + error.message);
+                renderTabelInputNilai();
+            }
+        }
+
         function renderTabelInputNilai() {
             sinkronkanTombolUndoHapusNilai();
             const thead = document.getElementById('thead-input-nilai');
@@ -2955,7 +2916,7 @@
                 <th class="p-2 border text-left">NISN</th>
                 <th class="p-2 border text-left">Nama Siswa</th>
                 <th class="p-2 border text-left">Kelas</th>
-                ${globalMapel.map(m => `<th class="p-2 border text-center" title="${m.nama_mapel}">${m.kode_mapel}</th>`).join('')}
+                ${globalMapel.map(m => `<th class="p-2 border text-center" title="${escapeAttr(m.nama_mapel)}">${escapeAttr(m.kode_mapel)}</th>`).join('')}
                 <th class="p-2 border text-center">Rata-Rata</th>
                 <th class="p-2 border text-center">Predikat</th>
                 <th class="p-2 border text-center">Status</th>
@@ -2969,8 +2930,12 @@
                 : filtered.map(s => {
                     const nilaiObj = s.nilai_mapel || {};
                     const selMapel = globalMapel.map(m => {
-                        const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
-                        return selNilaiKKM(parsed, KKM_BATAS);
+                        const rawVal = nilaiObj[m.kode_mapel];
+                        const parsed = bersihkanNilaiAngka(rawVal);
+                        const tampil = !isNaN(parsed) ? parsed : '-';
+                        const warna = !isNaN(parsed) ? kelasWarnaNilaiKKM(parsed, KKM_BATAS) : 'text-slate-400';
+                        const awalInput = !isNaN(parsed) ? String(parsed) : '';
+                        return `<td onclick="aktifkanEditSel(this, { tipe: 'number', nilaiAwal: '${escapeAttr(awalInput)}', onSimpan: (v) => simpanNilaiMapelInline('${escapeAttr(s.nisn)}', '${escapeAttr(m.kode_mapel)}', v), onBatalRender: renderTabelInputNilai })" class="p-2 border text-center sel-bisa-edit ${warna}" title="Klik untuk ubah nilai ${escapeAttr(m.nama_mapel)}">${tampil}</td>`;
                     }).join('');
 
                     const { adaRata, rataNum, predikat, adaMapelTerisi } = hitungInfoNilaiSiswa(s);
@@ -2982,9 +2947,11 @@
                         ? 'bg-emerald-100 text-emerald-800'
                         : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : (statusNorm ? 'bg-red-100 text-red-800' : 'text-slate-400'));
 
-                    const selStatus = statusNorm
-                        ? `<td class="p-2 border text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span></td>`
-                        : `<td class="p-2 border text-center whitespace-nowrap text-slate-400">-</td>`;
+                    const isiStatus = statusNorm
+                        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span>`
+                        : '-';
+
+                    const selStatus = `<td onclick="aktifkanEditSel(this, { nilaiAwal: '${escapeAttr(statusNorm)}', opsi: [{ value: '', label: '- (Kosong)' }, { value: 'LULUS', label: 'LULUS' }, { value: 'TIDAK LULUS', label: 'TIDAK LULUS' }, { value: 'DITUNDA', label: 'DITUNDA' }], onSimpan: (v) => simpanStatusNilaiInline('${escapeAttr(s.nisn)}', v), onBatalRender: renderTabelInputNilai })" class="p-2 border text-center whitespace-nowrap sel-bisa-edit" title="Klik untuk ubah status kelulusan">${isiStatus}</td>`;
 
                     const selRata = adaRata
                         ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${rataNum.toFixed(2)}</td>`
@@ -3206,6 +3173,29 @@
             XLSX.writeFile(wb, 'Rekap_Nilai_Kelulusan.xlsx');
         }
 
+        async function simpanKolomGuruInline(id, field, nilaiBaru) {
+            if (!pastikanSupabaseSiap()) { renderTabelGuru(); return; }
+            const g = globalGuru.find(item => String(item.id) === String(id));
+            if (!g) return;
+
+            const valSimpan = String(nilaiBaru ?? '').trim();
+            if (field === 'nama_guru' && !valSimpan) {
+                alert('Nama guru tidak boleh kosong.');
+                renderTabelGuru();
+                return;
+            }
+
+            const { error } = await db.from('guru').update({ [field]: valSimpan }).eq('id', id);
+            if (!error) {
+                g[field] = valSimpan;
+                await loadDataGuru();
+                tampilkanStatusAtasTengah('Perubahan kolom guru tersimpan', { loading: false, durasi: 1600 });
+            } else {
+                alert('Gagal menyimpan perubahan guru: ' + error.message);
+                renderTabelGuru();
+            }
+        }
+
         function renderTabelGuru() {
             const tbody = document.getElementById('tbody-guru');
             if (!tbody) return;
@@ -3214,13 +3204,13 @@
                 : globalGuru.map(g => `
                     <tr>
                         <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
-                        <td class="p-2.5 border font-mono text-xs">${g.nip || '-'}</td>
-                        <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
-                        <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
-                        <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.nip || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'nip', v), onBatalRender: renderTabelGuru })" class="p-2.5 border font-mono text-xs sel-bisa-edit" title="Klik untuk edit NIP">${escapeAttr(g.nip || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.nama_guru || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'nama_guru', v), onBatalRender: renderTabelGuru })" class="p-2.5 border font-semibold sel-bisa-edit" title="Klik untuk edit Nama Guru">${escapeAttr(g.nama_guru)}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.jabatan || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'jabatan', v), onBatalRender: renderTabelGuru })" class="p-2.5 border text-xs sel-bisa-edit" title="Klik untuk edit Jabatan">${escapeAttr(g.jabatan || '-')}</td>
+                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.mapel_diampu || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'mapel_diampu', v), onBatalRender: renderTabelGuru })" class="p-2.5 border text-xs sel-bisa-edit" title="Klik untuk edit Mapel Diampu">${escapeAttr(g.mapel_diampu || '-')}</td>
                         <td class="p-2.5 border text-center space-x-2">
-                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer"><i class="fas fa-pen-to-square"></i></button>
-                            <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer" title="Edit Lengkap"><i class="fas fa-pen-to-square"></i></button>
+                            <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 cursor-pointer" title="Hapus"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
         }
