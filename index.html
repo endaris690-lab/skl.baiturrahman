@@ -49,6 +49,14 @@
             background: #ffffff;
             outline: none;
         }
+        #tbody-input-nilai tr.baris-klik-aktif > td {
+    background-color: #ecfdf5;
+}
+#tbody-input-nilai td.kolom-klik-aktif,
+#thead-input-nilai th.kolom-klik-aktif {
+    background-color: #a7f3d0;
+    box-shadow: inset 0 0 0 2px #059669;
+}
 
         @page {
             size: A4 portrait;
@@ -1121,6 +1129,38 @@
         let bufferKetikanSegarkan = '';
         let timerBufferSegarkan = null;
         let selNilaiAktifDiedit = null;
+        let barisNilaiAktifNisn = null;
+        let kolomNilaiAktifIdx = null;
+
+        function terapkanWarnaBarisKolomNilai() {
+            const thead = document.getElementById('thead-input-nilai');
+            const tbody = document.getElementById('tbody-input-nilai');
+
+            if (thead) {
+                thead.querySelectorAll('th').forEach((th, idx) => {
+                    th.classList.toggle(
+                        'kolom-klik-aktif',
+                        barisNilaiAktifNisn !== null && kolomNilaiAktifIdx === idx
+                    );
+                });
+            }
+
+            if (!tbody) return;
+            tbody.querySelectorAll('tr').forEach((tr) => {
+                const isBarisAktif =
+                    barisNilaiAktifNisn !== null &&
+                    String(tr.dataset.nisn || '') === String(barisNilaiAktifNisn);
+
+                tr.classList.toggle('baris-klik-aktif', isBarisAktif);
+
+                tr.querySelectorAll('td').forEach((td, idx) => {
+                    td.classList.toggle(
+                        'kolom-klik-aktif',
+                        isBarisAktif && kolomNilaiAktifIdx === idx
+                    );
+                });
+            });
+        }
 
         const pluginLabelBatang = {
             id: 'pluginLabelBatang',
@@ -2934,6 +2974,22 @@
 
         function renderTabelInputNilai() {
             selNilaiAktifDiedit = null;
+            const tabelNilai = document.getElementById('tbody-input-nilai')?.closest('table');
+          if (tabelNilai && tabelNilai.dataset.klikWarnaTerpasang !== '1') {
+              tabelNilai.dataset.klikWarnaTerpasang = '1';
+              tabelNilai.addEventListener('click', (e) => {
+                  const cell = e.target.closest('td, th');
+                  const row = e.target.closest('tr');
+                  if (!cell || !row) return;
+
+                  const nisnDariRow = row.dataset.nisn;
+                  if (nisnDariRow) {
+                      barisNilaiAktifNisn = nisnDariRow;
+                      kolomNilaiAktifIdx = cell.cellIndex;
+                      terapkanWarnaBarisKolomNilai();
+                  }
+              });
+          }
             sinkronkanTombolUndoHapusNilai();
             const thead = document.getElementById('thead-input-nilai');
             const tbody = document.getElementById('tbody-input-nilai');
@@ -3129,7 +3185,7 @@
             if (!simpan || !siswa || !pastikanSupabaseSiap()) {
                 renderTabelInputNilai();
                 if (punyaTargetKananKiri) fokusSelMapelDiBaris(rowIdx, targetColIdx);
-                return;
+                return `<tr data-nisn="${s.nisn}" data-row-index="${rowIdx}">
             }
 
             const nilaiMapel = { ...(siswa.nilai_mapel || {}) };
