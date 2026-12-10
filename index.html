@@ -183,7 +183,7 @@
                     </div>
                 </div>
 
-               <!-- Baris Keunggulan Bawah Kiri -->
+                <!-- Baris Keunggulan Bawah Kiri -->
                 <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-300/60 text-[11px] text-slate-600">
                     <div class="flex flex-wrap items-center gap-4">
                         <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-check-circle text-emerald-600"></i> Terintegrasi</span>
@@ -270,6 +270,15 @@
                                 </button>
                             </div>
                         </form>
+
+                        <!-- Menu Lupa Password di Bawah Login Admin -->
+                        <div class="pt-2 border-t border-emerald-200 flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500">Kesulitan masuk akun?</span>
+                            <button type="button" onclick="bukaModalLupaPasswordAdmin()" class="font-bold text-emerald-700 hover:text-emerald-900 underline inline-flex items-center gap-1 cursor-pointer">
+                                <i class="fas fa-unlock-keyhole"></i>
+                                <span>Lupa Password? Ubah Password</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA -->
@@ -881,6 +890,41 @@
         </div>
     </footer>
 
+    <!-- MODAL LUPA / UBAH PASSWORD ADMIN -->
+    <div id="modal-lupa-password-admin" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 border border-emerald-200">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Lupa Password Admin</h3>
+                    <p class="text-xs text-slate-500">Masukkan username akun admin untuk mengatur password baru</p>
+                </div>
+                <button type="button" onclick="tutupModal('modal-lupa-password-admin')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="prosesLupaPasswordAdmin(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1">Username Admin</label>
+                    <input type="text" id="lupa-admin-username" required placeholder="Masukkan username admin" class="w-full border rounded-lg px-3 py-2 font-mono" />
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Nama Lengkap (Opsional untuk verifikasi)</label>
+                    <input type="text" id="lupa-admin-nama" placeholder="Nama lengkap admin terdaftar" class="w-full border rounded-lg px-3 py-2" />
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Password Baru</label>
+                    <input type="password" id="lupa-admin-pass-baru" required placeholder="Masukkan password baru" class="w-full border rounded-lg px-3 py-2" />
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Konfirmasi Password Baru</label>
+                    <input type="password" id="lupa-admin-pass-konfirmasi" required placeholder="Ulangi password baru" class="w-full border rounded-lg px-3 py-2" />
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="tutupModal('modal-lupa-password-admin')" class="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg font-semibold cursor-pointer">Batal</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">Simpan Password Baru</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL PREVIEW DATA SISWA & SKL -->
     <div id="modal-preview-siswa-skl" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-5">
         <div class="bg-slate-100 rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
@@ -1129,6 +1173,86 @@
             icon.className = isPass ? 'fas fa-eye-slash' : 'fas fa-eye';
         }
 
+        function bukaModalLupaPasswordAdmin() {
+            const userAwal = document.getElementById('login-admin-user')?.value.trim() || '';
+            const inpUser = document.getElementById('lupa-admin-username');
+            if (inpUser) inpUser.value = userAwal;
+            const namaEl = document.getElementById('lupa-admin-nama');
+            const passBaruEl = document.getElementById('lupa-admin-pass-baru');
+            const passKonfEl = document.getElementById('lupa-admin-pass-konfirmasi');
+            if (namaEl) namaEl.value = '';
+            if (passBaruEl) passBaruEl.value = '';
+            if (passKonfEl) passKonfEl.value = '';
+            bukaModal('modal-lupa-password-admin');
+            setTimeout(() => inpUser?.focus(), 50);
+        }
+
+        async function prosesLupaPasswordAdmin(e) {
+            e.preventDefault();
+            if (!pastikanSupabaseSiap()) return;
+
+            const username = document.getElementById('lupa-admin-username').value.trim();
+            const namaInput = document.getElementById('lupa-admin-nama').value.trim();
+            const passBaru = document.getElementById('lupa-admin-pass-baru').value;
+            const passKonfirmasi = document.getElementById('lupa-admin-pass-konfirmasi').value;
+
+            if (!username || !passBaru) {
+                alert('Username dan password baru wajib diisi.');
+                return;
+            }
+            if (passBaru !== passKonfirmasi) {
+                alert('Konfirmasi password baru tidak cocok.');
+                return;
+            }
+
+            const { data: adminTarget, error: cariErr } = await db
+                .from('admins')
+                .select('id, username, nama_lengkap')
+                .eq('username', username)
+                .maybeSingle();
+
+            if (cariErr) {
+                alert('Gagal mencari akun admin: ' + cariErr.message);
+                return;
+            }
+            if (!adminTarget) {
+                alert('Username admin tidak ditemukan.');
+                return;
+            }
+            if (namaInput && String(adminTarget.nama_lengkap || '').trim().toLowerCase() !== namaInput.toLowerCase()) {
+                alert('Nama lengkap tidak sesuai dengan username admin tersebut.');
+                return;
+            }
+
+            const { error: updateErr } = await db
+                .from('admins')
+                .update({ password: passBaru })
+                .eq('id', adminTarget.id);
+
+            if (updateErr) {
+                alert('Gagal mengubah password admin: ' + updateErr.message);
+                return;
+            }
+
+            tutupModal('modal-lupa-password-admin');
+            const loginUserEl = document.getElementById('login-admin-user');
+            const loginPassEl = document.getElementById('login-admin-pass');
+            if (loginUserEl) loginUserEl.value = adminTarget.username;
+            if (loginPassEl) loginPassEl.value = passBaru;
+
+            try {
+                const rawSession = sessionStorage.getItem('admin_session');
+                if (rawSession) {
+                    const sesi = JSON.parse(rawSession);
+                    if (String(sesi?.id) === String(adminTarget.id)) {
+                        sessionStorage.setItem('admin_session', JSON.stringify({ ...sesi, username: adminTarget.username }));
+                    }
+                }
+            } catch (_) {}
+
+            tampilkanStatusAtasTengah(`Password admin (${adminTarget.username}) berhasil diubah`, { loading: false });
+        }
+
         function tampilToastPermukaan(pesan) {
             const el = document.getElementById('toast-permukaan');
             if (!el) return;
@@ -1278,6 +1402,7 @@
 
         function normalisasiStatusKelulusan(status) {
             const s = String(status || '').trim().toUpperCase();
+            if (!s || s === '-' || s === 'KOSONG' || s === 'BELUM DITENTUKAN') return '';
             if (s === 'LULUS') return 'LULUS';
             if (s === 'DITUNDA') return 'DITUNDA';
             return 'TIDAK LULUS';
@@ -1286,7 +1411,7 @@
         function tentukanStatusOtomatisKKM(rataRata, jumlahMapel, fallbackStatus = 'LULUS', pertahankanDitunda = true) {
             const normFallback = normalisasiStatusKelulusan(fallbackStatus);
             if (pertahankanDitunda && normFallback === 'DITUNDA') return 'DITUNDA';
-            if (!jumlahMapel || jumlahMapel <= 0) return normFallback;
+            if (!jumlahMapel || jumlahMapel <= 0) return normFallback || 'TIDAK LULUS';
             return Number(rataRata) >= KKM_BATAS ? 'LULUS' : 'TIDAK LULUS';
         }
 
@@ -2162,7 +2287,7 @@
         function isiKontenSKL(siswa) {
             const ttl = `${siswa.tempat_lahir || '-'}, ${siswa.tanggal_lahir || '-'}`;
             const nisnNis = `${siswa.nisn || '-'}/${siswa.nis || '-'}`;
-            const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus);
+            const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus) || 'TIDAK LULUS';
             const namaMadrasah = globalProfil.nama_madrasah || PROFIL_DEFAULT.nama_madrasah;
 
             document.getElementById('skl-logo').src = globalProfil.logo_url || '';
@@ -2247,11 +2372,11 @@
             document.getElementById('prev-siswa-rata').textContent = rataTampil;
 
             const badge = document.getElementById('prev-siswa-status-badge');
-            badge.textContent = statusNorm;
+            badge.textContent = statusNorm || '-';
             badge.className = 'inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + (
                 statusNorm === 'LULUS'
                     ? 'bg-emerald-100 text-emerald-800'
-                    : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : 'bg-red-100 text-red-800')
+                    : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : (statusNorm ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-400'))
             );
 
             isiKontenSKL(siswa);
@@ -2287,7 +2412,7 @@
             document.getElementById('kartu-siswa-ortu').innerText = siswa.nama_ortu || '-';
             document.getElementById('kartu-siswa-kelas').innerText = siswa.kelas || '-';
 
-            const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus);
+            const statusNorm = normalisasiStatusKelulusan(siswa.status_lulus) || 'TIDAK LULUS';
             document.getElementById('deskripsi-status-lulus').innerText = KETERANGAN_STATUS_SISWA;
             document.getElementById('teks-status-lulus').innerText = statusNorm;
             document.getElementById('banner-status').className = `p-6 sm:p-8 rounded-2xl text-center shadow-md space-y-2 ${kelasWarnaBannerStatus(statusNorm)}`;
@@ -2638,7 +2763,7 @@
             document.getElementById('form-siswa-tgl').value = s.tanggal_lahir || '';
             document.getElementById('form-siswa-ortu').value = s.nama_ortu || '';
             document.getElementById('form-siswa-kelas').value = s.kelas || '';
-            document.getElementById('form-siswa-status').value = normalisasiStatusKelulusan(s.status_lulus);
+            document.getElementById('form-siswa-status').value = normalisasiStatusKelulusan(s.status_lulus) || 'LULUS';
             bukaModal('modal-tambah-siswa');
         }
 
@@ -2650,7 +2775,7 @@
             const nilaiMapelExisting = existing?.nilai_mapel || {};
             const rataExisting = parseFloat(existing?.rata_rata) || 0;
             const jumlahMapelTerisi = Object.keys(nilaiMapelExisting).length;
-            const statusDipilih = normalisasiStatusKelulusan(document.getElementById('form-siswa-status').value);
+            const statusDipilih = normalisasiStatusKelulusan(document.getElementById('form-siswa-status').value) || 'LULUS';
             const statusFinal = statusSiswaOverrideManual
                 ? statusDipilih
                 : tentukanStatusOtomatisKKM(rataExisting, jumlahMapelTerisi, statusDipilih, true);
@@ -2691,7 +2816,7 @@
                     const existing = globalSiswa.find(item => String(item.nisn) === nisn);
                     const rawStatus = String(r.status_lulus || '').trim();
                     const statusFinal = rawStatus
-                        ? normalisasiStatusKelulusan(rawStatus)
+                        ? (normalisasiStatusKelulusan(rawStatus) || 'TIDAK LULUS')
                         : tentukanStatusOtomatisKKM(parseFloat(existing?.rata_rata) || 0, Object.keys(existing?.nilai_mapel || {}).length, existing?.status_lulus || 'LULUS', true);
                     return {
                         nisn,
@@ -2851,11 +2976,15 @@
                     const { adaRata, rataNum, predikat, adaMapelTerisi } = hitungInfoNilaiSiswa(s);
                     const statusNorm = normalisasiStatusKelulusan(s.status_lulus);
                     const rankingVal = petaRanking.get(String(s.nisn));
-                    const punyaNilaiUntukHapus = adaMapelTerisi || Object.keys(nilaiObj).length > 0 || (parseFloat(s.rata_rata) || 0) > 0;
+                    const punyaNilaiUntukHapus = adaMapelTerisi || Object.keys(nilaiObj).length > 0 || (parseFloat(s.rata_rata) || 0) > 0 || Boolean(statusNorm);
 
                     const warnaStatus = statusNorm === 'LULUS'
                         ? 'bg-emerald-100 text-emerald-800'
-                        : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : 'bg-red-100 text-red-800');
+                        : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : (statusNorm ? 'bg-red-100 text-red-800' : 'text-slate-400'));
+
+                    const selStatus = statusNorm
+                        ? `<td class="p-2 border text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span></td>`
+                        : `<td class="p-2 border text-center whitespace-nowrap text-slate-400">-</td>`;
 
                     const selRata = adaRata
                         ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${rataNum.toFixed(2)}</td>`
@@ -2870,7 +2999,7 @@
                         : `<td class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
 
                     const tombolHapusNilai = punyaNilaiUntukHapus
-                        ? `<button type="button" onclick="hapusNilaiSiswa('${s.nisn}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1" title="Hapus Nilai Siswa"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`
+                        ? `<button type="button" onclick="hapusNilaiSiswa('${s.nisn}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1" title="Hapus Nilai & Status Siswa"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`
                         : `<button type="button" disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded text-[11px] font-semibold cursor-not-allowed inline-flex items-center gap-1" title="Belum ada nilai"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`;
 
                     return `<tr>
@@ -2880,7 +3009,7 @@
                         ${selMapel}
                         ${selRata}
                         ${selPredikat}
-                        <td class="p-2 border text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span></td>
+                        ${selStatus}
                         ${selRanking}
                         <td class="p-2 border text-center whitespace-nowrap">
                             <div class="inline-flex items-center justify-center gap-1.5">
@@ -2898,15 +3027,16 @@
             if (!key) return;
             const siswa = globalSiswa.find(item => String(item.nisn) === key);
             const labelNama = siswa ? `${siswa.nama_siswa} (${key})` : key;
-            if (!confirm(`Yakin ingin menghapus seluruh nilai mata pelajaran untuk ${labelNama}?`)) return;
+            if (!confirm(`Yakin ingin menghapus seluruh nilai mata pelajaran beserta status kelulusan untuk ${labelNama}?`)) return;
 
             const snapshotNilai = { ...(siswa?.nilai_mapel || {}) };
             const snapshotRata = parseFloat(siswa?.rata_rata) || 0;
-            const snapshotStatus = normalisasiStatusKelulusan(siswa?.status_lulus || 'LULUS');
+            const snapshotStatus = normalisasiStatusKelulusan(siswa?.status_lulus);
 
             const { error } = await db.from('siswa').update({
                 nilai_mapel: {},
-                rata_rata: 0
+                rata_rata: 0,
+                status_lulus: null
             }).eq('nisn', key);
 
             if (!error) {
@@ -2915,10 +3045,10 @@
                     nama_siswa: siswa?.nama_siswa || key,
                     nilai_mapel: snapshotNilai,
                     rata_rata: snapshotRata,
-                    status_lulus: snapshotStatus
+                    status_lulus: snapshotStatus || null
                 });
                 await loadDataSiswa();
-                tampilkanStatusAtasTengah(`Nilai ${labelNama} dihapus — klik Undo Hapus Nilai untuk memulihkan`, { loading: false, durasi: 3200 });
+                tampilkanStatusAtasTengah(`Nilai & status ${labelNama} dihapus — klik Undo Hapus Nilai untuk memulihkan`, { loading: false, durasi: 3200 });
             } else {
                 alert('Gagal menghapus nilai: ' + error.message);
             }
@@ -2932,13 +3062,13 @@
             const { error } = await db.from('siswa').update({
                 nilai_mapel: snapshot.nilai_mapel || {},
                 rata_rata: snapshot.rata_rata ?? 0,
-                status_lulus: snapshot.status_lulus || 'LULUS'
+                status_lulus: snapshot.status_lulus || null
             }).eq('nisn', snapshot.nisn);
 
             if (!error) {
                 stackHapusNilai.pop();
                 await loadDataSiswa();
-                tampilkanStatusAtasTengah(`Nilai ${snapshot.nama_siswa} (${snapshot.nisn}) berhasil dipulihkan`, { loading: false });
+                tampilkanStatusAtasTengah(`Nilai & status ${snapshot.nama_siswa} (${snapshot.nisn}) berhasil dipulihkan`, { loading: false });
             } else {
                 alert('Gagal mengurungkan penghapusan nilai: ' + error.message);
             }
@@ -2975,7 +3105,7 @@
             statusNilaiOverrideManual = false;
             document.getElementById('nilai-siswa-nisn').value = s.nisn;
             document.getElementById('modal-nilai-identitas-siswa').textContent = `${s.nama_siswa} • NISN: ${s.nisn} • Kelas: ${s.kelas || '-'}`;
-            document.getElementById('nilai-siswa-status').value = normalisasiStatusKelulusan(s.status_lulus);
+            document.getElementById('nilai-siswa-status').value = normalisasiStatusKelulusan(s.status_lulus) || 'LULUS';
             const nilaiObj = s.nilai_mapel || {};
             const container = document.getElementById('container-modal-nilai-mapel');
             container.innerHTML = globalMapel.map(m => {
@@ -3003,7 +3133,7 @@
                 else delete nilaiMapel[kode];
             });
             const rataRata = count > 0 ? Number((total / count).toFixed(2)) : 0;
-            const statusDipilih = normalisasiStatusKelulusan(document.getElementById('nilai-siswa-status').value);
+            const statusDipilih = normalisasiStatusKelulusan(document.getElementById('nilai-siswa-status').value) || 'LULUS';
             const statusFinal = statusNilaiOverrideManual
                 ? statusDipilih
                 : tentukanStatusOtomatisKKM(rataRata, count, statusDipilih, true);
@@ -3049,7 +3179,7 @@
                     const rataRata = count > 0 ? Number((total / count).toFixed(2)) : (parseFloat(existing?.rata_rata) || 0);
                     const rawStatus = String(r.status_lulus || '').trim();
                     const statusFinal = rawStatus
-                        ? normalisasiStatusKelulusan(rawStatus)
+                        ? (normalisasiStatusKelulusan(rawStatus) || 'TIDAK LULUS')
                         : tentukanStatusOtomatisKKM(rataRata, count, existing?.status_lulus || 'LULUS', true);
                     await db.from('siswa').update({ nilai_mapel: nilaiMapel, rata_rata: rataRata, status_lulus: statusFinal }).eq('nisn', nisn);
                 }
@@ -3066,7 +3196,7 @@
                 const nm = s.nilai_mapel || {};
                 globalMapel.forEach(m => { obj[m.kode_mapel] = nm[m.kode_mapel] ?? ''; });
                 obj['Rata-Rata'] = s.rata_rata ?? 0;
-                obj.Status = normalisasiStatusKelulusan(s.status_lulus);
+                obj.Status = normalisasiStatusKelulusan(s.status_lulus) || '-';
                 obj.Ranking = petaRanking.get(String(s.nisn)) ?? '-';
                 return obj;
             });
