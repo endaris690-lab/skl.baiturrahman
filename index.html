@@ -14,6 +14,35 @@
     <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script>
+        // Definisi awal handler gambar ilustrasi agar tersedia sebelum elemen <img> dirender
+        function tampilkanGambarIlustrasiMadrasah(imgEl) {
+            if (!imgEl) return;
+            imgEl.classList.remove('hidden');
+            const fallbackEl = document.getElementById('svg-ilustrasi-madrasah-fallback');
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+        }
+
+        function tampilkanSvgFallbackMadrasah(imgEl) {
+            if (imgEl) imgEl.classList.add('hidden');
+            const fallbackEl = document.getElementById('svg-ilustrasi-madrasah-fallback');
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+        }
+
+        function tanganiErrorIlustrasiMadrasah(imgEl) {
+            if (!imgEl) return;
+            const fallbackPng = imgEl.getAttribute('data-fallback-png') || 'assets/ilustrasi-madrasah.png';
+            const tahap = imgEl.getAttribute('data-fallback-tahap') || '0';
+
+            if (tahap === '0' && fallbackPng && imgEl.getAttribute('src') !== fallbackPng) {
+                imgEl.setAttribute('data-fallback-tahap', '1');
+                imgEl.src = fallbackPng;
+                return;
+            }
+
+            tampilkanSvgFallbackMadrasah(imgEl);
+        }
+    </script>
     <style>
         #area-skl {
             width: 100%;
@@ -100,7 +129,7 @@
     <header id="main-navbar" class="hidden bg-emerald-900 text-white shadow-md sticky top-0 z-30 border-b border-emerald-700">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <img id="nav-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0" />
+                <img id="nav-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/065f46?text=SKL';" alt="Logo Madrasah" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0" />
                 <div class="truncate">
                     <div id="nav-nama-madrasah" class="text-sm sm:text-base font-extrabold tracking-wide truncate">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
                     <div class="text-[11px] text-emerald-200 font-medium">Sistem Informasi Kelulusan &amp; SKL Digital</div>
@@ -127,13 +156,13 @@
     <!-- Konten Utama -->
     <main class="flex-1 w-full">
         <!-- VIEW 1: TAMPILAN AWAL SEBELUM LOGIN (MODEL SPLIT LANDING + LOGIN TERPISAH) -->
-        <section id="view-siswa-login" class="min-h-[calc(100vh-44px)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <!-- KOLOM KIRI: Tepat 7 Kolom (lg:col-span-7 xl:col-span-7) -->
-            <div class="lg:col-span-7 xl:col-span-7 ilustrasi-3d-wrap relative flex flex-col justify-between p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-emerald-200/80 overflow-hidden">
+        <section id="view-siswa-login" class="min-h-[calc(100vh-44px)] grid grid-cols-1 lg:grid-cols-12">
+            <!-- Kolom Kiri: Gambar Lokal & Fitur Unggulan -->
+            <div class="lg:col-span-7 ilustrasi-3d-wrap relative flex flex-col justify-between p-5 sm:p-8 lg:p-10 border-b lg:border-b-0 lg:border-r border-emerald-200/80 overflow-hidden">
                 <!-- Header Brand Kiri Atas -->
                 <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
-                        <img id="hero-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-11 h-11 rounded-xl bg-white p-1 object-contain shadow-sm border border-emerald-200" />
+                        <img id="hero-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/065f46?text=SKL';" alt="Logo Madrasah" class="w-11 h-11 rounded-xl bg-white p-1 object-contain shadow-sm border border-emerald-200" />
                         <div>
                             <div class="text-lg sm:text-xl font-black tracking-tight text-emerald-800 leading-none">SIKLUS MADRASAH</div>
                             <div id="hero-nama-madrasah" class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
@@ -170,20 +199,181 @@
                             <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs mb-1.5">
                                 <i class="fas fa-chart-column"></i>
                             </div>
-                            <div class="text-xs font-extrabold text-slate-800">Analisis Nilai</div>
-                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Pantau rekap nilai &amp; ketuntasan KKM</div>
+                            <div class="text-xs font-extrabold text-slate-800">Rekap Nilai</div>
+                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Statistik kelulusan &amp; nilai otomatis</div>
                         </div>
                         <div class="bg-white/90 backdrop-blur border border-emerald-200/80 rounded-xl p-3 shadow-sm">
                             <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs mb-1.5">
-                                <i class="fas fa-shield-halved"></i>
+                                <i class="fas fa-qrcode"></i>
                             </div>
-                            <div class="text-xs font-extrabold text-slate-800">Aman &amp; Terpercaya</div>
-                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Data tersimpan terstruktur &amp; terkendali</div>
+                            <div class="text-xs font-extrabold text-slate-800">Validasi QR</div>
+                            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">Verifikasi keaslian dokumen SKL</div>
                         </div>
                     </div>
                 </div>
 
-               <!-- Baris Keunggulan Bawah Kiri -->
+                <!-- Ilustrasi Siswa & Gedung Madrasah -->
+                <div class="relative z-10 w-full max-w-2xl mx-auto my-1">
+                    <div id="wadah-ilustrasi-madrasah" class="relative w-full rounded-2xl border border-emerald-200/90 shadow-md overflow-hidden bg-white/95">
+                        <img
+                            id="img-ilustrasi-madrasah"
+                            src="assets/Cuplikan layar 2026-12-10 091141_2.jpg"
+                            data-fallback-png="assets/ilustrasi-madrasah.png"
+                            alt="Ilustrasi Siswa dan Gedung Madrasah"
+                            onerror="tanganiErrorIlustrasiMadrasah(this)"
+                            onload="tampilkanGambarIlustrasiMadrasah(this)"
+                            class="w-full h-auto block object-cover"
+                        />
+
+                        <!-- Ilustrasi Cadangan Inline SVG (Muncul Otomatis Jika PNG/JPG Lokal Tidak Tersedia) -->
+                        <div id="svg-ilustrasi-madrasah-fallback" class="hidden w-full p-3 sm:p-4 bg-gradient-to-br from-emerald-50 via-white to-teal-50/80">
+                            <svg viewBox="0 0 800 320" class="w-full h-auto rounded-xl" role="img" aria-label="Ilustrasi Gedung Madrasah dan Siswa">
+                                <defs>
+                                    <linearGradient id="langitMadrasah" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#ecfdf5" />
+                                        <stop offset="100%" stop-color="#d1fae5" />
+                                    </linearGradient>
+                                    <linearGradient id="atapHijau" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#047857" />
+                                        <stop offset="100%" stop-color="#065f46" />
+                                    </linearGradient>
+                                    <linearGradient id="dindingPutih" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#ffffff" />
+                                        <stop offset="100%" stop-color="#f1f5f9" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Latar Langit & Awan -->
+                                <rect x="0" y="0" width="800" height="245" rx="14" fill="url(#langitMadrasah)" />
+                                <ellipse cx="145" cy="62" rx="48" ry="16" fill="#ffffff" opacity="0.85" />
+                                <ellipse cx="172" cy="56" rx="34" ry="14" fill="#ffffff" opacity="0.85" />
+                                <ellipse cx="645" cy="54" rx="54" ry="17" fill="#ffffff" opacity="0.85" />
+                                <ellipse cx="676" cy="49" rx="36" ry="13" fill="#ffffff" opacity="0.85" />
+                                <circle cx="725" cy="58" r="22" fill="#fde68a" opacity="0.7" />
+
+                                <!-- Perbukitan Latar Belakang -->
+                                <path d="M0 215 Q190 165 410 210 T800 195 L800 250 L0 250 Z" fill="#a7f3d0" opacity="0.65" />
+
+                                <!-- Gedung Utama Madrasah -->
+                                <g id="gedung-madrasah">
+                                    <!-- Badan Gedung -->
+                                    <rect x="235" y="92" width="330" height="148" rx="6" fill="url(#dindingPutih)" stroke="#065f46" stroke-width="2.5" />
+                                    <!-- Atap Utama -->
+                                    <polygon points="215,94 400,36 585,94" fill="url(#atapHijau)" stroke="#064e3b" stroke-width="2.5" stroke-linejoin="round" />
+                                    <!-- Kubah Kecil & Bulan Sabit -->
+                                    <path d="M368,38 A32,32 0 0,1 432,38 Z" fill="#10b981" stroke="#064e3b" stroke-width="2" />
+                                    <line x1="400" y1="6" x2="400" y2="16" stroke="#d97706" stroke-width="2.5" />
+                                    <circle cx="400" cy="5" r="3.5" fill="#f59e0b" />
+
+                                    <!-- Papan Nama Madrasah -->
+                                    <rect x="268" y="98" width="264" height="22" rx="4" fill="#065f46" />
+                                    <text x="400" y="113" text-anchor="middle" fill="#ecfdf5" font-size="10.5" font-weight="bold" font-family="sans-serif" letter-spacing="0.8">
+                                        MAS MA'ARIF BAITURRAHMAN
+                                    </text>
+
+                                    <!-- Pintu Masuk Utama -->
+                                    <rect x="372" y="176" width="56" height="64" rx="4" fill="#047857" stroke="#064e3b" stroke-width="2" />
+                                    <line x1="400" y1="176" x2="400" y2="240" stroke="#a7f3d0" stroke-width="1.5" />
+
+                                    <!-- Jendela Kelas Kiri & Kanan -->
+                                    <rect x="262" y="136" width="38" height="32" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+                                    <rect x="312" y="136" width="38" height="32" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+                                    <rect x="450" y="136" width="38" height="32" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+                                    <rect x="500" y="136" width="38" height="32" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+
+                                    <rect x="262" y="182" width="38" height="30" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+                                    <rect x="312" y="182" width="38" height="30" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+                                    <rect x="450" y="182" width="38" height="30" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+                                    <rect x="500" y="182" width="38" height="30" rx="3" fill="#bae6fd" stroke="#065f46" stroke-width="2" />
+                                </g>
+
+                                <!-- Pohon Dekoratif Kiri & Kanan -->
+                                <g id="pepohonan">
+                                    <rect x="115" y="198" width="10" height="44" fill="#78350f" rx="2" />
+                                    <circle cx="120" cy="182" r="26" fill="#10b981" />
+                                    <circle cx="102" cy="190" r="18" fill="#059669" />
+                                    <circle cx="138" cy="190" r="18" fill="#059669" />
+
+                                    <rect x="675" y="198" width="10" height="44" fill="#78350f" rx="2" />
+                                    <circle cx="680" cy="182" r="26" fill="#10b981" />
+                                    <circle cx="662" cy="190" r="18" fill="#059669" />
+                                    <circle cx="698" cy="190" r="18" fill="#059669" />
+                                </g>
+
+                                <!-- Halaman / Jalan Depan -->
+                                <rect x="0" y="240" width="800" height="80" rx="12" fill="#d1fae5" />
+                                <line x1="30" y1="240" x2="770" y2="240" stroke="#34d399" stroke-width="2" />
+
+                                <!-- Karakter Siswa 1 (Siswi Berkerudung Hijau Membawa Buku) -->
+                                <g id="siswa-1" transform="translate(175, 185)">
+                                    <ellipse cx="22" cy="112" rx="18" ry="5" fill="#065f46" opacity="0.22" />
+                                    <!-- Kaki & Sepatu -->
+                                    <rect x="14" y="84" width="6" height="24" rx="3" fill="#1e293b" />
+                                    <rect x="24" y="84" width="6" height="24" rx="3" fill="#1e293b" />
+                                    <ellipse cx="16" cy="109" rx="6" ry="3.5" fill="#0f172a" />
+                                    <ellipse cx="27" cy="109" rx="6" ry="3.5" fill="#0f172a" />
+                                    <!-- Rok Abu-abu -->
+                                    <polygon points="10,60 34,60 38,86 6,86" fill="#475569" />
+                                    <!-- Baju Seragam Putih -->
+                                    <rect x="11" y="34" width="22" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                                    <!-- Kerudung -->
+                                    <path d="M8,22 C8,10 36,10 36,22 L40,44 L4,44 Z" fill="#059669" />
+                                    <!-- Wajah -->
+                                    <circle cx="22" cy="24" r="10" fill="#fed7aa" />
+                                    <circle cx="19" cy="23" r="1.5" fill="#1e293b" />
+                                    <circle cx="25" cy="23" r="1.5" fill="#1e293b" />
+                                    <path d="M19,28 Q22,31 25,28" stroke="#9a3412" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                                    <!-- Buku -->
+                                    <rect x="27" y="42" width="16" height="20" rx="2" fill="#f59e0b" stroke="#b45309" stroke-width="1.2" />
+                                    <line x1="30" y1="42" x2="30" y2="62" stroke="#ffffff" stroke-width="1.5" />
+                                </g>
+
+                                <!-- Karakter Siswa 2 (Siswa Laki-laki Berpeci Hitam) -->
+                                <g id="siswa-2" transform="translate(375, 188)">
+                                    <ellipse cx="24" cy="109" rx="18" ry="5" fill="#065f46" opacity="0.22" />
+                                    <!-- Celana Panjang Abu-abu -->
+                                    <rect x="15" y="60" width="7" height="45" rx="3" fill="#475569" />
+                                    <rect x="25" y="60" width="7" height="45" rx="3" fill="#475569" />
+                                    <ellipse cx="18" cy="106" rx="6.5" ry="3.5" fill="#0f172a" />
+                                    <ellipse cx="29" cy="106" rx="6.5" ry="3.5" fill="#0f172a" />
+                                    <!-- Kemeja Putih & Dasi -->
+                                    <rect x="12" y="34" width="24" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                                    <polygon points="24,36 21,44 24,54 27,44" fill="#047857" />
+                                    <!-- Kepala & Peci -->
+                                    <circle cx="24" cy="23" r="10" fill="#fed7aa" />
+                                    <path d="M13,17 L35,17 L33,10 L15,10 Z" fill="#1e293b" />
+                                    <circle cx="21" cy="23" r="1.5" fill="#1e293b" />
+                                    <circle cx="27" cy="23" r="1.5" fill="#1e293b" />
+                                    <path d="M21,28 Q24,31 27,28" stroke="#9a3412" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                                    <!-- Tas Ransel -->
+                                    <rect x="4" y="37" width="8" height="22" rx="3" fill="#0f766e" />
+                                </g>
+
+                                <!-- Karakter Siswa 3 (Siswi Berkerudung Hijau dengan Map SKL) -->
+                                <g id="siswa-3" transform="translate(565, 185)">
+                                    <ellipse cx="22" cy="112" rx="18" ry="5" fill="#065f46" opacity="0.22" />
+                                    <rect x="14" y="84" width="6" height="24" rx="3" fill="#1e293b" />
+                                    <rect x="24" y="84" width="6" height="24" rx="3" fill="#1e293b" />
+                                    <ellipse cx="16" cy="109" rx="6" ry="3.5" fill="#0f172a" />
+                                    <ellipse cx="27" cy="109" rx="6" ry="3.5" fill="#0f172a" />
+                                    <polygon points="10,60 34,60 38,86 6,86" fill="#475569" />
+                                    <rect x="11" y="34" width="22" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                                    <path d="M8,22 C8,10 36,10 36,22 L40,44 L4,44 Z" fill="#059669" />
+                                    <circle cx="22" cy="24" r="10" fill="#fed7aa" />
+                                    <circle cx="19" cy="23" r="1.5" fill="#1e293b" />
+                                    <circle cx="25" cy="23" r="1.5" fill="#1e293b" />
+                                    <path d="M19,28 Q22,31 25,28" stroke="#9a3412" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                                    <!-- Map Dokumen -->
+                                    <rect x="3" y="44" width="15" height="19" rx="2" fill="#10b981" stroke="#065f46" stroke-width="1.2" />
+                                    <line x1="6" y1="50" x2="15" y2="50" stroke="#ffffff" stroke-width="1.5" />
+                                    <line x1="6" y1="55" x2="13" y2="55" stroke="#ffffff" stroke-width="1.5" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baris Keunggulan Bawah Kiri -->
                 <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-300/60 text-[11px] text-slate-600">
                     <div class="flex flex-wrap items-center gap-4">
                         <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-check-circle text-emerald-600"></i> Terintegrasi</span>
@@ -197,20 +387,16 @@
                 </div>
             </div>
 
-            <!-- KOLOM KANAN: Tepat 5 Kolom (7 + 5 = 12) -->
-            <div class="lg:col-span-5 xl:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6">
+            <!-- Kolom Kanan: Panel Login Admin & Login Siswa Terpisah (Nuansa Hijau) -->
+            <div class="lg:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6 xl:p-8">
                 <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
-                    <div>
-                        <!-- Judul Satu Baris -->
-                        <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
+                    <div class="min-w-0">
+                        <h2 class="text-[17px] sm:text-lg xl:text-[19px] font-extrabold text-emerald-950 leading-snug whitespace-nowrap tracking-tight">
                             Sistem Informasi Kelulusan
                         </h2>
-
-                        <!-- Nama Madrasah Lengkap Tanpa Terpotong -->
-                        <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
+                        <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs font-extrabold uppercase text-emerald-800 mt-1.5 tracking-tight leading-snug break-words whitespace-normal overflow-visible">
                             MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
                         </div>
-
                         <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5">
                             Pilih jalur akses sesuai peran Anda di bawah ini
                         </p>
@@ -228,7 +414,7 @@
                         </button>
                     </div>
 
-                    <!-- FORM 1: LOGIN ADMIN -->
+                    <!-- FORM 1: LOGIN ADMIN (TERPISAH, WARNA HIJAU, TANPA TULISAN BAWAH) -->
                     <div id="panel-login-admin" class="space-y-3">
                         <div class="text-[11px] font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
                             Akses khusus Operator &amp; Pengelola Kelulusan Madrasah.
@@ -272,8 +458,9 @@
                         </form>
                     </div>
 
-                    <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA -->
+                    <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA (TERPISAH + INFO PENTING DI BAWAH) -->
                     <div id="panel-login-siswa" class="hidden space-y-3">
+                        <!-- Countdown Ringkas Khusus Mode Siswa -->
                         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
                             <div id="countdown-label" class="font-bold text-emerald-900 flex items-center gap-1.5">
                                 <i class="fas fa-clock text-emerald-700"></i> Portal Pengumuman Kelulusan
@@ -307,6 +494,7 @@
                             </button>
                         </form>
 
+                        <!-- INFO PENTING KHUSUS LOGIN SISWA -->
                         <div class="pt-3 border-t border-emerald-200 text-[11px] leading-relaxed">
                             <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-lg p-2.5">
                                 <p class="font-extrabold uppercase tracking-wide text-red-700 flex items-center gap-1.5">
@@ -341,6 +529,7 @@
                 </div>
             </div>
 
+            <!-- Identitas Siswa di Atas -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                 <div><span class="text-slate-400 block">Nama Lengkap</span><strong id="kartu-siswa-nama" class="text-sm text-slate-900">-</strong></div>
                 <div><span class="text-slate-400 block">NISN / NIS</span><strong id="kartu-siswa-nisn-nis" class="font-mono text-slate-900">-</strong></div>
@@ -354,10 +543,11 @@
                 <div id="teks-status-lulus" class="text-2xl sm:text-4xl font-extrabold tracking-wide">LULUS</div>
             </div>
 
+            <!-- Wadah Lembar SKL A4 -->
             <div id="wadah-skl-utama" class="mx-auto">
                 <div id="area-skl" class="relative bg-white border border-slate-300 rounded-xl p-5 sm:p-7 mx-auto shadow-sm text-black" style="font-family: 'Times New Roman', Times, serif;">
                     <div class="flex items-center border-b-[3px] border-double border-black pb-2 mb-3">
-                        <img id="skl-logo" src="" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
+                        <img id="skl-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/065f46?text=SKL';" alt="Logo" class="w-14 h-14 object-contain mr-4 shrink-0" />
                         <div class="text-center flex-1 leading-tight">
                             <div class="text-xs font-bold uppercase tracking-wide">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
                             <div id="skl-nama-madrasah" class="text-[15px] font-bold uppercase tracking-wide mt-0.5"></div>
@@ -452,7 +642,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <aside class="lg:col-span-3 bg-emerald-800 border border-emerald-700 rounded-2xl p-4 shadow-md h-fit space-y-4 text-white">
                     <div class="flex items-center gap-3 pb-3 border-b border-emerald-700">
-                        <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="w-11 h-11 rounded-full bg-white border p-0.5 object-contain shrink-0" />
+                        <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/065f46?text=SKL';" alt="Logo" class="w-11 h-11 rounded-full bg-white border p-0.5 object-contain shrink-0" />
                         <div class="min-w-0">
                             <div id="aside-nama-madrasah" class="text-xs font-extrabold text-white truncate">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
                             <div class="text-[11px] text-emerald-200 font-semibold">TP <span id="aside-tahun-pelajaran">2026/2027</span></div>
@@ -641,12 +831,13 @@
                             <div><label class="block font-semibold mb-1">Waktu Buka Pengumuman (Countdown)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Unduh</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div class="md:col-span-2 flex items-center gap-4">
-                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Preview Logo" class="w-14 h-14 rounded-full border p-0.5 object-contain" />
+                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/065f46?text=SKL';" alt="Preview Logo" class="w-14 h-14 rounded-full border p-0.5 object-contain" />
                                 <div class="flex-1"><label class="block font-semibold mb-1">Logo Madrasah (Supabase Storage: aset_madrasah)</label><input type="file" id="file-logo" accept="image/*" class="w-full border rounded-lg px-3 py-1.5 text-xs" /></div>
                             </div>
                             <div class="md:col-span-2 pt-2"><button type="submit" id="btn-simpan-profil" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">Simpan Profil Madrasah</button></div>
                         </form>
 
+                        <!-- Sub-menu Ubah Username & Password Admin -->
                         <div class="mt-6 pt-6 border-t border-emerald-200">
                             <h4 class="text-sm font-bold text-slate-900 mb-3">Ubah Username &amp; Password Akun Admin</h4>
                             <form onsubmit="ubahKredensialAdmin(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -1029,7 +1220,8 @@
     </div>
 
     <script>
-        const SUPABASE_URL = 'https://hlderwdyrbmqujywazgx.supabase.co';
+        // Konfigurasi koneksi Supabase dan konstanta sistem kelulusan
+        const SUPABASE_URL = https://hlderwdyrbmqujywazgx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_1nDByTor7SRicIRkSDMe8g_8z3Q3xi8';
 
         const KKM_BATAS = 70;
@@ -1038,6 +1230,8 @@
         const STORAGE_BATAS_WAKTU_KEY = 'skl_batas_waktu_pengumuman_v1';
         const STORAGE_ADMIN_TAB_KEY = 'skl_admin_active_tab_v1';
         const KETERANGAN_STATUS_SISWA = 'Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan:';
+        const GAMBAR_ILUSTRASI_UTAMA = 'assets/Cuplikan layar 2026-12-10 091141_2.jpg';
+        const GAMBAR_ILUSTRASI_CADANGAN = 'assets/ilustrasi-madrasah.png';
 
         const PROFIL_DEFAULT = {
             nama_madrasah: "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN",
@@ -1060,6 +1254,29 @@
         let bufferKetikanSegarkan = '';
         let timerBufferSegarkan = null;
 
+        /**
+         * Menangani fallback berantai untuk gambar ilustrasi utama:
+         * 1) assets/Cuplikan layar 2026-12-10 091141_2.jpg
+         * 2) assets/ilustrasi-madrasah.png
+         * 3) SVG ilustrasi gedung madrasah & dua siswa bersila sesuai referensi
+         */
+        function tanganiFallbackGambarIlustrasi(imgEl) {
+            if (!imgEl) return;
+            const langkah = Number(imgEl.dataset.fallbackStep || '0');
+            if (langkah === 0) {
+                imgEl.dataset.fallbackStep = '1';
+                imgEl.src = GAMBAR_ILUSTRASI_CADANGAN;
+                return;
+            }
+            imgEl.onerror = null;
+            imgEl.classList.add('hidden');
+            const svgWrap = document.getElementById('fallback-svg-madrasah');
+            if (svgWrap) svgWrap.classList.remove('hidden');
+            const catatan = document.getElementById('catatan-gambar-lokal');
+            if (catatan) catatan.classList.remove('hidden');
+        }
+
+        // Plugin Chart.js untuk menampilkan angka di atas setiap batang grafik
         const pluginLabelBatang = {
             id: 'pluginLabelBatang',
             afterDatasetsDraw(chart) {
@@ -1082,6 +1299,7 @@
             }
         };
 
+        // Mengalihkan tampilan tab login antara Admin dan Siswa pada halaman awal
         function gantiModeAksesAwal(mode) {
             const isSiswa = mode === 'siswa';
             const tabAdmin = document.getElementById('tab-mode-admin');
@@ -1115,6 +1333,7 @@
             }
         }
 
+        // Toggle visibilitas input password pada form login admin awal
         function togglePasswordLoginAwal() {
             const inp = document.getElementById('login-admin-pass');
             const icon = document.getElementById('icon-toggle-pass-awal');
@@ -1164,6 +1383,7 @@
             else tampilkanBannerSegarkanDiLayar(false);
         }
 
+        // Shortcut ketik kata "segarkan" di luar kolom input untuk menyegarkan data admin
         document.addEventListener('keydown', (e) => {
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
             if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
@@ -1953,22 +2173,29 @@
             if (!targetDate) { setStatusFormSiswaTerkunci(false); sinkronkanAksesUnduhSiswa(); return; }
             const selisihMs = targetDate.getTime() - Date.now();
             if (selisihMs <= 0) {
-                if (labelEl) labelEl.innerHTML = '<i class="fas fa-bullhorn mr-1 text-emerald-700"></i> Waktu Pengumuman Telah Tiba';
+                if (labelEl) labelEl.innerHTML = '<i class="fas fa-check-circle mr-1 text-emerald-700"></i> Portal Pengumuman Kelulusan Aktif';
                 if (gridEl) { gridEl.classList.add('hidden'); gridEl.classList.remove('flex'); }
-                if (targetTeksEl) targetTeksEl.textContent = `Jadwal buka: ${targetDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}`;
+                if (targetTeksEl) targetTeksEl.textContent = `Dibuka sejak: ${targetDate.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`;
                 setStatusFormSiswaTerkunci(false);
                 sinkronkanAksesUnduhSiswa();
                 return;
             }
-            if (gridEl) { gridEl.classList.remove('hidden'); gridEl.classList.add('flex'); }
-            if (labelEl) labelEl.innerHTML = '<i class="fas fa-hourglass-half mr-1 text-emerald-700"></i> Hitung Mundur Waktu Pengumuman';
+
             const totalDetik = Math.floor(selisihMs / 1000);
-            document.getElementById('cd-hari').textContent = pad2(Math.floor(totalDetik / 86400));
-            document.getElementById('cd-jam').textContent = pad2(Math.floor((totalDetik % 86400) / 3600));
-            document.getElementById('cd-menit').textContent = pad2(Math.floor((totalDetik % 3600) / 60));
-            document.getElementById('cd-detik').textContent = pad2(totalDetik % 60);
-            if (targetTeksEl) targetTeksEl.textContent = `Jadwal buka: ${targetDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}`;
-            setStatusFormSiswaTerkunci(true, 'Login siswa dikunci sementara hingga waktu hitung mundur selesai.');
+            const hari = Math.floor(totalDetik / 86400);
+            const jam = Math.floor((totalDetik % 86400) / 3600);
+            const menit = Math.floor((totalDetik % 3600) / 60);
+            const detik = totalDetik % 60;
+
+            if (labelEl) labelEl.innerHTML = '<i class="fas fa-hourglass-half mr-1 text-amber-700"></i> Hitung Mundur Pembukaan Pengumuman';
+            if (gridEl) { gridEl.classList.remove('hidden'); gridEl.classList.add('flex'); }
+            const setCd = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = pad2(v); };
+            setCd('cd-hari', hari);
+            setCd('cd-jam', jam);
+            setCd('cd-menit', menit);
+            setCd('cd-detik', detik);
+            if (targetTeksEl) targetTeksEl.textContent = `Dibuka pada: ${targetDate.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}`;
+            setStatusFormSiswaTerkunci(true, 'Portal cek kelulusan akan otomatis terbuka saat waktu hitung mundur selesai.');
             sinkronkanAksesUnduhSiswa();
         }
 
@@ -1979,6 +2206,10 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            const imgIlustrasi = document.getElementById('img-ilustrasi-madrasah');
+            if (imgIlustrasi && imgIlustrasi.complete && imgIlustrasi.naturalWidth === 0) {
+                tanganiErrorIlustrasiMadrasah(imgIlustrasi);
+            }
             terapkanProfilKeTampilan(PROFIL_DEFAULT);
             globalAktivitas = ambilAktivitasLokal();
             renderDashboardUtama();
