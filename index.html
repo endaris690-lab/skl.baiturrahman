@@ -15,47 +15,27 @@
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <style>
         /* =========================================================
-           PENGATURAN WARNA HIJAU KOLOM AKTIF (BISA DISESUAIKAN)
+           PENGATURAN WARNA KOLOM TERPILIH (BISA DISESUAIKAN)
            ========================================================= */
         :root {
+            --kolom-terpilih-bg: #d1fae5;
+            --kolom-terpilih-teks: #064e3b;
             --kolom-hover-bg: #ecfdf5;
-            --kolom-hover-ring: #10b981;
-            --kolom-aktif-bg: #f0fdf4;
-            --kolom-aktif-fokus-bg: #ffffff;
-            --kolom-aktif-border: #059669;
-            --kolom-aktif-fokus-border: #047857;
-            --kolom-aktif-teks: #064e3b;
-            --kolom-aktif-glow: rgba(16, 185, 129, 0.25);
         }
 
-        .sel-bisa-edit {
+        td[data-kol-klik="1"] {
             cursor: pointer;
-            transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        .sel-bisa-edit:hover {
-            background-color: var(--kolom-hover-bg) !important;
-            box-shadow: inset 0 0 0 1.5px var(--kolom-hover-ring);
+        td[data-kol-klik="1"]:hover {
+            background-color: var(--kolom-hover-bg);
         }
 
-        .input-inline-sel {
-            width: 100%;
-            min-width: 72px;
-            padding: 4px 7px;
-            font-size: 12px;
-            font-family: inherit;
-            color: var(--kolom-aktif-teks);
-            background-color: var(--kolom-aktif-bg);
-            border: 1.5px solid var(--kolom-aktif-border);
-            border-radius: 6px;
-            outline: none;
-            box-shadow: 0 0 0 3px var(--kolom-aktif-glow);
-        }
-
-        .input-inline-sel:focus {
-            background-color: var(--kolom-aktif-fokus-bg);
-            border-color: var(--kolom-aktif-fokus-border);
-            box-shadow: 0 0 0 3px var(--kolom-aktif-glow);
+        .kolom-terpilih {
+            background-color: var(--kolom-terpilih-bg) !important;
+            color: var(--kolom-terpilih-teks) !important;
+            font-weight: 600;
         }
 
         @media print {
@@ -473,7 +453,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-base font-extrabold text-slate-900">Data Mata Pelajaran</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom Kode, Nama, Kelompok, atau Urutan untuk mengedit.</p>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="downloadTemplateMapel()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Template Excel</button>
@@ -500,7 +480,7 @@
                         </form>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full border-collapse text-xs">
+                            <table id="tabel-mapel" class="w-full border-collapse text-xs">
                                 <thead class="bg-emerald-50 text-emerald-950">
                                     <tr>
                                         <th class="p-2.5 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-mapel').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
@@ -523,7 +503,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-base font-extrabold text-slate-900">Data Siswa</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom data siswa untuk mengedit secara instan.</p>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="bukaModalTambahSiswa()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">+ Tambah Siswa</button>
@@ -547,7 +527,7 @@
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full border-collapse text-xs">
+                            <table id="tabel-siswa" class="w-full border-collapse text-xs">
                                 <thead class="bg-emerald-50 text-emerald-950">
                                     <tr>
                                         <th class="p-2 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-siswa').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
@@ -573,7 +553,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-base font-extrabold text-slate-900">Input Nilai &amp; Rekap Kelulusan</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom nilai mapel atau Status untuk mengubah secara cepat.</p>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" id="btn-undo-hapus-nilai" onclick="undoHapusNilaiTerakhir()" disabled class="bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
@@ -617,7 +597,7 @@
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full border-collapse text-xs">
+                            <table id="tabel-input-nilai" class="w-full border-collapse text-xs">
                                 <thead id="thead-input-nilai" class="bg-emerald-50 text-emerald-950"></thead>
                                 <tbody id="tbody-input-nilai"></tbody>
                             </table>
@@ -631,7 +611,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-base font-extrabold text-slate-900">Data Guru &amp; Tendik</h2>
-                                <p class="text-[11px] text-emerald-700 font-medium">Klik langsung pada kolom NIP, Nama Guru, Jabatan, atau Mapel Diampu untuk mengedit.</p>
+                                <p class="text-[11px] text-emerald-700 font-medium">Klik sel pada kolom manapun untuk mewarnai seluruh baris pada kolom tersebut.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">+ Tambah Guru</button>
@@ -644,7 +624,7 @@
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full border-collapse text-xs">
+                            <table id="tabel-guru" class="w-full border-collapse text-xs">
                                 <thead class="bg-emerald-50 text-emerald-950">
                                     <tr>
                                         <th class="p-2.5 border w-10"><input type="checkbox" onchange="document.querySelectorAll('.chk-guru').forEach(c => c.checked = this.checked)" class="w-4 h-4 cursor-pointer"></th>
@@ -889,7 +869,7 @@
         let chartLoginDownloadPengumuman = null;
         let bufferKetikanSegarkan = '';
         let timerBufferSegarkan = null;
-        let sedangInlineEdit = false;
+        const indeksKolomAktifPerTabel = new Map();
 
         const pluginLabelBatang = {
             id: 'pluginLabelBatang',
@@ -913,78 +893,55 @@
             }
         };
 
-        function escapeAttr(val) {
-            return String(val ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
+        function tandaiSemuaBarisPadaKolom(tabelEl, indeksKolom) {
+            if (!tabelEl) return;
+            const kunci = tabelEl.id || tabelEl;
+            const aktifSebelumnya = indeksKolomAktifPerTabel.get(kunci);
 
-        function aktifkanEditSel(td, { tipe = 'text', nilaiAwal = '', opsi = null, onSimpan, onBatalRender }) {
-            if (!td || sedangInlineEdit) return;
-            sedangInlineEdit = true;
-            let sudahSelesai = false;
+            tabelEl.querySelectorAll('tbody td.kolom-terpilih').forEach(sel => {
+                sel.classList.remove('kolom-terpilih');
+            });
 
-            const selesaikan = async (simpan) => {
-                if (sudahSelesai) return;
-                sudahSelesai = true;
-                sedangInlineEdit = false;
-                if (!simpan) {
-                    if (typeof onBatalRender === 'function') onBatalRender();
-                    return;
-                }
-                const nilaiBaru = elInput.value;
-                if (String(nilaiBaru) === String(nilaiAwal)) {
-                    if (typeof onBatalRender === 'function') onBatalRender();
-                    return;
-                }
-                if (typeof onSimpan === 'function') {
-                    await onSimpan(nilaiBaru);
-                }
-            };
-
-            let elInput;
-            if (Array.isArray(opsi)) {
-                elInput = document.createElement('select');
-                elInput.className = 'input-inline-sel';
-                opsi.forEach(opt => {
-                    const o = document.createElement('option');
-                    o.value = opt.value;
-                    o.textContent = opt.label;
-                    if (String(opt.value) === String(nilaiAwal)) o.selected = true;
-                    elInput.appendChild(o);
-                });
-            } else {
-                elInput = document.createElement('input');
-                elInput.type = tipe;
-                elInput.className = 'input-inline-sel';
-                if (tipe === 'number') {
-                    elInput.step = 'any';
-                }
-                elInput.value = nilaiAwal ?? '';
+            if (aktifSebelumnya === indeksKolom) {
+                indeksKolomAktifPerTabel.delete(kunci);
+                return;
             }
 
-            td.innerHTML = '';
-            td.appendChild(elInput);
-            elInput.focus();
-            if (typeof elInput.select === 'function') elInput.select();
-
-            elInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    selesaikan(true);
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    selesaikan(false);
+            indeksKolomAktifPerTabel.set(kunci, indeksKolom);
+            tabelEl.querySelectorAll('tbody tr').forEach(tr => {
+                const sel = tr.children[indeksKolom];
+                if (sel && sel.tagName === 'TD' && sel.dataset.abaikanKolom !== '1') {
+                    sel.classList.add('kolom-terpilih');
                 }
             });
-            elInput.addEventListener('change', () => {
-                if (Array.isArray(opsi)) selesaikan(true);
+        }
+
+        function terapkanHighlightKolomAktif(tabelId) {
+            const tabelEl = document.getElementById(tabelId);
+            if (!tabelEl) return;
+            const kunci = tabelEl.id || tabelEl;
+            const indeksKolom = indeksKolomAktifPerTabel.get(kunci);
+            if (typeof indeksKolom !== 'number' || indeksKolom < 0) return;
+
+            tabelEl.querySelectorAll('tbody tr').forEach(tr => {
+                const sel = tr.children[indeksKolom];
+                if (sel && sel.tagName === 'TD' && sel.dataset.abaikanKolom !== '1') {
+                    sel.classList.add('kolom-terpilih');
+                }
             });
-            elInput.addEventListener('blur', () => {
-                selesaikan(true);
+        }
+
+        function aktifkanKlikWarnaKolom(tabelId) {
+            const tabelEl = document.getElementById(tabelId);
+            if (!tabelEl || tabelEl.dataset.klikKolomTerpasang === '1') return;
+            tabelEl.dataset.klikKolomTerpasang = '1';
+
+            tabelEl.addEventListener('click', (e) => {
+                if (e.target.closest('button, a, input, select, label')) return;
+                const td = e.target.closest('tbody td');
+                if (!td || td.dataset.abaikanKolom === '1' || td.dataset.kolKlik !== '1') return;
+                const indeksKolom = Array.from(td.parentElement.children).indexOf(td);
+                tandaiSemuaBarisPadaKolom(tabelEl, indeksKolom);
             });
         }
 
@@ -1960,6 +1917,11 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            aktifkanKlikWarnaKolom('tabel-mapel');
+            aktifkanKlikWarnaKolom('tabel-siswa');
+            aktifkanKlikWarnaKolom('tabel-input-nilai');
+            aktifkanKlikWarnaKolom('tabel-guru');
+
             terapkanProfilKeTampilan(PROFIL_DEFAULT);
             globalAktivitas = ambilAktivitasLokal();
             renderDashboardUtama();
@@ -2372,35 +2334,6 @@
             renderTabelAdmin();
         }
 
-        async function simpanKolomMapelInline(id, field, nilaiBaru) {
-            if (!pastikanSupabaseSiap()) { renderTabelMapel(); return; }
-            const item = globalMapel.find(m => String(m.id) === String(id));
-            if (!item) return;
-
-            let valSimpan = nilaiBaru;
-            if (field === 'kode_mapel') {
-                valSimpan = String(nilaiBaru || '').trim().toUpperCase();
-                if (!valSimpan) { alert('Kode mapel tidak boleh kosong.'); renderTabelMapel(); return; }
-            } else if (field === 'nama_mapel') {
-                valSimpan = String(nilaiBaru || '').trim();
-                if (!valSimpan) { alert('Nama mapel tidak boleh kosong.'); renderTabelMapel(); return; }
-            } else if (field === 'urutan') {
-                valSimpan = parseInt(nilaiBaru, 10) || 1;
-            } else if (field === 'kelompok') {
-                valSimpan = String(nilaiBaru || 'Wajib A').trim();
-            }
-
-            const { error } = await db.from('mata_pelajaran').update({ [field]: valSimpan }).eq('id', id);
-            if (!error) {
-                item[field] = valSimpan;
-                await loadDataMapel();
-                tampilkanStatusAtasTengah('Perubahan kolom mapel tersimpan', { loading: false, durasi: 1600 });
-            } else {
-                alert('Gagal menyimpan perubahan mapel: ' + error.message);
-                renderTabelMapel();
-            }
-        }
-
         function renderTabelMapel() {
             populateSelectMapelGuru();
             renderTabelInputNilai();
@@ -2414,16 +2347,17 @@
                 ? `<tr><td colspan="6" class="p-4 border text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`
                 : globalMapel.map(m => `
                     <tr>
-                        <td class="p-2.5 border text-center"><input type="checkbox" value="${m.id}" class="chk-mapel w-4 h-4 cursor-pointer"></td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(m.kode_mapel)}', onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'kode_mapel', v), onBatalRender: renderTabelMapel })" class="p-2.5 border font-mono text-xs font-bold sel-bisa-edit" title="Klik untuk edit kode mapel">${escapeAttr(m.kode_mapel)}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(m.nama_mapel)}', onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'nama_mapel', v), onBatalRender: renderTabelMapel })" class="p-2.5 border sel-bisa-edit" title="Klik untuk edit nama mapel">${escapeAttr(m.nama_mapel)}</td>
-                        <td onclick="aktifkanEditSel(this, { nilaiAwal: '${escapeAttr(m.kelompok || 'Wajib A')}', opsi: [{ value: 'Wajib A', label: 'Wajib A' }, { value: 'Wajib B', label: 'Wajib B' }, { value: 'Peminatan & Lintas Minat', label: 'Peminatan & Lintas Minat' }, { value: 'Muatan Lokal', label: 'Muatan Lokal' }], onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'kelompok', v), onBatalRender: renderTabelMapel })" class="p-2.5 border text-xs sel-bisa-edit" title="Klik untuk ubah kelompok">${escapeAttr(m.kelompok || 'Wajib A')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'number', nilaiAwal: '${escapeAttr(m.urutan ?? 1)}', onSimpan: (v) => simpanKolomMapelInline('${m.id}', 'urutan', v), onBatalRender: renderTabelMapel })" class="p-2.5 border text-center text-xs sel-bisa-edit" title="Klik untuk edit urutan">${m.urutan ?? 1}</td>
-                        <td class="p-2.5 border text-center space-x-2">
-                            <button type="button" onclick="bukaModalEditMapel('${m.id}')" class="text-emerald-600 cursor-pointer" title="Edit Lengkap"><i class="fas fa-pen-to-square"></i></button>
+                        <td class="p-2.5 border text-center" data-abaikan-kolom="1"><input type="checkbox" value="${m.id}" class="chk-mapel w-4 h-4 cursor-pointer"></td>
+                        <td data-kol-klik="1" class="p-2.5 border font-mono text-xs font-bold">${m.kode_mapel}</td>
+                        <td data-kol-klik="1" class="p-2.5 border">${m.nama_mapel}</td>
+                        <td data-kol-klik="1" class="p-2.5 border text-xs">${m.kelompok || 'Wajib A'}</td>
+                        <td data-kol-klik="1" class="p-2.5 border text-center text-xs">${m.urutan ?? 1}</td>
+                        <td class="p-2.5 border text-center space-x-2" data-abaikan-kolom="1">
+                            <button type="button" onclick="bukaModalEditMapel('${m.id}')" class="text-emerald-600 cursor-pointer" title="Edit"><i class="fas fa-pen-to-square"></i></button>
                             <button type="button" onclick="hapusData('mata_pelajaran', '${m.id}', loadDataMapel)" class="text-red-600 cursor-pointer" title="Hapus"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
+            terapkanHighlightKolomAktif('tabel-mapel');
         }
 
         async function loadDataMapel() {
@@ -2585,29 +2519,6 @@
             renderDashboardUtama();
         }
 
-        async function simpanKolomSiswaInline(id, field, nilaiBaru) {
-            if (!pastikanSupabaseSiap()) { renderTabelSiswa(); return; }
-            const s = globalSiswa.find(item => String(item.id) === String(id));
-            if (!s) return;
-
-            const valSimpan = String(nilaiBaru ?? '').trim();
-            if ((field === 'nisn' || field === 'nama_siswa') && !valSimpan) {
-                alert(`${field === 'nisn' ? 'NISN' : 'Nama Lengkap'} tidak boleh kosong.`);
-                renderTabelSiswa();
-                return;
-            }
-
-            const { error } = await db.from('siswa').update({ [field]: valSimpan }).eq('id', id);
-            if (!error) {
-                s[field] = valSimpan;
-                await loadDataSiswa();
-                tampilkanStatusAtasTengah('Perubahan kolom siswa tersimpan', { loading: false, durasi: 1600 });
-            } else {
-                alert('Gagal menyimpan perubahan siswa: ' + error.message);
-                renderTabelSiswa();
-            }
-        }
-
         function renderTabelSiswa() {
             const tbody = document.getElementById('tbody-siswa');
             const info = document.getElementById('info-jumlah-siswa');
@@ -2624,20 +2535,21 @@
                 ? `<tr><td colspan="9" class="p-4 border text-center text-slate-400">Belum ada data siswa atau tidak ada yang sesuai.</td></tr>`
                 : filtered.map(s => `
                     <tr>
-                        <td class="p-1.5 border text-center"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 cursor-pointer"></td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nisn || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nisn', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border font-mono text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit NISN">${escapeAttr(s.nisn || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nis || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nis', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border font-mono text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit NIS">${escapeAttr(s.nis || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nama_siswa || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nama_siswa', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border font-semibold whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Nama Lengkap">${escapeAttr(s.nama_siswa || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.tempat_lahir || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'tempat_lahir', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Tempat Lahir">${escapeAttr(s.tempat_lahir || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.tanggal_lahir || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'tanggal_lahir', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Tanggal Lahir">${escapeAttr(s.tanggal_lahir || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.nama_ortu || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'nama_ortu', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Nama Orang Tua">${escapeAttr(s.nama_ortu || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(s.kelas || '')}', onSimpan: (v) => simpanKolomSiswaInline('${s.id}', 'kelas', v), onBatalRender: renderTabelSiswa })" class="p-1.5 border text-xs whitespace-nowrap sel-bisa-edit" title="Klik untuk edit Kelas / Program">${escapeAttr(s.kelas || '-')}</td>
-                        <td class="p-1.5 border text-center space-x-2 whitespace-nowrap">
+                        <td class="p-1.5 border text-center" data-abaikan-kolom="1"><input type="checkbox" value="${s.id}" class="chk-siswa w-4 h-4 cursor-pointer"></td>
+                        <td data-kol-klik="1" class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nisn || '-'}</td>
+                        <td data-kol-klik="1" class="p-1.5 border font-mono text-xs whitespace-nowrap">${s.nis || '-'}</td>
+                        <td data-kol-klik="1" class="p-1.5 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
+                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.tempat_lahir || '-'}</td>
+                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.tanggal_lahir || '-'}</td>
+                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.nama_ortu || '-'}</td>
+                        <td data-kol-klik="1" class="p-1.5 border text-xs whitespace-nowrap">${s.kelas || '-'}</td>
+                        <td class="p-1.5 border text-center space-x-2 whitespace-nowrap" data-abaikan-kolom="1">
                             <button type="button" onclick="bukaPreviewSiswaSKL('${s.nisn}')" class="text-sky-600 hover:text-sky-800 cursor-pointer" title="Preview Data Siswa & SKL"><i class="fas fa-eye"></i></button>
                             <button type="button" onclick="bukaModalEditSiswa('${s.nisn}')" class="text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Edit Siswa"><i class="fas fa-pen-to-square"></i></button>
                             <button type="button" onclick="hapusData('siswa', '${s.id}', loadDataSiswa)" class="text-red-600 hover:text-red-800 cursor-pointer" title="Hapus Siswa"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
+            terapkanHighlightKolomAktif('tabel-siswa');
         }
 
         function bukaModalTambahSiswa() {
@@ -2822,64 +2734,6 @@
             btn.title = 'Urungkan penghapusan nilai terakhir';
         }
 
-        async function simpanNilaiMapelInline(nisn, kodeMapel, nilaiBaru) {
-            if (!pastikanSupabaseSiap()) { renderTabelInputNilai(); return; }
-            const s = globalSiswa.find(item => String(item.nisn) === String(nisn));
-            if (!s) return;
-
-            const nilaiMapel = { ...(s.nilai_mapel || {}) };
-            const trimmed = String(nilaiBaru ?? '').trim();
-            if (trimmed === '') {
-                delete nilaiMapel[kodeMapel];
-            } else {
-                const parsed = bersihkanNilaiAngka(trimmed);
-                if (isNaN(parsed) || parsed < 0 || parsed > 100) {
-                    alert('Nilai harus berupa angka antara 0 sampai 100.');
-                    renderTabelInputNilai();
-                    return;
-                }
-                nilaiMapel[kodeMapel] = parsed;
-            }
-
-            let total = 0, count = 0;
-            globalMapel.forEach(m => {
-                const n = bersihkanNilaiAngka(nilaiMapel[m.kode_mapel]);
-                if (!isNaN(n)) { total += n; count++; }
-            });
-            const rataRata = count > 0 ? Number((total / count).toFixed(2)) : 0;
-            const statusLama = normalisasiStatusKelulusan(s.status_lulus);
-            const statusBaru = count > 0
-                ? (statusLama === 'DITUNDA' ? 'DITUNDA' : (rataRata >= KKM_BATAS ? 'LULUS' : 'TIDAK LULUS'))
-                : (statusLama || null);
-
-            const { error } = await db.from('siswa').update({
-                nilai_mapel: nilaiMapel,
-                rata_rata: rataRata,
-                status_lulus: statusBaru
-            }).eq('nisn', String(nisn));
-
-            if (!error) {
-                await loadDataSiswa();
-                tampilkanStatusAtasTengah(`Nilai ${kodeMapel} tersimpan`, { loading: false, durasi: 1500 });
-            } else {
-                alert('Gagal menyimpan nilai: ' + error.message);
-                renderTabelInputNilai();
-            }
-        }
-
-        async function simpanStatusNilaiInline(nisn, statusBaru) {
-            if (!pastikanSupabaseSiap()) { renderTabelInputNilai(); return; }
-            const norm = normalisasiStatusKelulusan(statusBaru) || null;
-            const { error } = await db.from('siswa').update({ status_lulus: norm }).eq('nisn', String(nisn));
-            if (!error) {
-                await loadDataSiswa();
-                tampilkanStatusAtasTengah('Status kelulusan tersimpan', { loading: false, durasi: 1500 });
-            } else {
-                alert('Gagal mengubah status: ' + error.message);
-                renderTabelInputNilai();
-            }
-        }
-
         function renderTabelInputNilai() {
             sinkronkanTombolUndoHapusNilai();
             const thead = document.getElementById('thead-input-nilai');
@@ -2916,7 +2770,7 @@
                 <th class="p-2 border text-left">NISN</th>
                 <th class="p-2 border text-left">Nama Siswa</th>
                 <th class="p-2 border text-left">Kelas</th>
-                ${globalMapel.map(m => `<th class="p-2 border text-center" title="${escapeAttr(m.nama_mapel)}">${escapeAttr(m.kode_mapel)}</th>`).join('')}
+                ${globalMapel.map(m => `<th class="p-2 border text-center" title="${m.nama_mapel}">${m.kode_mapel}</th>`).join('')}
                 <th class="p-2 border text-center">Rata-Rata</th>
                 <th class="p-2 border text-center">Predikat</th>
                 <th class="p-2 border text-center">Status</th>
@@ -2934,8 +2788,7 @@
                         const parsed = bersihkanNilaiAngka(rawVal);
                         const tampil = !isNaN(parsed) ? parsed : '-';
                         const warna = !isNaN(parsed) ? kelasWarnaNilaiKKM(parsed, KKM_BATAS) : 'text-slate-400';
-                        const awalInput = !isNaN(parsed) ? String(parsed) : '';
-                        return `<td onclick="aktifkanEditSel(this, { tipe: 'number', nilaiAwal: '${escapeAttr(awalInput)}', onSimpan: (v) => simpanNilaiMapelInline('${escapeAttr(s.nisn)}', '${escapeAttr(m.kode_mapel)}', v), onBatalRender: renderTabelInputNilai })" class="p-2 border text-center sel-bisa-edit ${warna}" title="Klik untuk ubah nilai ${escapeAttr(m.nama_mapel)}">${tampil}</td>`;
+                        return `<td data-kol-klik="1" class="p-2 border text-center ${warna}">${tampil}</td>`;
                     }).join('');
 
                     const { adaRata, rataNum, predikat, adaMapelTerisi } = hitungInfoNilaiSiswa(s);
@@ -2947,38 +2800,36 @@
                         ? 'bg-emerald-100 text-emerald-800'
                         : (statusNorm === 'DITUNDA' ? 'bg-yellow-200 text-yellow-950' : (statusNorm ? 'bg-red-100 text-red-800' : 'text-slate-400'));
 
-                    const isiStatus = statusNorm
-                        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span>`
-                        : '-';
-
-                    const selStatus = `<td onclick="aktifkanEditSel(this, { nilaiAwal: '${escapeAttr(statusNorm)}', opsi: [{ value: '', label: '- (Kosong)' }, { value: 'LULUS', label: 'LULUS' }, { value: 'TIDAK LULUS', label: 'TIDAK LULUS' }, { value: 'DITUNDA', label: 'DITUNDA' }], onSimpan: (v) => simpanStatusNilaiInline('${escapeAttr(s.nisn)}', v), onBatalRender: renderTabelInputNilai })" class="p-2 border text-center whitespace-nowrap sel-bisa-edit" title="Klik untuk ubah status kelulusan">${isiStatus}</td>`;
+                    const selStatus = statusNorm
+                        ? `<td data-kol-klik="1" class="p-2 border text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${warnaStatus}">${statusNorm}</span></td>`
+                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
 
                     const selRata = adaRata
-                        ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${rataNum.toFixed(2)}</td>`
-                        : `<td class="p-2 border text-center text-slate-400">-</td>`;
+                        ? `<td data-kol-klik="1" class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${rataNum.toFixed(2)}</td>`
+                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400">-</td>`;
 
                     const selPredikat = adaRata
-                        ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${predikat}</td>`
-                        : `<td class="p-2 border text-center text-slate-400">-</td>`;
+                        ? `<td data-kol-klik="1" class="p-2 border text-center ${kelasWarnaNilaiKKM(rataNum, KKM_BATAS)}">${predikat}</td>`
+                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400">-</td>`;
 
                     const selRanking = rankingVal
-                        ? `<td class="p-2 border text-center font-extrabold text-emerald-800 whitespace-nowrap">#${rankingVal}</td>`
-                        : `<td class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
+                        ? `<td data-kol-klik="1" class="p-2 border text-center font-extrabold text-emerald-800 whitespace-nowrap">#${rankingVal}</td>`
+                        : `<td data-kol-klik="1" class="p-2 border text-center text-slate-400 whitespace-nowrap">-</td>`;
 
                     const tombolHapusNilai = punyaNilaiUntukHapus
                         ? `<button type="button" onclick="hapusNilaiSiswa('${s.nisn}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1" title="Hapus Nilai & Status Siswa"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`
                         : `<button type="button" disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded text-[11px] font-semibold cursor-not-allowed inline-flex items-center gap-1" title="Belum ada nilai"><i class="fas fa-trash-alt"></i> Hapus Nilai</button>`;
 
                     return `<tr>
-                        <td class="p-2 border font-mono whitespace-nowrap">${s.nisn || '-'}</td>
-                        <td class="p-2 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
-                        <td class="p-2 border whitespace-nowrap">${s.kelas || '-'}</td>
+                        <td data-kol-klik="1" class="p-2 border font-mono whitespace-nowrap">${s.nisn || '-'}</td>
+                        <td data-kol-klik="1" class="p-2 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
+                        <td data-kol-klik="1" class="p-2 border whitespace-nowrap">${s.kelas || '-'}</td>
                         ${selMapel}
                         ${selRata}
                         ${selPredikat}
                         ${selStatus}
                         ${selRanking}
-                        <td class="p-2 border text-center whitespace-nowrap">
+                        <td class="p-2 border text-center whitespace-nowrap" data-abaikan-kolom="1">
                             <div class="inline-flex items-center justify-center gap-1.5">
                                 <button type="button" onclick="bukaModalInputNilai('${s.nisn}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer">Input Nilai</button>
                                 ${tombolHapusNilai}
@@ -2986,6 +2837,7 @@
                         </td>
                     </tr>`;
                 }).join('');
+            terapkanHighlightKolomAktif('tabel-input-nilai');
         }
 
         async function hapusNilaiSiswa(nisn) {
@@ -3173,29 +3025,6 @@
             XLSX.writeFile(wb, 'Rekap_Nilai_Kelulusan.xlsx');
         }
 
-        async function simpanKolomGuruInline(id, field, nilaiBaru) {
-            if (!pastikanSupabaseSiap()) { renderTabelGuru(); return; }
-            const g = globalGuru.find(item => String(item.id) === String(id));
-            if (!g) return;
-
-            const valSimpan = String(nilaiBaru ?? '').trim();
-            if (field === 'nama_guru' && !valSimpan) {
-                alert('Nama guru tidak boleh kosong.');
-                renderTabelGuru();
-                return;
-            }
-
-            const { error } = await db.from('guru').update({ [field]: valSimpan }).eq('id', id);
-            if (!error) {
-                g[field] = valSimpan;
-                await loadDataGuru();
-                tampilkanStatusAtasTengah('Perubahan kolom guru tersimpan', { loading: false, durasi: 1600 });
-            } else {
-                alert('Gagal menyimpan perubahan guru: ' + error.message);
-                renderTabelGuru();
-            }
-        }
-
         function renderTabelGuru() {
             const tbody = document.getElementById('tbody-guru');
             if (!tbody) return;
@@ -3203,16 +3032,17 @@
                 ? `<tr><td colspan="6" class="p-4 border text-center text-slate-400">Belum ada data guru.</td></tr>`
                 : globalGuru.map(g => `
                     <tr>
-                        <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.nip || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'nip', v), onBatalRender: renderTabelGuru })" class="p-2.5 border font-mono text-xs sel-bisa-edit" title="Klik untuk edit NIP">${escapeAttr(g.nip || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.nama_guru || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'nama_guru', v), onBatalRender: renderTabelGuru })" class="p-2.5 border font-semibold sel-bisa-edit" title="Klik untuk edit Nama Guru">${escapeAttr(g.nama_guru)}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.jabatan || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'jabatan', v), onBatalRender: renderTabelGuru })" class="p-2.5 border text-xs sel-bisa-edit" title="Klik untuk edit Jabatan">${escapeAttr(g.jabatan || '-')}</td>
-                        <td onclick="aktifkanEditSel(this, { tipe: 'text', nilaiAwal: '${escapeAttr(g.mapel_diampu || '')}', onSimpan: (v) => simpanKolomGuruInline('${g.id}', 'mapel_diampu', v), onBatalRender: renderTabelGuru })" class="p-2.5 border text-xs sel-bisa-edit" title="Klik untuk edit Mapel Diampu">${escapeAttr(g.mapel_diampu || '-')}</td>
-                        <td class="p-2.5 border text-center space-x-2">
-                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer" title="Edit Lengkap"><i class="fas fa-pen-to-square"></i></button>
+                        <td class="p-2.5 border text-center" data-abaikan-kolom="1"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
+                        <td data-kol-klik="1" class="p-2.5 border font-mono text-xs">${g.nip || '-'}</td>
+                        <td data-kol-klik="1" class="p-2.5 border font-semibold">${g.nama_guru}</td>
+                        <td data-kol-klik="1" class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
+                        <td data-kol-klik="1" class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
+                        <td class="p-2.5 border text-center space-x-2" data-abaikan-kolom="1">
+                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer" title="Edit"><i class="fas fa-pen-to-square"></i></button>
                             <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 cursor-pointer" title="Hapus"><i class="fas fa-trash-alt"></i></button>
                         </td>
                     </tr>`).join('');
+            terapkanHighlightKolomAktif('tabel-guru');
         }
 
         async function loadDataGuru() {
