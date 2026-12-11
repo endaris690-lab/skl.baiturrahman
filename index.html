@@ -139,10 +139,11 @@
                             <div id="hero-nama-madrasah" class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mt-1">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
                         </div>
                     </div>
-                    <span id="hero-tahun" class="text-xs font-bold bg-white/90 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full shadow-sm">
-                        BERAKHLAK,DISIPLI,KEBERSIHAN,KEARPIAN
+                    <span class="bg-emerald-800 text-white font-extrabold px-3 py-1 rounded-md text-xs tracking-wide shadow-sm">
+                        SKL DIGITAL
                     </span>
                 </div>
+            </div>
 
                 <!-- Headline & Kartu Fitur -->
                 <div class="relative z-10 my-5 max-w-2xl">
@@ -191,11 +192,11 @@
                         <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-mobile-screen text-emerald-600"></i> Akses Mudah</span>
                         <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fas fa-eye text-emerald-600"></i> Transparan</span>
                     </div>
-                    <span class="bg-emerald-800 text-white font-extrabold px-3 py-1 rounded-md text-xs tracking-wide shadow-sm">
+                    
+                        <span id="hero-tahun" class="text-xs font-bold bg-white/90 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full shadow-sm">
                         TP 2026/2027
                     </span>
                 </div>
-            </div>
 
             <!-- KOLOM KANAN: Tepat 5 Kolom (7 + 5 = 12) -->
             <div class="lg:col-span-5 xl:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6">
@@ -634,201 +635,53 @@
                         </div>
                     </div>
 
-                    <!-- WADAH UTAMA HALAMAN ADMIN -->
-    <div id="view-admin" class="min-h-screen flex flex-col md:flex-row">
+                    <!-- TAB 2: PROFIL MADRASAH -->
+                    <div id="tab-profil" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-4">Profil Madrasah &amp; Pengaturan Waktu Pengumuman</h3>
+                        <form onsubmit="simpanProfilMadrasah(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div><label class="block font-semibold mb-1">Nama Madrasah</label><input type="text" id="edit-nama-madrasah" required class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Tahun Pelajaran</label><select id="edit-tp" class="w-full border rounded-lg px-3 py-2"></select></div>
+                            <div><label class="block font-semibold mb-1">NSM</label><input type="text" id="edit-nsm" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">NPSN</label><input type="text" id="edit-npsn" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div class="md:col-span-2"><label class="block font-semibold mb-1">Alamat Madrasah</label><input type="text" id="edit-alamat" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Kepala Madrasah</label><input type="text" id="edit-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">NIP Kepala Madrasah</label><input type="text" id="edit-nip-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Nomor SK Kelulusan</label><input type="text" id="edit-nomor-sk" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Tanggal Penetapan SKL</label><input type="text" id="edit-tgl-pengumuman" placeholder="Contoh: 05 Mei 2027" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Waktu Buka Pengumuman (Countdown)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Unduh</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div class="md:col-span-2 flex items-center gap-4">
+                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Preview Logo" class="w-14 h-14 rounded-full border p-0.5 object-contain" />
+                                <div class="flex-1"><label class="block font-semibold mb-1">Logo Madrasah (Supabase Storage: aset_madrasah)</label><input type="file" id="file-logo" accept="image/*" class="w-full border rounded-lg px-3 py-1.5 text-xs" /></div>
+                            </div>
+                            <div class="md:col-span-2 pt-2"><button type="submit" id="btn-simpan-profil" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">Simpan Profil Madrasah</button></div>
+                        </form>
 
-        <!-- BAGIAN SISI KIRI (MENU & BACKGROUND SISI KIRI) -->
-        <aside id="sidebar-kiri" class="w-full md:w-64 bg-emerald-900 text-white p-5 shrink-0">
-            <div class="mb-6">
-                <div class="text-xs uppercase tracking-wider text-emerald-200">Panel Admin</div>
-                <div id="aside-nama-madrasah" class="text-lg font-bold mt-0.5">Madrasah</div>
-                <div id="aside-tahun-pelajaran" class="text-xs text-emerald-200 mt-0.5">2026/2027</div>
-            </div>
-
-            <nav class="space-y-1.5 text-sm">
-                <button
-                    type="button"
-                    data-admin-tab="tab-profil"
-                    onclick="switchAdminTab('tab-profil')"
-                    class="admin-tab-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold flex items-center gap-2.5 cursor-pointer"
-                >
-                    <i class="fas fa-school w-4"></i>
-                    <span>Profil Madrasah</span>
-                </button>
-            </nav>
-        </aside>
-
-        <!-- BAGIAN KONTEN UTAMA SEBELAH KANAN -->
-        <main class="flex-1 p-4 sm:p-6">
-
-            <!-- PANEL TAB PROFIL MADRASAH -->
-            <div id="tab-profil" class="admin-panel space-y-5">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-                    <div class="border-b border-slate-100 pb-4 mb-5">
-                        <h2 class="text-lg font-bold text-slate-800">Profil Madrasah &amp; Pengaturan Pengumuman</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Data profil madrasah, jadwal pengumuman, dan gambar background sisi kiri tersimpan di tabel <span class="font-mono">profil_madrasah</span>.
-                        </p>
+                        <div class="mt-6 pt-6 border-t border-emerald-200">
+                            <h4 class="text-sm font-bold text-slate-900 mb-3">Ubah Username &amp; Password Akun Admin</h4>
+                            <form onsubmit="ubahKredensialAdmin(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                                <div>
+                                    <label class="block font-semibold mb-1">Username Baru</label>
+                                    <input type="text" id="edit-admin-username" required class="w-full border rounded-lg px-3 py-2 font-mono" />
+                                </div>
+                                <div>
+                                    <label class="block font-semibold mb-1">Password Baru</label>
+                                    <input type="password" id="edit-admin-password" required placeholder="Masukkan password baru" class="w-full border rounded-lg px-3 py-2" />
+                                </div>
+                                <div>
+                                    <label class="block font-semibold mb-1">Konfirmasi Password Baru</label>
+                                    <input type="password" id="edit-admin-password-konfirmasi" required placeholder="Ulangi password baru" class="w-full border rounded-lg px-3 py-2" />
+                                </div>
+                                <div class="md:col-span-3 pt-1">
+                                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                                        Simpan Username &amp; Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
 
-                    <form id="form-profil-madrasah" onsubmit="simpanProfilMadrasah(event)" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label for="edit-nama-madrasah" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Nama Madrasah
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-nama-madrasah"
-                                    required
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-tp" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Tahun Pelajaran
-                                </label>
-                                <select
-                                    id="edit-tp"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                ></select>
-                            </div>
-
-                            <div>
-                                <label for="edit-nsm" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    NSM
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-nsm"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-npsn" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    NPSN
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-npsn"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div class="md:col-span-2">
-                                <label for="edit-alamat" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Alamat Madrasah
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-alamat"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-kepala" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Kepala Madrasah
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-kepala"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-nip-kepala" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    NIP Kepala Madrasah
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-nip-kepala"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-nomor-sk" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Nomor SK Kelulusan
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-nomor-sk"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-tgl-pengumuman" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Tanggal Tanda Tangan / Pengumuman
-                                </label>
-                                <input
-                                    type="text"
-                                    id="edit-tgl-pengumuman"
-                                    placeholder="Contoh: 12 Juni 2026"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-waktu-pengumuman" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Jadwal Buka Pengumuman (Hitung Mundur)
-                                </label>
-                                <input
-                                    type="datetime-local"
-                                    id="edit-waktu-pengumuman"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label for="edit-batas-waktu-pengumuman" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Batas Waktu Akses &amp; Unduh Pengumuman
-                                </label>
-                                <input
-                                    type="datetime-local"
-                                    id="edit-batas-waktu-pengumuman"
-                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                            </div>
-
-                            <!-- KHUSUS UPLOAD GAMBAR BACKGROUND SISI KIRI -->
-                            <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4">
-                                <label for="file-bg-kiri" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Upload Gambar Background Sisi Kiri
-                                </label>
-                                <input
-                                    type="file"
-                                    id="file-bg-kiri"
-                                    accept="image/*"
-                                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer"
-                                />
-                                <p class="text-[11px] text-slate-500 mt-1.5">
-                                    Gambar akan diunggah ke bucket <span class="font-mono">aset_madrasah</span> dan URL-nya disimpan ke kolom <span class="font-mono">bg_kiri_url</span> pada tabel <span class="font-mono">profil_madrasah</span>.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="pt-2 flex justify-end">
-                            <button
-                                type="submit"
-                                class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer"
-                            >
-                                <i class="fas fa-floppy-disk"></i>
-                                <span>Simpan Profil Madrasah</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-        </main>
-    </div>
-
-                   <!-- TAB 3: MATA PELAJARAN -->
+                    <!-- TAB 3: MATA PELAJARAN -->
                     <div id="tab-mapel" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-base font-bold text-slate-900">Mata Pelajaran (K13)</h3>
