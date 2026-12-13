@@ -220,7 +220,7 @@
                     <div class="grid grid-cols-2 gap-1.5 bg-emerald-100/80 p-1 rounded-xl border border-emerald-200 text-xs font-bold">
                         <button type="button" id="tab-mode-admin" onclick="gantiModeAksesAwal('admin')" class="py-2 px-3 rounded-lg bg-emerald-600 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
                             <i class="fas fa-user-shield"></i>
-                            <span>Login Admin</span>
+                            <span>Login Admin / Guru</span>
                         </button>
                         <button type="button" id="tab-mode-siswa" onclick="gantiModeAksesAwal('siswa')" class="py-2 px-3 rounded-lg text-emerald-900 hover:bg-white/80 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
                             <i class="fas fa-id-card"></i>
@@ -231,7 +231,7 @@
                     <!-- FORM 1: LOGIN ADMIN -->
                     <div id="panel-login-admin" class="space-y-3">
                         <div class="text-[11px] font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-                            Akses khusus Operator &amp; Pengelola Kelulusan Madrasah.
+                            Akses khusus Operator, Pengelola Kelulusan, &amp; Guru Mata Pelajaran.
                         </div>
 
                         <form onsubmit="prosesLoginAdminAwal(event)" class="space-y-3 text-xs">
@@ -239,14 +239,14 @@
                                 <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
                                     <i class="fas fa-user"></i>
                                 </span>
-                                <input type="text" id="login-admin-user" required placeholder="Username Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
+                                <input type="text" id="login-admin-user" required placeholder="Username Admin / NIP Guru" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
                             </div>
 
                             <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
                                 <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
                                     <i class="fas fa-key"></i>
                                 </span>
-                                <input type="password" id="login-admin-pass" required placeholder="Password Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
+                                <input type="password" id="login-admin-pass" required placeholder="Password Admin / Guru" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
                                 <button type="button" onclick="togglePasswordLoginAwal()" aria-label="Tampilkan atau sembunyikan password" class="w-10 h-10 bg-emerald-50 hover:bg-emerald-100 border-l border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0 cursor-pointer">
                                     <i id="icon-toggle-pass-awal" class="fas fa-eye"></i>
                                 </button>
@@ -266,7 +266,7 @@
                             <div class="pt-1">
                                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-md shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2">
                                     <i class="fas fa-right-to-bracket"></i>
-                                    <span>Login Admin</span>
+                                    <span>Login Admin / Guru</span>
                                 </button>
                             </div>
                         </form>
@@ -913,6 +913,7 @@
                             <h3 class="text-base font-bold text-slate-900">Data Guru</h3>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">+ Tambah Guru</button>
+                                <button type="button" onclick="generatePasswordSemuaGuru()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer" title="Buat password otomatis untuk guru yang belum memiliki password"><i class="fas fa-wand-magic-sparkles mr-1"></i>Generate Password Otomatis</button>
                                 <button type="button" onclick="downloadTemplateGuru()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
                                 <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelGuru(event)" class="hidden" /></label>
                                 <button type="button" onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-700 hover:bg-red-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Hapus Terpilih</button>
@@ -927,6 +928,8 @@
                                         <th class="p-2.5 border text-left">Nama Guru</th>
                                         <th class="p-2.5 border text-left">Jabatan</th>
                                         <th class="p-2.5 border text-left">Mapel Diampu</th>
+                                        <th class="p-2.5 border text-left bg-emerald-100/70 text-emerald-950">Username (NIP)</th>
+                                        <th class="p-2.5 border text-left bg-emerald-100/70 text-emerald-950">Password</th>
                                         <th class="p-2.5 border text-center">Aksi</th>
                                     </tr>
                                 </thead>
@@ -976,15 +979,15 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 border border-emerald-200">
             <div class="flex items-center justify-between border-b pb-3">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Lupa Password Admin</h3>
-                    <p class="text-xs text-slate-500">Masukkan username akun admin untuk mengatur password baru</p>
+                    <h3 class="text-base font-bold text-slate-900">Lupa Password Admin / Guru</h3>
+                    <p class="text-xs text-slate-500">Masukkan username Admin atau NIP Guru untuk mengatur password baru</p>
                 </div>
                 <button type="button" onclick="tutupModal('modal-lupa-password-admin')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="prosesLupaPasswordAdmin(event)" class="space-y-3 text-xs">
                 <div>
-                    <label class="block font-semibold mb-1">Username Admin</label>
-                    <input type="text" id="lupa-admin-username" required placeholder="Masukkan username admin" class="w-full border rounded-lg px-3 py-2 font-mono" />
+                    <label class="block font-semibold mb-1">Username Admin / NIP Guru</label>
+                    <input type="text" id="lupa-admin-username" required placeholder="Masukkan username admin atau NIP guru" class="w-full border rounded-lg px-3 py-2 font-mono" />
                 </div>
                 <div>
                     <label class="block font-semibold mb-1">Nama Lengkap (Opsional untuk verifikasi)</label>
@@ -1218,18 +1221,39 @@
     <div id="modal-tambah-guru" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-slate-900">Data Guru</h3>
+                <h3 class="text-base font-bold text-slate-900">Data &amp; Akun Login Guru</h3>
                 <button type="button" onclick="tutupModal('modal-tambah-guru')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <form onsubmit="simpanGuruManual(event)" class="space-y-3 text-xs">
                 <input type="hidden" id="form-guru-id" />
-                <div><label class="block font-semibold mb-1">NIP</label><input type="text" id="form-guru-nip" class="w-full border rounded-lg px-3 py-2 font-mono" /></div>
+                <div>
+                    <label class="block font-semibold mb-1">NIP <span class="text-emerald-700 font-normal">(Otomatis menjadi Username Login)</span></label>
+                    <input type="text" id="form-guru-nip" required oninput="sinkronUsernameGuruDariNip()" placeholder="Masukkan NIP guru..." class="w-full border rounded-lg px-3 py-2 font-mono" />
+                </div>
                 <div><label class="block font-semibold mb-1">Nama Guru</label><input type="text" id="form-guru-nama" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Jabatan</label><input type="text" id="form-guru-jabatan" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div>
                     <label class="block font-semibold mb-1">Mata Pelajaran Diampu</label>
                     <select id="form-guru-mapel-select" onchange="toggleInputMapelGuruLainnya()" class="w-full border rounded-lg px-3 py-2"></select>
                     <input type="text" id="form-guru-mapel-custom" placeholder="Tulis nama mata pelajaran..." class="hidden w-full border rounded-lg px-3 py-2 mt-2" />
+                </div>
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+                    <div class="text-[11px] font-bold text-emerald-950 flex items-center gap-1.5">
+                        <i class="fas fa-key text-emerald-700"></i> Akun Login Guru
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700">Username (Otomatis dari NIP)</label>
+                        <input type="text" id="form-guru-username" readonly placeholder="Terisi otomatis dari NIP..." class="w-full border border-emerald-200 bg-slate-100 text-slate-700 rounded-lg px-3 py-2 font-mono font-bold" />
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700">Password Guru (Manual atau Buat Otomatis)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="form-guru-password" required placeholder="Ketik manual atau klik Buat Sistem..." class="w-full border border-emerald-300 bg-white rounded-lg px-3 py-2 font-mono" />
+                            <button type="button" onclick="buatPasswordGuruOtomatis()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg font-bold whitespace-nowrap cursor-pointer transition" title="Buat password acak oleh sistem">
+                                <i class="fas fa-wand-magic-sparkles mr-1"></i>Buat Sistem
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="tutupModal('modal-tambah-guru')" class="bg-slate-200 px-4 py-2 rounded-lg font-semibold cursor-pointer">Batal</button>
@@ -1375,43 +1399,77 @@
                 .maybeSingle();
 
             if (cariErr) {
-                alert('Gagal mencari akun admin: ' + cariErr.message);
-                return;
-            }
-            if (!adminTarget) {
-                alert('Username admin tidak ditemukan.');
-                return;
-            }
-            if (namaInput && String(adminTarget.nama_lengkap || '').trim().toLowerCase() !== namaInput.toLowerCase()) {
-                alert('Nama lengkap tidak sesuai dengan username admin tersebut.');
+                alert('Gagal mencari akun: ' + cariErr.message);
                 return;
             }
 
-            const { error: updateErr } = await db
-                .from('admins')
-                .update({ password: passBaru })
-                .eq('id', adminTarget.id);
-
-            if (updateErr) {
-                alert('Gagal mengubah password admin: ' + updateErr.message);
-                return;
-            }
-
-            tutupModal('modal-lupa-password-admin');
-            const loginUserEl = document.getElementById('login-admin-user');
-            const loginPassEl = document.getElementById('login-admin-pass');
-            if (loginUserEl) loginUserEl.value = adminTarget.username;
-            if (loginPassEl) loginPassEl.value = passBaru;
-
-            try {
-                const rawSession = sessionStorage.getItem('admin_session');
-                if (rawSession) {
-                    const sesi = JSON.parse(rawSession);
-                    if (String(sesi?.id) === String(adminTarget.id)) {
-                        sessionStorage.setItem('admin_session', JSON.stringify({ ...sesi, username: adminTarget.username }));
-                    }
+            if (adminTarget) {
+                if (namaInput && String(adminTarget.nama_lengkap || '').trim().toLowerCase() !== namaInput.toLowerCase()) {
+                    alert('Nama lengkap tidak sesuai dengan username admin tersebut.');
+                    return;
                 }
-            } catch (_) {}
+
+                const { error: updateErr } = await db
+                    .from('admins')
+                    .update({ password: passBaru })
+                    .eq('id', adminTarget.id);
+
+                if (updateErr) {
+                    alert('Gagal mengubah password admin: ' + updateErr.message);
+                    return;
+                }
+
+                tutupModal('modal-lupa-password-admin');
+                const loginUserEl = document.getElementById('login-admin-user');
+                const loginPassEl = document.getElementById('login-admin-pass');
+                if (loginUserEl) loginUserEl.value = adminTarget.username;
+                if (loginPassEl) loginPassEl.value = passBaru;
+
+                try {
+                    const rawSession = sessionStorage.getItem('admin_session');
+                    if (rawSession) {
+                        const sesi = JSON.parse(rawSession);
+                        if (String(sesi?.id) === String(adminTarget.id) && sesi?.role !== 'guru') {
+                            sessionStorage.setItem('admin_session', JSON.stringify({ ...sesi, username: adminTarget.username }));
+                        }
+                    }
+                } catch (_) {}
+            } else {
+                const { data: guruTarget, error: cariGuruErr } = await db
+                    .from('guru')
+                    .select('id, nip, nama_guru')
+                    .eq('nip', username)
+                    .maybeSingle();
+
+                if (cariGuruErr) {
+                    alert('Gagal mencari akun guru: ' + cariGuruErr.message);
+                    return;
+                }
+                if (!guruTarget) {
+                    alert('Username Admin atau NIP Guru tidak ditemukan.');
+                    return;
+                }
+                if (namaInput && String(guruTarget.nama_guru || '').trim().toLowerCase() !== namaInput.toLowerCase()) {
+                    alert('Nama lengkap tidak sesuai dengan NIP guru tersebut.');
+                    return;
+                }
+
+                const { error: updateGuruErr } = await db
+                    .from('guru')
+                    .update({ password: passBaru })
+                    .eq('id', guruTarget.id);
+
+                if (updateGuruErr) {
+                    alert('Gagal mengubah password guru: ' + updateGuruErr.message);
+                    return;
+                }
+
+                tutupModal('modal-lupa-password-admin');
+                const loginUserEl = document.getElementById('login-admin-user');
+                const loginPassEl = document.getElementById('login-admin-pass');
+                if (loginUserEl) loginUserEl.value = guruTarget.nip;
+                if (loginPassEl) loginPassEl.value = passBaru;
+            }
 
             tampilkanStatusAtasTengah(`Password admin (${adminTarget.username}) berhasil diubah`, { loading: false });
         }
@@ -1488,7 +1546,37 @@
             try { return sessionStorage.getItem(STORAGE_ADMIN_TAB_KEY) || 'tab-dashboard'; } catch (_) { return 'tab-dashboard'; }
         }
 
+        function ambilSesiStafAktif() {
+            try {
+                const raw = sessionStorage.getItem('admin_session');
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function apakahRoleGuru() {
+            const sesi = ambilSesiStafAktif();
+            return sesi?.role === 'guru';
+        }
+
+        function terapkanHakAksesMenuRole(sesi) {
+            const isGuru = sesi?.role === 'guru';
+            const tabDiizinkanGuru = ['tab-dashboard', 'tab-input-guru'];
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                const tabName = btn.dataset.adminTab;
+                if (isGuru) {
+                    btn.classList.toggle('hidden', !tabDiizinkanGuru.includes(tabName));
+                } else {
+                    btn.classList.remove('hidden');
+                }
+            });
+        }
+
         function switchAdminTab(tabId) {
+            if (apakahRoleGuru() && !['tab-dashboard', 'tab-input-guru'].includes(tabId)) {
+                tabId = 'tab-dashboard';
+            }
             simpanTabAdminAktif(tabId);
             document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
             const target = document.getElementById(tabId);
@@ -2638,24 +2726,54 @@
             const password = document.getElementById('login-admin-pass').value;
             const tpDipilih = document.getElementById('login-tahun-pelajaran')?.value || '';
 
-            const { data, error } = await db
+            // 1. Cek login sebagai Admin terlebih dahulu
+            const { data: adminData, error: adminErr } = await db
                 .from('admins')
                 .select('id, username, nama_lengkap')
                 .eq('username', username)
                 .eq('password', password)
                 .maybeSingle();
 
-            if (error) { alert(error.message); return; }
-            if (!data) { alert('Username atau Password Admin salah!'); return; }
+            if (adminErr) { alert(adminErr.message); return; }
+
+            let sesiLogin = null;
+            if (adminData) {
+                sesiLogin = { ...adminData, role: 'admin' };
+            } else {
+                // 2. Jika bukan Admin, cek login sebagai Guru (Username = NIP)
+                const { data: guruData, error: guruErr } = await db
+                    .from('guru')
+                    .select('id, nip, nama_guru, jabatan, mapel_diampu, password')
+                    .eq('nip', username)
+                    .eq('password', password)
+                    .maybeSingle();
+
+                if (guruErr) { alert(guruErr.message); return; }
+                if (guruData && String(guruData.password || '').trim() !== '') {
+                    sesiLogin = {
+                        id: guruData.id,
+                        username: guruData.nip,
+                        nip: guruData.nip,
+                        nama_lengkap: guruData.nama_guru,
+                        mapel_diampu: guruData.mapel_diampu || '',
+                        role: 'guru'
+                    };
+                }
+            }
+
+            if (!sesiLogin) {
+                alert('Username / NIP atau Password salah!');
+                return;
+            }
 
             if (tpDipilih) {
                 globalProfil = { ...globalProfil, tahun_pelajaran: tpDipilih };
                 document.getElementById('aside-tahun-pelajaran').innerText = tpDipilih;
             }
 
-            sessionStorage.setItem('admin_session', JSON.stringify(data));
+            sessionStorage.setItem('admin_session', JSON.stringify(sesiLogin));
             document.getElementById('login-admin-pass').value = '';
-            await tampilkanDashboardAdmin(data);
+            await tampilkanDashboardAdmin(sesiLogin);
         }
 
         async function tampilkanDashboardAdmin(admin) {
@@ -2664,10 +2782,15 @@
             document.getElementById('main-navbar').classList.remove('hidden');
             document.getElementById('view-admin').classList.remove('hidden');
             document.getElementById('nav-admin-info').classList.remove('hidden');
-            document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (@${admin.username})`;
-            isiFormKredensialAdmin();
+            const labelRole = admin.role === 'guru' ? `Guru${admin.mapel_diampu ? ' - ' + admin.mapel_diampu : ''}` : `@${admin.username}`;
+            document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (${labelRole})`;
+            terapkanHakAksesMenuRole(admin);
+            if (admin.role !== 'guru') isiFormKredensialAdmin();
             sinkronkanTombolUndoHapusNilai();
-            switchAdminTab(ambilTabAdminAktif());
+            const tabAwal = admin.role === 'guru' && !['tab-dashboard', 'tab-input-guru'].includes(ambilTabAdminAktif())
+                ? 'tab-dashboard'
+                : ambilTabAdminAktif();
+            switchAdminTab(tabAwal);
 
             await Promise.allSettled([
                 loadProfilMadrasah(),
@@ -3383,6 +3506,17 @@
                 }
             });
 
+            const sesi = ambilSesiStafAktif();
+            if (sesi?.role === 'guru' && sesi?.mapel_diampu) {
+                const targetNorm = normalisasiKunciMapel(sesi.mapel_diampu);
+                const cocokMapel = daftar.filter(d =>
+                    normalisasiKunciMapel(d.nama_mapel) === targetNorm ||
+                    normalisasiKunciMapel(d.kode_mapel) === targetNorm ||
+                    (Array.isArray(d.aliasHeader) && d.aliasHeader.some(a => normalisasiKunciMapel(a) === targetNorm))
+                );
+                if (cocokMapel.length > 0) return cocokMapel;
+            }
+
             return daftar;
         }
 
@@ -3594,7 +3728,7 @@
                             <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'ujian')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Input / Edit Nilai">
                                 <i class="fas fa-pen mr-1"></i>Input Nilai
                             </button>
-                            <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'praktik')" class="bg-teal-700 hover:bg-teal-800 text-white px-2 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Input / Edit Nilai Praktik">
+                            <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'praktik')" class="bg-teal-700 hover:bg-teal-800 text-white px-2 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Edit Nilai">
                                 <i class="fas fa-pen-to-square mr-1"></i>Edit
                             </button>
                         </div>
@@ -3990,23 +4124,70 @@
             renderTabelGuru();
         }
 
+        function hasilkanPasswordAcakGuru(panjang = 6) {
+            const karakter = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let hasil = 'GR-';
+            for (let i = 0; i < panjang; i++) {
+                hasil += karakter.charAt(Math.floor(Math.random() * karakter.length));
+            }
+            return hasil;
+        }
+
+        function sinkronUsernameGuruDariNip() {
+            const nipVal = (document.getElementById('form-guru-nip')?.value || '').trim();
+            const userInp = document.getElementById('form-guru-username');
+            if (userInp) userInp.value = nipVal;
+        }
+
+        function buatPasswordGuruOtomatis() {
+            const passInp = document.getElementById('form-guru-password');
+            if (passInp) passInp.value = hasilkanPasswordAcakGuru(6);
+        }
+
+        async function generatePasswordSemuaGuru() {
+            if (!pastikanSupabaseSiap()) return;
+            const tanpaPassword = (globalGuru || []).filter(g => String(g.nip || '').trim() !== '' && String(g.password || '').trim() === '');
+            if (tanpaPassword.length === 0) {
+                alert('Semua guru yang memiliki NIP sudah mempunyai password, atau belum ada data guru dengan NIP.');
+                return;
+            }
+            if (!confirm(`Buat password otomatis oleh sistem untuk ${tanpaPassword.length} guru yang belum memiliki password?`)) return;
+
+            for (const g of tanpaPassword) {
+                const passBaru = hasilkanPasswordAcakGuru(6);
+                const { error } = await db.from('guru').update({ password: passBaru }).eq('id', g.id);
+                if (error) {
+                    alert('Gagal membuat password otomatis: ' + error.message);
+                    return;
+                }
+            }
+            await loadDataGuru();
+            tampilkanStatusAtasTengah(`Berhasil membuat password otomatis untuk ${tanpaPassword.length} guru`, { loading: false });
+        }
+
         function renderTabelGuru() {
             const tbody = document.getElementById('tbody-guru');
             if (!tbody) return;
             tbody.innerHTML = globalGuru.length === 0
-                ? `<tr><td colspan="6" class="p-4 border text-center text-slate-400">Belum ada data guru.</td></tr>`
-                : globalGuru.map(g => `
+                ? `<tr><td colspan="8" class="p-4 border text-center text-slate-400">Belum ada data guru.</td></tr>`
+                : globalGuru.map(g => {
+                    const usernameNip = String(g.nip || '').trim();
+                    const passGuru = String(g.password || '').trim();
+                    return `
                     <tr>
                         <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
-                        <td class="p-2.5 border font-mono text-xs">${g.nip || '-'}</td>
+                        <td class="p-2.5 border font-mono text-xs">${usernameNip || '-'}</td>
                         <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
                         <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
                         <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
-                        <td class="p-2.5 border text-center space-x-2">
-                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer"><i class="fas fa-pen-to-square"></i></button>
-                            <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                        <td class="p-2.5 border font-mono text-xs font-bold bg-emerald-50/50 text-emerald-900">${usernameNip || '<span class="text-slate-400 font-normal">Isi NIP dulu</span>'}</td>
+                        <td class="p-2.5 border font-mono text-xs bg-emerald-50/50">${passGuru ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">${passGuru}</span>` : '<span class="text-red-600 italic">Belum dibuat</span>'}</td>
+                        <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
+                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer" title="Edit Data &amp; Akun Guru"><i class="fas fa-pen-to-square"></i></button>
+                            <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 cursor-pointer" title="Hapus Guru"><i class="fas fa-trash-alt"></i></button>
                         </td>
-                    </tr>`).join('');
+                    </tr>`;
+                }).join('');
         }
 
         function bukaModalTambahGuru() {
@@ -4016,6 +4197,8 @@
             document.getElementById('form-guru-nama').value = '';
             document.getElementById('form-guru-jabatan').value = '';
             document.getElementById('form-guru-mapel-select').value = '';
+            document.getElementById('form-guru-username').value = '';
+            document.getElementById('form-guru-password').value = hasilkanPasswordAcakGuru(6);
             toggleInputMapelGuruLainnya();
             bukaModal('modal-tambah-guru');
         }
@@ -4028,6 +4211,8 @@
             document.getElementById('form-guru-nip').value = g.nip || '';
             document.getElementById('form-guru-nama').value = g.nama_guru || '';
             document.getElementById('form-guru-jabatan').value = g.jabatan || '';
+            document.getElementById('form-guru-username').value = g.nip || '';
+            document.getElementById('form-guru-password').value = g.password || '';
             const selectMapel = document.getElementById('form-guru-mapel-select');
             const customInp = document.getElementById('form-guru-mapel-custom');
             const mapelVal = g.mapel_diampu || '';
@@ -4042,24 +4227,33 @@
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
             const id = document.getElementById('form-guru-id').value;
+            const nipVal = document.getElementById('form-guru-nip').value.trim();
+            const passVal = document.getElementById('form-guru-password').value.trim() || hasilkanPasswordAcakGuru(6);
             const selectVal = document.getElementById('form-guru-mapel-select').value;
             const mapelDiampu = selectVal === '__MANUAL__' ? document.getElementById('form-guru-mapel-custom').value.trim() : selectVal.trim();
             const payload = {
-                nip: document.getElementById('form-guru-nip').value.trim(),
+                nip: nipVal,
                 nama_guru: document.getElementById('form-guru-nama').value.trim(),
                 jabatan: document.getElementById('form-guru-jabatan').value.trim(),
-                mapel_diampu: mapelDiampu
+                mapel_diampu: mapelDiampu,
+                password: passVal
             };
             const res = id ? await db.from('guru').update(payload).eq('id', id) : await db.from('guru').insert(payload);
             if (!res.error) {
                 tutupModal('modal-tambah-guru');
                 await loadDataGuru();
-                tampilkanStatusAtasTengah('Berhasil menyimpan data guru', { loading: false });
+                tampilkanStatusAtasTengah('Berhasil menyimpan data & akun guru', { loading: false });
             } else alert(res.error.message);
         }
 
         function downloadTemplateGuru() {
-            const ws = XLSX.utils.json_to_sheet([{ nip: '198501012010011001', nama_guru: 'Ahmad Fauzi, S.Pd', jabatan: 'Guru Mapel', mapel_diampu: 'Matematika' }]);
+            const ws = XLSX.utils.json_to_sheet([{
+                nip: '198501012010011001',
+                nama_guru: 'Ahmad Fauzi, S.Pd',
+                jabatan: 'Guru Mapel',
+                mapel_diampu: 'Matematika',
+                password: 'GR-849201'
+            }]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Guru');
             XLSX.writeFile(wb, 'Template_Guru.xlsx');
@@ -4068,16 +4262,21 @@
         function uploadExcelGuru(e) {
             if (!pastikanSupabaseSiap()) return;
             bacaFileExcel(e.target.files[0], async (rows) => {
-                const payload = rows.map(r => ({
-                    nip: String(r.nip || '').trim(),
-                    nama_guru: String(r.nama_guru).trim(),
-                    jabatan: String(r.jabatan || '').trim(),
-                    mapel_diampu: String(r.mapel_diampu || '').trim()
-                }));
+                const payload = rows.map(r => {
+                    const nipStr = String(r.nip || '').trim();
+                    const passStr = String(r.password || '').trim();
+                    return {
+                        nip: nipStr,
+                        nama_guru: String(r.nama_guru).trim(),
+                        jabatan: String(r.jabatan || '').trim(),
+                        mapel_diampu: String(r.mapel_diampu || '').trim(),
+                        password: passStr || (nipStr ? hasilkanPasswordAcakGuru(6) : '')
+                    };
+                });
                 const { error } = await db.from('guru').insert(payload);
                 if (!error) {
                     await loadDataGuru();
-                    tampilkanStatusAtasTengah('Berhasil menyimpan data guru Excel', { loading: false });
+                    tampilkanStatusAtasTengah('Berhasil menyimpan data & akun guru Excel', { loading: false });
                 } else alert(error.message);
                 e.target.value = '';
             });
