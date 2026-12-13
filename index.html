@@ -1789,6 +1789,19 @@
 
         inisialisasiSupabase();
 
+        let channelRealtimeSiswa = null;
+        function aktifkanRealtimeSiswa() {
+            if (!supabaseSiap || !db || channelRealtimeSiswa) return;
+            channelRealtimeSiswa = db
+                .channel('perubahan-nilai-siswa')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'siswa' }, async () => {
+                    await loadDataSiswa();
+                    segarkanSemuaTampilanNilaiInstan();
+                })
+                .subscribe();
+        }
+        aktifkanRealtimeSiswa();
+
         let globalProfil = { ...PROFIL_DEFAULT };
         let globalMapel = [];
         let globalSiswa = [];
@@ -2990,12 +3003,55 @@
             } else alert(error.message);
         }
 
+        function normalisasiNisnKunci(val) {
+            return String(val ?? '')
+                .trim()
+                .replace(/^'+/, '')
+                .replace(/\s+/g, '');
+        }
+
+        function cariSiswaBerdasarkanNisn(daftarSiswa, rawNisn) {
+            const kunci = normalisasiNisnKunci(rawNisn);
+            if (!kunci) return null;
+            const tanpaNolDepan = kunci.replace(/^0+/, '');
+            return (daftarSiswa || []).find(s => {
+                const nisnDb = normalisasiNisnKunci(s.nisn);
+                if (!nisnDb) return false;
+                if (nisnDb === kunci) return true;
+                return tanpaNolDepan !== '' && nisnDb.replace(/^0+/, '') === tanpaNolDepan;
+            }) || null;
+        }
+
+        function segarkanSemuaTampilanNilaiInstan() {
+            updateOpsiFilterKelas();
+            renderTabelSiswa();
+            renderTabelInputNilai();
+            renderTabInputNilaiGuru();
+            renderDashboardUtama();
+            const siswaAktif = sessionStorage.getItem('siswa_session');
+            if (siswaAktif) {
+                try {
+                    const parsed = JSON.parse(siswaAktif);
+                    const terbaru = cariSiswaBerdasarkanNisn(globalSiswa, parsed.nisn);
+                    if (terbaru) {
+                        sessionStorage.setItem('siswa_session', JSON.stringify(terbaru));
+                        isiKontenSKL(terbaru);
+                    }
+                } catch (_) {}
+            }
+        }
+
         function bacaFileExcel(file, callback) {
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (evt) => {
-                const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
-                callback(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' }));
+            reader.onload = async (evt) => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array', raw: false });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
+                    await callback(rows);
+                } catch (err) {
+                    tampilkanStatusAtasTengah('Gagal membaca file Excel: ' + (err?.message || err), { loading: false, durasi: 3500 });
+                }
             };
             reader.readAsArrayBuffer(file);
         }
@@ -4429,116 +4485,144 @@
         }
 
         function uploadTemplateNilaiGuru(e) {
-            if (!pastikanSupabaseSiap()) return;
+            const inputEl = e.target;
+            if (!pastikanSupabaseSiap()) {
+                inputEl.value = '';
+                return;
+            }
             const cfg = ambilKonfigurasiMapelGuruAktif();
             if (!cfg) {
                 alert('Pilih mata pelajaran terlebih dahulu.');
-                e.target.value = '';
+                inputEl.value = '';
                 return;
             }
 
-            bacaFileExcel(e.target.files[0], async (rows) => {
-                if (!Array.isArray(rows) || rows.length === 0) {
-                    alert('File Excel kosong.');
-                    e.target.value = '';
-                    return;
-                }
-
-                const mapSiswa = new Map((globalSiswa || []).map(s => [String(s.nisn || '').trim(), s]));
-                let berhasil = 0;
-
-                for (const r of rows) {
-                    const nisn = String(r.nisn ?? r.NISN ?? '').trim();
-                    if (!nisn) continue;
-                    const siswa = mapSiswa.get(nisn);
-                    if (!siswa) continue;
-
-                    const semObj = {};
-                    for (let i = 1; i <= 6; i++) {
-                        const rawSem = r[`sem_${i}`] ?? r[`SEM_${i}`] ?? r[`Sem ${i}`] ?? r[`Semester ${i}`];
-                        const pSem = bersihkanNilaiAngka(rawSem);
-                        if (!isNaN(pSem)) {
-                            semObj[`sem_${i}`] = Number(Math.max(0, Math.min(100, pSem)).toFixed(2));
-                        }
+            bacaFileExcel(inputEl.files[0], async (rows) => {
+                try {
+                    if (!Array.isArray(rows) || rows.length === 0) {
+                        alert('File Excel kosong.');
+                        return;
                     }
 
-                    const benarRaw = r.benar ?? r.BENAR ?? r.pg ?? r.PG ?? '';
-                    const uraianRaw = r.uraian ?? r.URAIAN ?? '';
-                    const isianRaw = r.isian ?? r.ISIAN ?? r.essay ?? r.ESSAY ?? '';
-                    const praktikRaw = r.nilai_praktik ?? r.NILAI_PRAKTIK ?? r.praktik ?? r.PRAKTIK ?? r.nilai ?? r.NILAI ?? '';
+                    tampilkanStatusAtasTengah(`Mengimpor nilai ${cfg.nama_mapel}...`, { loading: true, durasi: 0 });
+                    let berhasil = 0;
 
-                    const modeRow = cfg.jenis === 'praktik' || String(praktikRaw).trim() !== '' ? 'praktik' : 'ujian';
-                    const kalkulasi = hitungGabunganNilaiMapelGuru({
-                        semObj,
-                        benar: benarRaw,
-                        uraian: uraianRaw,
-                        isian: isianRaw,
-                        nilaiLangsung: praktikRaw,
-                        cfg,
-                        mode: modeRow
-                    });
+                    for (const r of rows) {
+                        const rawNisn = r.nisn ?? r.NISN ?? r['No. NISN'] ?? r['NISN Siswa'] ?? '';
+                        const siswa = cariSiswaBerdasarkanNisn(globalSiswa, rawNisn);
+                        if (!siswa) continue;
 
-                    if (kalkulasi.jumlahKomponenDigabung === 0) continue;
-
-                    const nilaiAkhir = kalkulasi.nilaiAkhir;
-
-                    if (!detailKomponenGuruSiswa[nisn]) detailKomponenGuruSiswa[nisn] = {};
-                    detailKomponenGuruSiswa[nisn][cfg.kode_mapel] = {
-                        mode: modeRow,
-                        semester: semObj,
-                        benar: String(benarRaw).trim() !== '' ? bersihkanNilaiAngka(benarRaw) : null,
-                        salah: kalkulasi.salah,
-                        uraian: String(uraianRaw).trim() !== '' ? bersihkanNilaiAngka(uraianRaw) : null,
-                        isian: String(isianRaw).trim() !== '' ? bersihkanNilaiAngka(isianRaw) : null,
-                        praktik: modeRow === 'praktik' && String(praktikRaw).trim() !== '' ? bersihkanNilaiAngka(praktikRaw) : null,
-                        jlh: kalkulasi.jlh,
-                        nilai_akhir: nilaiAkhir,
-                        updated_at: new Date().toISOString()
-                    };
-
-                    const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
-                    nilaiMapelBaru[cfg.kode_mapel] = nilaiAkhir;
-                    (globalMapel || []).forEach(m => {
-                        const normM = normalisasiKunciMapel(m.nama_mapel);
-                        const normC = normalisasiKunciMapel(cfg.nama_mapel);
-                        const aliasMatch = Array.isArray(cfg.aliasHeader) && cfg.aliasHeader.some(a => normalisasiKunciMapel(a) === normM);
-                        if (String(m.kode_mapel || '').trim().toUpperCase() === cfg.kode_mapel || (normC && normM === normC) || aliasMatch) {
-                            if (m.kode_mapel) nilaiMapelBaru[String(m.kode_mapel).trim()] = nilaiAkhir;
+                        const nisnDb = String(siswa.nisn || '').trim();
+                        const semObj = {};
+                        for (let i = 1; i <= 6; i++) {
+                            const rawSem = r[`sem_${i}`] ?? r[`SEM_${i}`] ?? r[`Sem ${i}`] ?? r[`Semester ${i}`];
+                            const pSem = bersihkanNilaiAngka(rawSem);
+                            if (!isNaN(pSem)) {
+                                semObj[`sem_${i}`] = Number(Math.max(0, Math.min(100, pSem)).toFixed(2));
+                            }
                         }
-                    });
 
-                    let total = 0;
-                    let count = 0;
-                    globalMapel.forEach(m => {
-                        const n = bersihkanNilaiAngka(ambilNilaiMapelFleksibel(nilaiMapelBaru, m));
-                        if (!isNaN(n)) { total += n; count++; }
-                    });
-                    const rataBaru = count > 0 ? Number((total / count).toFixed(2)) : nilaiAkhir;
-                    const statusBaru = tentukanStatusOtomatisKKM(rataBaru, count, siswa.status_lulus, true);
+                        const benarRaw = r.benar ?? r.BENAR ?? r.pg ?? r.PG ?? '';
+                        const uraianRaw = r.uraian ?? r.URAIAN ?? '';
+                        const isianRaw = r.isian ?? r.ISIAN ?? r.essay ?? r.ESSAY ?? '';
+                        const praktikRaw = r.nilai_praktik ?? r.NILAI_PRAKTIK ?? r.praktik ?? r.PRAKTIK ?? r.nilai ?? r.NILAI ?? '';
 
-                    const detailSiswaGabungan = { ...(siswa.detail_nilai_guru || {}), ...(detailKomponenGuruSiswa[nisn] || {}) };
-                    let { error } = await db.from('siswa').update({
-                        nilai_mapel: nilaiMapelBaru,
-                        detail_nilai_guru: detailSiswaGabungan,
-                        rata_rata: rataBaru,
-                        status_lulus: statusBaru
-                    }).eq('nisn', nisn);
-                    if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
-                        const retry = await db.from('siswa').update({
+                        const modeRow = cfg.jenis === 'praktik' || String(praktikRaw).trim() !== '' ? 'praktik' : 'ujian';
+                        const kalkulasi = hitungGabunganNilaiMapelGuru({
+                            semObj,
+                            benar: benarRaw,
+                            uraian: uraianRaw,
+                            isian: isianRaw,
+                            nilaiLangsung: praktikRaw,
+                            cfg,
+                            mode: modeRow
+                        });
+
+                        if (kalkulasi.jumlahKomponenDigabung === 0) continue;
+
+                        const nilaiAkhir = kalkulasi.nilaiAkhir;
+
+                        if (!detailKomponenGuruSiswa[nisnDb]) detailKomponenGuruSiswa[nisnDb] = {};
+                        detailKomponenGuruSiswa[nisnDb][cfg.kode_mapel] = {
+                            mode: modeRow,
+                            kode_mapel: cfg.kode_mapel,
+                            nama_mapel: cfg.nama_mapel,
+                            semester: semObj,
+                            benar: String(benarRaw).trim() !== '' ? bersihkanNilaiAngka(benarRaw) : null,
+                            salah: kalkulasi.salah,
+                            uraian: String(uraianRaw).trim() !== '' ? bersihkanNilaiAngka(uraianRaw) : null,
+                            isian: String(isianRaw).trim() !== '' ? bersihkanNilaiAngka(isianRaw) : null,
+                            praktik: modeRow === 'praktik' && String(praktikRaw).trim() !== '' ? bersihkanNilaiAngka(praktikRaw) : null,
+                            jlh: kalkulasi.jlh,
+                            nilai_akhir: nilaiAkhir,
+                            updated_at: new Date().toISOString()
+                        };
+
+                        const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
+                        nilaiMapelBaru[cfg.kode_mapel] = nilaiAkhir;
+                        (globalMapel || []).forEach(m => {
+                            const normM = normalisasiKunciMapel(m.nama_mapel);
+                            const normC = normalisasiKunciMapel(cfg.nama_mapel);
+                            const aliasMatch = Array.isArray(cfg.aliasHeader) && cfg.aliasHeader.some(a => normalisasiKunciMapel(a) === normM);
+                            if (String(m.kode_mapel || '').trim().toUpperCase() === cfg.kode_mapel || (normC && normM === normC) || aliasMatch) {
+                                if (m.kode_mapel) nilaiMapelBaru[String(m.kode_mapel).trim()] = nilaiAkhir;
+                            }
+                        });
+
+                        let total = 0;
+                        let count = 0;
+                        globalMapel.forEach(m => {
+                            const n = bersihkanNilaiAngka(ambilNilaiMapelFleksibel(nilaiMapelBaru, m));
+                            if (!isNaN(n)) { total += n; count++; }
+                        });
+                        const rataBaru = count > 0 ? Number((total / count).toFixed(2)) : nilaiAkhir;
+                        const statusBaru = tentukanStatusOtomatisKKM(rataBaru, count, siswa.status_lulus, true);
+                        const detailSiswaGabungan = { ...(siswa.detail_nilai_guru || {}), ...(detailKomponenGuruSiswa[nisnDb] || {}) };
+
+                        // Perbarui state di memori seketika agar langsung muncul di tabel tanpa refresh
+                        siswa.nilai_mapel = nilaiMapelBaru;
+                        siswa.detail_nilai_guru = detailSiswaGabungan;
+                        siswa.rata_rata = rataBaru;
+                        siswa.status_lulus = statusBaru;
+
+                        let { error } = await db.from('siswa').update({
                             nilai_mapel: nilaiMapelBaru,
+                            detail_nilai_guru: detailSiswaGabungan,
                             rata_rata: rataBaru,
                             status_lulus: statusBaru
-                        }).eq('nisn', nisn);
-                        error = retry.error;
+                        }).eq('nisn', nisnDb);
+
+                        if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
+                            const retry = await db.from('siswa').update({
+                                nilai_mapel: nilaiMapelBaru,
+                                rata_rata: rataBaru,
+                                status_lulus: statusBaru
+                            }).eq('nisn', nisnDb);
+                            error = retry.error;
+                        }
+
+                        if (!error) berhasil++;
                     }
 
-                    if (!error) berhasil++;
-                }
+                    simpanDetailGuruLokal(detailKomponenGuruSiswa);
 
-                simpanDetailGuruLokal(detailKomponenGuruSiswa);
-                await loadDataSiswa();
-                tampilkanStatusAtasTengah(`Berhasil mengimpor ${berhasil} nilai guru (${cfg.nama_mapel})`, { loading: false });
-                e.target.value = '';
+                    const cariGuruEl = document.getElementById('filter-guru-cari');
+                    const kelasGuruEl = document.getElementById('filter-guru-kelas');
+                    if (cariGuruEl) cariGuruEl.value = '';
+                    if (kelasGuruEl) kelasGuruEl.value = '';
+
+                    segarkanSemuaTampilanNilaiInstan();
+                    await loadDataSiswa();
+                    segarkanSemuaTampilanNilaiInstan();
+
+                    if (berhasil > 0) {
+                        tampilkanStatusAtasTengah(`Berhasil mengimpor ${berhasil} nilai guru (${cfg.nama_mapel})`, { loading: false, durasi: 2800 });
+                    } else {
+                        tampilkanStatusAtasTengah('Tidak ada nilai yang diimpor. Periksa kecocokan NISN atau kolom nilai Excel.', { loading: false, durasi: 3800 });
+                    }
+                } finally {
+                    inputEl.value = '';
+                }
             });
         }
 
@@ -4600,33 +4684,78 @@
         }
 
         function uploadExcelNilai(e) {
-            if (!pastikanSupabaseSiap()) return;
-            bacaFileExcel(e.target.files[0], async (rows) => {
-                for (const r of rows) {
-                    const nisn = String(r.nisn).trim();
-                    const existing = globalSiswa.find(item => String(item.nisn) === nisn);
-                    const nilaiMapel = { ...(existing?.nilai_mapel || {}) };
-                    let total = 0, count = 0;
-                    globalMapel.forEach(m => {
-                        const rawVal = r[m.kode_mapel] ?? r[m.nama_mapel];
-                        const parsed = bersihkanNilaiAngka(rawVal);
-                        if (!isNaN(parsed)) { nilaiMapel[m.kode_mapel] = parsed; total += parsed; count++; }
-                    });
-                    const rataRata = count > 0 ? Number((total / count).toFixed(2)) : (parseFloat(existing?.rata_rata) || 0);
-                    const rawStatus = String(r.status_lulus || '').trim();
-                    const statusFinal = rawStatus
-                        ? (normalisasiStatusKelulusan(rawStatus) || 'TIDAK LULUS')
-                        : tentukanStatusOtomatisKKM(rataRata, count, existing?.status_lulus || 'LULUS', true);
+            const inputEl = e.target;
+            if (!pastikanSupabaseSiap()) {
+                inputEl.value = '';
+                return;
+            }
+            bacaFileExcel(inputEl.files[0], async (rows) => {
+                try {
+                    if (!Array.isArray(rows) || rows.length === 0) {
+                        alert('File Excel kosong.');
+                        return;
+                    }
 
-                    await db.from('siswa').update({
-                        nilai_mapel: nilaiMapel,
-                        rata_rata: rataRata,
-                        status_lulus: statusFinal
-                    }).eq('nisn', nisn);
+                    tampilkanStatusAtasTengah('Mengimpor nilai siswa dari Excel...', { loading: true, durasi: 0 });
+                    let berhasil = 0;
+
+                    for (const r of rows) {
+                        const rawNisn = r.nisn ?? r.NISN ?? '';
+                        const existing = cariSiswaBerdasarkanNisn(globalSiswa, rawNisn);
+                        if (!existing) continue;
+
+                        const nisnDb = String(existing.nisn || '').trim();
+                        const nilaiMapel = { ...(existing.nilai_mapel || {}) };
+                        let total = 0, count = 0;
+
+                        globalMapel.forEach(m => {
+                            const rawVal = r[m.kode_mapel] ?? r[m.nama_mapel] ?? r[String(m.kode_mapel || '').toLowerCase()];
+                            const parsed = bersihkanNilaiAngka(rawVal);
+                            if (!isNaN(parsed)) {
+                                nilaiMapel[m.kode_mapel] = parsed;
+                                total += parsed;
+                                count++;
+                            } else {
+                                const lama = bersihkanNilaiAngka(ambilNilaiMapelFleksibel(nilaiMapel, m));
+                                if (!isNaN(lama)) {
+                                    total += lama;
+                                    count++;
+                                }
+                            }
+                        });
+
+                        const rataRata = count > 0 ? Number((total / count).toFixed(2)) : (parseFloat(existing.rata_rata) || 0);
+                        const rawStatus = String(r.status_lulus || r.STATUS_LULUS || '').trim();
+                        const statusFinal = rawStatus
+                            ? (normalisasiStatusKelulusan(rawStatus) || 'TIDAK LULUS')
+                            : tentukanStatusOtomatisKKM(rataRata, count, existing.status_lulus || 'LULUS', true);
+
+                        existing.nilai_mapel = nilaiMapel;
+                        existing.rata_rata = rataRata;
+                        existing.status_lulus = statusFinal;
+
+                        const { error } = await db.from('siswa').update({
+                            nilai_mapel: nilaiMapel,
+                            rata_rata: rataRata,
+                            status_lulus: statusFinal
+                        }).eq('nisn', nisnDb);
+
+                        if (!error) berhasil++;
+                    }
+
+                    resetFilterNilai();
+                    segarkanSemuaTampilanNilaiInstan();
+                    await loadDataSiswa();
+                    segarkanSemuaTampilanNilaiInstan();
+
+                    if (berhasil > 0) {
+                        tampilkanStatusAtasTengah(`Berhasil mengimpor & menampilkan ${berhasil} nilai siswa`, { loading: false, durasi: 2800 });
+                    } else {
+                        tampilkanStatusAtasTengah('Tidak ada data nilai yang cocok dengan NISN siswa.', { loading: false, durasi: 3800 });
+                    }
+                } finally {
+                    inputEl.value = '';
                 }
-                await loadDataSiswa();
-                tampilkanStatusAtasTengah('Berhasil menyimpan nilai Excel', { loading: false });
-                e.target.value = '';
             });
         }
 
