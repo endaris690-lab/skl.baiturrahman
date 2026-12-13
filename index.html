@@ -3442,14 +3442,28 @@
             if (!confirm(`Yakin ingin menghapus seluruh nilai mata pelajaran beserta status kelulusan untuk ${labelNama}?`)) return;
 
             const snapshotNilai = { ...(siswa?.nilai_mapel || {}) };
+            const snapshotDetailGuru = {
+                ...(siswa?.detail_nilai_guru && typeof siswa.detail_nilai_guru === 'object' ? siswa.detail_nilai_guru : {}),
+                ...(detailKomponenGuruSiswa[key] && typeof detailKomponenGuruSiswa[key] === 'object' ? detailKomponenGuruSiswa[key] : {})
+            };
             const snapshotRata = parseFloat(siswa?.rata_rata) || 0;
             const snapshotStatus = normalisasiStatusKelulusan(siswa?.status_lulus);
 
-            const { error } = await db.from('siswa').update({
+            let { error } = await db.from('siswa').update({
                 nilai_mapel: {},
+                detail_nilai_guru: {},
                 rata_rata: 0,
                 status_lulus: null
             }).eq('nisn', key);
+
+            if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
+                const retry = await db.from('siswa').update({
+                    nilai_mapel: {},
+                    rata_rata: 0,
+                    status_lulus: null
+                }).eq('nisn', key);
+                error = retry.error;
+            }
 
             if (!error) {
                 if (detailKomponenGuruSiswa[key]) {
@@ -3460,9 +3474,11 @@
                     nisn: key,
                     nama_siswa: siswa?.nama_siswa || key,
                     nilai_mapel: snapshotNilai,
+                    detail_nilai_guru: snapshotDetailGuru,
                     rata_rata: snapshotRata,
                     status_lulus: snapshotStatus || null
                 });
+                sinkronkanTombolUndoHapusNilai();
                 await loadDataSiswa();
                 renderTabInputNilaiGuru();
                 tampilkanStatusAtasTengah(`Nilai & status ${labelNama} dihapus — klik Undo Hapus Nilai untuk memulihkan`, { loading: false, durasi: 3200 });
@@ -3476,14 +3492,34 @@
             if (!pastikanSupabaseSiap()) return;
 
             const snapshot = stackHapusNilai[stackHapusNilai.length - 1];
-            const { error } = await db.from('siswa').update({
+            const detailDipulihkan = snapshot.detail_nilai_guru || {};
+
+            let { error } = await db.from('siswa').update({
                 nilai_mapel: snapshot.nilai_mapel || {},
+                detail_nilai_guru: detailDipulihkan,
                 rata_rata: snapshot.rata_rata ?? 0,
                 status_lulus: snapshot.status_lulus || null
             }).eq('nisn', snapshot.nisn);
 
+            if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
+                const retry = await db.from('siswa').update({
+                    nilai_mapel: snapshot.nilai_mapel || {},
+                    rata_rata: snapshot.rata_rata ?? 0,
+                    status_lulus: snapshot.status_lulus || null
+                }).eq('nisn', snapshot.nisn);
+                error = retry.error;
+            }
+
             if (!error) {
                 stackHapusNilai.pop();
+                if (Object.keys(detailDipulihkan).length > 0) {
+                    detailKomponenGuruSiswa[snapshot.nisn] = {
+                        ...(detailKomponenGuruSiswa[snapshot.nisn] || {}),
+                        ...detailDipulihkan
+                    };
+                    simpanDetailGuruLokal(detailKomponenGuruSiswa);
+                }
+                sinkronkanTombolUndoHapusNilai();
                 await loadDataSiswa();
                 renderTabInputNilaiGuru();
                 tampilkanStatusAtasTengah(`Nilai & status ${snapshot.nama_siswa} (${snapshot.nisn}) berhasil dipulihkan`, { loading: false });
@@ -4035,6 +4071,11 @@
             if (!confirm(`Hapus nilai mapel ${cfg.nama_mapel} untuk ${siswa.nama_siswa} (${key})?`)) return;
 
             const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
+            const detailGuruBaru = {
+                ...(siswa.detail_nilai_guru && typeof siswa.detail_nilai_guru === 'object' ? siswa.detail_nilai_guru : {}),
+                ...(detailKomponenGuruSiswa[key] && typeof detailKomponenGuruSiswa[key] === 'object' ? detailKomponenGuruSiswa[key] : {})
+            };
+
             const kunciHapus = new Set([
                 String(cfg.kode_mapel || '').trim(),
                 String(cfg.nama_mapel || '').trim(),
@@ -4048,14 +4089,18 @@
                 }
             });
 
-            if (detailKomponenGuruSiswa[key]) {
-                Object.keys(detailKomponenGuruSiswa[key]).forEach(k => {
-                    if (k === cfg.kode_mapel || targetNorms.has(normalisasiKunciMapel(k))) {
-                        delete detailKomponenGuruSiswa[key][k];
-                    }
-                });
-                simpanDetailGuruLokal(detailKomponenGuruSiswa);
+            Object.keys(detailGuruBaru).forEach(k => {
+                if (k === cfg.kode_mapel || targetNorms.has(normalisasiKunciMapel(k))) {
+                    delete detailGuruBaru[k];
+                }
+            });
+
+            if (Object.keys(detailGuruBaru).length > 0) {
+                detailKomponenGuruSiswa[key] = detailGuruBaru;
+            } else {
+                delete detailKomponenGuruSiswa[key];
             }
+            simpanDetailGuruLokal(detailKomponenGuruSiswa);
 
             let total = 0;
             let count = 0;
@@ -4066,11 +4111,21 @@
             const rataBaru = count > 0 ? Number((total / count).toFixed(2)) : 0;
             const statusBaru = tentukanStatusOtomatisKKM(rataBaru, count, siswa.status_lulus, true);
 
-            const { error } = await db.from('siswa').update({
+            let { error } = await db.from('siswa').update({
                 nilai_mapel: nilaiMapelBaru,
+                detail_nilai_guru: detailGuruBaru,
                 rata_rata: rataBaru,
                 status_lulus: statusBaru
             }).eq('nisn', key);
+
+            if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
+                const retry = await db.from('siswa').update({
+                    nilai_mapel: nilaiMapelBaru,
+                    rata_rata: rataBaru,
+                    status_lulus: statusBaru
+                }).eq('nisn', key);
+                error = retry.error;
+            }
 
             if (!error) {
                 await loadDataSiswa();
