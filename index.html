@@ -3523,6 +3523,7 @@
                 <th class="p-2 border text-center">Salah</th>
                 <th class="p-2 border text-center">Uraian</th>
                 <th class="p-2 border text-center">Isian</th>
+                <th class="p-2 border text-center bg-emerald-100/70 text-emerald-950">Nilai Praktik</th>
                 <th class="p-2 border text-center">JLH</th>
                 <th class="p-2 border text-center">Nilai Mapel</th>
                 <th class="p-2 border text-center">Predikat</th>
@@ -3531,7 +3532,7 @@
 
             if (!filtered.length) {
                 if (infoRataEl) infoRataEl.textContent = '0.00';
-                tbody.innerHTML = `<tr><td colspan="12" class="p-4 border text-center text-slate-400">Belum ada data siswa atau tidak sesuai filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="13" class="p-4 border text-center text-slate-400">Belum ada data siswa atau tidak sesuai filter.</td></tr>`;
                 return;
             }
 
@@ -3548,6 +3549,16 @@
                 let salahTampil = detailSiswa ? detailSiswa.salah : '-';
                 let uraianTampil = detailSiswa ? detailSiswa.uraian : '-';
                 let isianTampil = detailSiswa ? detailSiswa.isian : '-';
+
+                let nilaiPraktikAngka = null;
+                if (detailSiswa && detailSiswa.mode === 'praktik' && !isNaN(bersihkanNilaiAngka(detailSiswa.nilaiPraktik ?? detailSiswa.nilaiAkhir))) {
+                    nilaiPraktikAngka = Number(bersihkanNilaiAngka(detailSiswa.nilaiPraktik ?? detailSiswa.nilaiAkhir).toFixed(2));
+                } else if (cfg.jenis === 'praktik' && !isNaN(tersimpanAngka)) {
+                    nilaiPraktikAngka = Number(tersimpanAngka.toFixed(2));
+                } else if (detailSiswa && !isNaN(bersihkanNilaiAngka(detailSiswa.nilaiPraktik))) {
+                    nilaiPraktikAngka = Number(bersihkanNilaiAngka(detailSiswa.nilaiPraktik).toFixed(2));
+                }
+
                 let jlhTampil = detailSiswa ? detailSiswa.jlh : (!isNaN(tersimpanAngka) ? tersimpanAngka : '-');
                 let nilaiAkhirTampil = !isNaN(tersimpanAngka) ? Number(tersimpanAngka.toFixed(2)) : (detailSiswa ? detailSiswa.nilaiAkhir : null);
 
@@ -3561,6 +3572,10 @@
                     ? 'text-slate-400'
                     : (nilaiAkhirTampil < KKM_BATAS ? 'text-red-600 font-extrabold' : 'text-emerald-800 font-extrabold');
 
+                const kelasWarnaPraktik = nilaiPraktikAngka === null || isNaN(nilaiPraktikAngka)
+                    ? 'text-slate-400'
+                    : (nilaiPraktikAngka < KKM_BATAS ? 'text-red-600 font-bold' : 'text-emerald-800 font-bold');
+
                 return `<tr>
                     <td class="p-2 border text-center">${idx + 1}</td>
                     <td class="p-2 border font-mono">${nisnKey || '-'}</td>
@@ -3570,13 +3585,14 @@
                     <td class="p-2 border text-center text-slate-500">${salahTampil}</td>
                     <td class="p-2 border text-center">${uraianTampil}</td>
                     <td class="p-2 border text-center">${isianTampil}</td>
+                    <td class="p-2 border text-center bg-emerald-50/50 ${kelasWarnaPraktik}">${nilaiPraktikAngka !== null && !isNaN(nilaiPraktikAngka) ? nilaiPraktikAngka.toFixed(2) : '-'}</td>
                     <td class="p-2 border text-center font-semibold">${jlhTampil}</td>
                     <td class="p-2 border text-center ${kelasWarnaNilai}">${nilaiAkhirTampil !== null && !isNaN(nilaiAkhirTampil) ? nilaiAkhirTampil.toFixed(2) : '-'}</td>
                     <td class="p-2 border text-center font-bold">${predikat}</td>
                     <td class="p-2 border text-center whitespace-nowrap">
                         <div class="inline-flex items-center justify-center gap-1">
-                            <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'ujian')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Input / Edit Nilai Guru">
-                                <i class="fas fa-pen mr-1"></i>Edit
+                            <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'ujian')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Input / Edit Nilai">
+                                <i class="fas fa-pen mr-1"></i>Input Nilai
                             </button>
                             <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'praktik')" class="bg-teal-700 hover:bg-teal-800 text-white px-2 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Input / Edit Nilai Praktik">
                                 <i class="fas fa-flask mr-1"></i>Praktik
@@ -3737,7 +3753,7 @@
 
             const hasil = hitungNilaiAkhirKomponenGuru(benarVal, uraianVal, isianVal, langsungVal, cfg);
             const komponenDetail = modeInputGuruManualAktif === 'praktik'
-                ? { mode: 'praktik', benar: '-', salah: '-', uraian: '-', isian: '-', jlh: hasil.jlh, nilaiAkhir: hasil.nilaiAkhir }
+                ? { mode: 'praktik', benar: '-', salah: '-', uraian: '-', isian: '-', nilaiPraktik: hasil.nilaiAkhir, jlh: hasil.jlh, nilaiAkhir: hasil.nilaiAkhir }
                 : {
                     mode: 'ujian',
                     benar: isNaN(bersihkanNilaiAngka(benarVal)) ? 0 : bersihkanNilaiAngka(benarVal),
