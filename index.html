@@ -3043,6 +3043,21 @@
                 return;
             }
             globalSiswa = data || [];
+            let adaDetailDariDb = false;
+            globalSiswa.forEach(s => {
+                const nKey = String(s.nisn || '').trim();
+                if (!nKey) return;
+                if (s.detail_nilai_guru && typeof s.detail_nilai_guru === 'object') {
+                    detailKomponenGuruSiswa[nKey] = {
+                        ...(detailKomponenGuruSiswa[nKey] || {}),
+                        ...s.detail_nilai_guru
+                    };
+                    adaDetailDariDb = true;
+                }
+            });
+            if (adaDetailDariDb) {
+                simpanDetailGuruLokal(detailKomponenGuruSiswa);
+            }
             updateOpsiFilterKelas();
             renderTabelSiswa();
             renderTabelInputNilai();
@@ -4221,6 +4236,8 @@
             if (!detailKomponenGuruSiswa[nisn]) detailKomponenGuruSiswa[nisn] = {};
             detailKomponenGuruSiswa[nisn][cfg.kode_mapel] = {
                 mode: isPraktik ? 'praktik' : 'ujian',
+                kode_mapel: cfg.kode_mapel,
+                nama_mapel: cfg.nama_mapel,
                 semester: semObj,
                 benar: String(benarRaw).trim() !== '' ? bersihkanNilaiAngka(benarRaw) : null,
                 salah: kalkulasi.salah,
@@ -4235,6 +4252,14 @@
 
             const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
             nilaiMapelBaru[cfg.kode_mapel] = nilaiAkhir;
+            (globalMapel || []).forEach(m => {
+                const normM = normalisasiKunciMapel(m.nama_mapel);
+                const normC = normalisasiKunciMapel(cfg.nama_mapel);
+                const aliasMatch = Array.isArray(cfg.aliasHeader) && cfg.aliasHeader.some(a => normalisasiKunciMapel(a) === normM);
+                if (String(m.kode_mapel || '').trim().toUpperCase() === cfg.kode_mapel || (normC && normM === normC) || aliasMatch) {
+                    if (m.kode_mapel) nilaiMapelBaru[String(m.kode_mapel).trim()] = nilaiAkhir;
+                }
+            });
 
             let total = 0;
             let count = 0;
@@ -4248,11 +4273,21 @@
             const rataBaru = count > 0 ? Number((total / count).toFixed(2)) : nilaiAkhir;
             const statusBaru = tentukanStatusOtomatisKKM(rataBaru, count, siswa.status_lulus, true);
 
-            const { error } = await db.from('siswa').update({
+            const detailSiswaGabungan = { ...(siswa.detail_nilai_guru || {}), ...(detailKomponenGuruSiswa[nisn] || {}) };
+            let { error } = await db.from('siswa').update({
                 nilai_mapel: nilaiMapelBaru,
+                detail_nilai_guru: detailSiswaGabungan,
                 rata_rata: rataBaru,
                 status_lulus: statusBaru
             }).eq('nisn', nisn);
+            if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
+                const retry = await db.from('siswa').update({
+                    nilai_mapel: nilaiMapelBaru,
+                    rata_rata: rataBaru,
+                    status_lulus: statusBaru
+                }).eq('nisn', nisn);
+                error = retry.error;
+            }
 
             if (!error) {
                 tutupModal('modal-tambah-nilai-guru');
@@ -4384,14 +4419,6 @@
                             if (m.kode_mapel) nilaiMapelBaru[String(m.kode_mapel).trim()] = nilaiAkhir;
                         }
                     });
-                    (globalMapel || []).forEach(m => {
-                        const normM = normalisasiKunciMapel(m.nama_mapel);
-                        const normC = normalisasiKunciMapel(cfg.nama_mapel);
-                        const aliasMatch = Array.isArray(cfg.aliasHeader) && cfg.aliasHeader.some(a => normalisasiKunciMapel(a) === normM);
-                        if (String(m.kode_mapel || '').trim().toUpperCase() === cfg.kode_mapel || (normC && normM === normC) || aliasMatch) {
-                            if (m.kode_mapel) nilaiMapelBaru[String(m.kode_mapel).trim()] = nilaiAkhir;
-                        }
-                    });
 
                     let total = 0;
                     let count = 0;
@@ -4402,11 +4429,21 @@
                     const rataBaru = count > 0 ? Number((total / count).toFixed(2)) : nilaiAkhir;
                     const statusBaru = tentukanStatusOtomatisKKM(rataBaru, count, siswa.status_lulus, true);
 
-                    const { error } = await db.from('siswa').update({
+                    const detailSiswaGabungan = { ...(siswa.detail_nilai_guru || {}), ...(detailKomponenGuruSiswa[nisn] || {}) };
+                    let { error } = await db.from('siswa').update({
                         nilai_mapel: nilaiMapelBaru,
+                        detail_nilai_guru: detailSiswaGabungan,
                         rata_rata: rataBaru,
                         status_lulus: statusBaru
                     }).eq('nisn', nisn);
+                    if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
+                        const retry = await db.from('siswa').update({
+                            nilai_mapel: nilaiMapelBaru,
+                            rata_rata: rataBaru,
+                            status_lulus: statusBaru
+                        }).eq('nisn', nisn);
+                        error = retry.error;
+                    }
 
                     if (!error) berhasil++;
                 }
