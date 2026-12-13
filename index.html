@@ -914,6 +914,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">+ Tambah Guru</button>
                                 <button type="button" onclick="generatePasswordSemuaGuru()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer" title="Buat password otomatis untuk guru yang belum memiliki password"><i class="fas fa-wand-magic-sparkles mr-1"></i>Generate Password Otomatis</button>
+                                <button type="button" onclick="downloadPdfGuru()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer"><i class="fas fa-file-pdf mr-1"></i>Download PDF</button>
                                 <button type="button" onclick="downloadTemplateGuru()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
                                 <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelGuru(event)" class="hidden" /></label>
                                 <button type="button" onclick="hapusTerpilih('guru', '.chk-guru', loadDataGuru)" class="bg-red-700 hover:bg-red-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Hapus Terpilih</button>
@@ -3703,10 +3704,8 @@
         function ambilKonfigurasiMapelGuruAktif() {
             const daftar = ambilDaftarMapelGuruTersedia();
             if (!daftar.length) return null;
-            if (!mapelGuruAktifKode || !daftar.some(d => d.kode_mapel === mapelGuruAktifKode)) {
-                mapelGuruAktifKode = daftar[0].kode_mapel;
-            }
-            return daftar.find(d => d.kode_mapel === mapelGuruAktifKode) || daftar[0];
+            if (!mapelGuruAktifKode) return null;
+            return daftar.find(d => d.kode_mapel === mapelGuruAktifKode) || null;
         }
 
         function ambilDetailKomponenSiswaMapel(nisnKey, cfg) {
@@ -3838,10 +3837,18 @@
             const sel = document.getElementById('select-mapel-guru');
             if (!sel) return;
             const daftar = ambilDaftarMapelGuruTersedia();
-            const aktif = ambilKonfigurasiMapelGuruAktif();
-            sel.innerHTML = daftar.length === 0
-                ? `<option value="">-- Belum ada mata pelajaran --</option>`
-                : daftar.map(m => `<option value="${m.kode_mapel}" ${aktif && aktif.kode_mapel === m.kode_mapel ? 'selected' : ''}>${m.nama_mapel} (${m.kode_mapel})</option>`).join('');
+            if (mapelGuruAktifKode && !daftar.some(m => m.kode_mapel === mapelGuruAktifKode)) {
+                mapelGuruAktifKode = '';
+            }
+            if (daftar.length === 0) {
+                sel.innerHTML = `<option value="">-- Belum ada mata pelajaran --</option>`;
+                sel.value = '';
+                return;
+            }
+            sel.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>` + daftar.map(m =>
+                `<option value="${m.kode_mapel}">${m.nama_mapel} (${m.kode_mapel})</option>`
+            ).join('');
+            sel.value = mapelGuruAktifKode || '';
         }
 
         function saatMapelGuruBerubah() {
@@ -3881,12 +3888,13 @@
             const infoRataEl = document.getElementById('guru-info-rata-mapel');
 
             if (!cfg) {
+                const adaMapel = ambilDaftarMapelGuruTersedia().length > 0;
                 if (infoMapelEl) infoMapelEl.textContent = '-';
                 if (infoJenisEl) infoJenisEl.textContent = '-';
                 if (infoAcuanEl) infoAcuanEl.textContent = '-';
                 if (infoRataEl) infoRataEl.textContent = '0.00';
                 thead.innerHTML = '';
-                tbody.innerHTML = `<tr><td colspan="19" class="p-4 border text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="19" class="p-4 border text-center text-slate-400">${adaMapel ? 'Silakan pilih mata pelajaran terlebih dahulu pada kolom "Pilih Mapel" untuk menampilkan dan menginput nilai.' : 'Belum ada data mata pelajaran.'}</td></tr>`;
                 return;
             }
 
@@ -4814,6 +4822,60 @@
             }
             await loadDataGuru();
             tampilkanStatusAtasTengah(`Password otomatis dibuat untuk ${berhasil} guru`, { loading: false });
+        }
+
+        function downloadPdfGuru() {
+            const JsPDFConstructor = ambilKonstruktorJsPDF();
+            if (!JsPDFConstructor) {
+                alert('Pustaka PDF (jsPDF) belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+                return;
+            }
+            if (!Array.isArray(globalGuru) || globalGuru.length === 0) {
+                alert('Belum ada data guru untuk diunduh ke PDF.');
+                return;
+            }
+            const pdf = new JsPDFConstructor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            if (typeof pdf.autoTable === 'function') {
+                const namaSekolah = (document.getElementById('nama-sekolah')?.textContent || 'DATA GURU').trim();
+                const tanggalCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(13);
+                pdf.text(`REKAP DATA GURU - ${namaSekolah.toUpperCase()}`, 14, 15);
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(9);
+                pdf.text(`Tanggal Cetak: ${tanggalCetak} | Total Guru: ${globalGuru.length}`, 14, 21);
+
+                const bodyRows = globalGuru.map((g, idx) => {
+                    const nipVal = g.nip || '-';
+                    const namaVal = g.nama ?? g.nama_guru ?? '-';
+                    const jabatanVal = g.jabatan || '-';
+                    const mapelVal = g.mapel ?? g.mapel_diampu ?? '-';
+                    const userVal = g.username || g.nip || '-';
+                    const passVal = g.password || 'Belum diset';
+                    return [
+                        String(idx + 1),
+                        String(nipVal),
+                        String(namaVal),
+                        String(jabatanVal),
+                        String(mapelVal),
+                        String(userVal),
+                        String(passVal)
+                    ];
+                });
+
+                pdf.autoTable({
+                    startY: 25,
+                    head: [['No', 'NIP', 'Nama Guru', 'Jabatan', 'Mapel Diampu', 'Username (NIP)', 'Password']],
+                    body: bodyRows,
+                    styles: { fontSize: 8.5, cellPadding: 2.2, lineColor: [203, 213, 225], lineWidth: 0.1 },
+                    headStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255], fontStyle: 'bold' },
+                    alternateRowStyles: { fillColor: [240, 253, 244] }
+                });
+                pdf.save(`Data_Guru_${new Date().toISOString().slice(0, 10)}.pdf`);
+                tampilkanStatusAtasTengah('PDF data guru berhasil diunduh', { loading: false });
+            } else {
+                alert('Plugin AutoTable PDF belum tersedia.');
+            }
         }
 
         function downloadTemplateGuru() {
