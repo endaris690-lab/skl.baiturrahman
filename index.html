@@ -1641,7 +1641,12 @@
             if (tabId === 'tab-mapel') renderTabelMapel();
             if (tabId === 'tab-siswa') renderTabelSiswa();
             if (tabId === 'tab-nilai') renderTabelInputNilai();
-            if (tabId === 'tab-input-guru') renderTabInputNilaiGuru();
+            if (tabId === 'tab-input-guru') {
+                renderTabInputNilaiGuru();
+                if (supabaseSiap && db && (globalSiswa.length === 0 || globalMapel.length === 0)) {
+                    Promise.allSettled([loadDataMapel(), loadDataSiswa()]).then(() => renderTabInputNilaiGuru());
+                }
+            }
             if (tabId === 'tab-guru') renderTabelGuru();
             if (tabId === 'tab-admin-akun') renderTabelAdmin();
         }
@@ -2752,10 +2757,23 @@
             isiKontenSKL(siswa);
             sinkronkanAksesUnduhSiswa();
 
-            if (supabaseSiap && (!globalProfil || !globalProfil.kepala_madrasah)) {
-                await loadProfilMadrasah();
-                isiKontenSKL(siswa);
-                sinkronkanAksesUnduhSiswa();
+            if (supabaseSiap && db) {
+                try {
+                    if (!globalProfil || !globalProfil.kepala_madrasah) await loadProfilMadrasah();
+                    if (globalMapel.length === 0) await loadDataMapel();
+                    if (siswa?.nisn) {
+                        const { data: siswaFresh } = await db.from('siswa').select('*').eq('nisn', String(siswa.nisn).trim()).maybeSingle();
+                        if (siswaFresh) {
+                            siswa = siswaFresh;
+                            sessionStorage.setItem('siswa_session', JSON.stringify(siswaFresh));
+                            const statusBaru = normalisasiStatusKelulusan(siswaFresh.status_lulus) || 'TIDAK LULUS';
+                            document.getElementById('teks-status-lulus').innerText = statusBaru;
+                            document.getElementById('banner-status').className = `p-6 sm:p-8 rounded-2xl text-center shadow-md space-y-2 ${kelasWarnaBannerStatus(statusBaru)}`;
+                        }
+                    }
+                    isiKontenSKL(siswa);
+                    sinkronkanAksesUnduhSiswa();
+                } catch (_) {}
             }
             if (sudahLewatBatasWaktuPengumuman()) {
                 resetTampilanSiswaKeAwal();
@@ -2891,11 +2909,8 @@
                 loadDataAdmins()
             ]);
 
-            renderDashboardUtama();
+            segarkanSemuaTampilanNilaiInstan();
             renderTabelMapel();
-            renderTabelSiswa();
-            renderTabelInputNilai();
-            renderTabInputNilaiGuru();
             renderTabelGuru();
             renderTabelAdmin();
         }
@@ -3904,13 +3919,24 @@
             sel.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>` + daftar.map(m =>
                 `<option value="${m.kode_mapel}">${m.nama_mapel} (${m.kode_mapel})</option>`
             ).join('');
+            const sesi = ambilSesiStafAktif();
+            if (!mapelGuruAktifKode && sesi?.role === 'guru' && daftar.length === 1) {
+                mapelGuruAktifKode = daftar[0].kode_mapel;
+            }
             sel.value = mapelGuruAktifKode || '';
         }
 
-        function saatMapelGuruBerubah() {
+        async function saatMapelGuruBerubah() {
             const sel = document.getElementById('select-mapel-guru');
             if (sel) mapelGuruAktifKode = sel.value;
             renderTabInputNilaiGuru();
+            if (supabaseSiap && db && mapelGuruAktifKode) {
+                try {
+                    if (globalMapel.length === 0) await loadDataMapel();
+                    await loadDataSiswa();
+                    renderTabInputNilaiGuru();
+                } catch (_) {}
+            }
         }
 
         function resetFilterInputGuru() {
