@@ -1472,11 +1472,21 @@
 
                 tampilkanStatusAtasTengah(`Password admin (${adminTarget.username}) berhasil diubah`, { loading: false });
             } else {
-                const { data: guruTarget, error: cariGuruErr } = await db
+                let { data: guruTarget, error: cariGuruErr } = await db
                     .from('guru')
-                    .select('id, nip, nama_guru')
+                    .select('*')
                     .eq('nip', username)
                     .maybeSingle();
+
+                if (!guruTarget && !cariGuruErr) {
+                    const altGuru = await db
+                        .from('guru')
+                        .select('*')
+                        .eq('username', username)
+                        .maybeSingle();
+                    guruTarget = altGuru.data;
+                    cariGuruErr = altGuru.error;
+                }
 
                 if (cariGuruErr) {
                     alert('Gagal mencari akun guru: ' + cariGuruErr.message);
@@ -1486,7 +1496,8 @@
                     alert('Username Admin atau NIP Guru tidak ditemukan.');
                     return;
                 }
-                if (namaInput && String(guruTarget.nama_guru || '').trim().toLowerCase() !== namaInput.toLowerCase()) {
+                const namaGuruTarget = String(guruTarget.nama ?? guruTarget.nama_guru ?? '').trim();
+                if (namaInput && namaGuruTarget.toLowerCase() !== namaInput.toLowerCase()) {
                     alert('Nama lengkap tidak sesuai dengan NIP guru tersebut.');
                     return;
                 }
@@ -2793,21 +2804,34 @@
             if (adminData) {
                 sesiLogin = { ...adminData, role: 'admin' };
             } else {
-                const { data: guruData, error: guruErr } = await db
+                let { data: guruData, error: guruErr } = await db
                     .from('guru')
-                    .select('id, nip, nama_guru, jabatan, mapel_diampu, password')
+                    .select('*')
                     .eq('nip', username)
                     .eq('password', password)
                     .maybeSingle();
 
+                if (!guruData && !guruErr) {
+                    const altRes = await db
+                        .from('guru')
+                        .select('*')
+                        .eq('username', username)
+                        .eq('password', password)
+                        .maybeSingle();
+                    guruData = altRes.data;
+                    guruErr = altRes.error;
+                }
+
                 if (guruErr) { alert(guruErr.message); return; }
                 if (guruData && String(guruData.password || '').trim() !== '') {
+                    const namaGuruVal = guruData.nama ?? guruData.nama_guru ?? username;
+                    const mapelGuruVal = guruData.mapel ?? guruData.mapel_diampu ?? '';
                     sesiLogin = {
                         id: guruData.id,
-                        username: guruData.nip,
-                        nip: guruData.nip,
-                        nama_lengkap: guruData.nama_guru,
-                        mapel_diampu: guruData.mapel_diampu || '',
+                        username: guruData.username || guruData.nip,
+                        nip: guruData.nip || guruData.username,
+                        nama_lengkap: namaGuruVal,
+                        mapel_diampu: mapelGuruVal,
                         role: 'guru'
                     };
                 }
@@ -4550,6 +4574,9 @@
                 ? `<tr><td colspan="8" class="p-4 border text-center text-slate-400">Belum ada data guru.</td></tr>`
                 : globalGuru.map(g => {
                     const nipVal = g.nip || '-';
+                    const namaVal = g.nama ?? g.nama_guru ?? '-';
+                    const mapelVal = g.mapel ?? g.mapel_diampu ?? '-';
+                    const userVal = g.username || g.nip || '-';
                     const passVal = g.password || '';
                     const passBadge = passVal
                         ? `<span class="font-mono bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded font-semibold">${passVal}</span>`
@@ -4558,10 +4585,10 @@
                         <tr>
                             <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
                             <td class="p-2.5 border font-mono text-xs">${nipVal}</td>
-                            <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
+                            <td class="p-2.5 border font-semibold">${namaVal}</td>
                             <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
-                            <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
-                            <td class="p-2.5 border font-mono text-xs font-bold text-emerald-900 bg-emerald-50/40">${nipVal}</td>
+                            <td class="p-2.5 border text-xs">${mapelVal}</td>
+                            <td class="p-2.5 border font-mono text-xs font-bold text-emerald-900 bg-emerald-50/40">${userVal}</td>
                             <td class="p-2.5 border text-xs bg-emerald-50/40">${passBadge}</td>
                             <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
                                 <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Edit Guru & Akun"><i class="fas fa-pen-to-square"></i></button>
@@ -4576,7 +4603,17 @@
                 renderTabelGuru();
                 return;
             }
-            const { data, error } = await db.from('guru').select('*').order('nama_guru', { ascending: true });
+            let { data, error } = await db.from('guru').select('*').order('nama', { ascending: true });
+            if (error) {
+                const retryGuru = await db.from('guru').select('*').order('nama_guru', { ascending: true });
+                data = retryGuru.data;
+                error = retryGuru.error;
+            }
+            if (error) {
+                const plainGuru = await db.from('guru').select('*');
+                data = plainGuru.data;
+                error = plainGuru.error;
+            }
             if (error) {
                 renderTabelGuru();
                 return;
@@ -4624,11 +4661,11 @@
             if (!g) return;
             document.getElementById('form-guru-id').value = g.id;
             document.getElementById('form-guru-nip').value = g.nip || '';
-            document.getElementById('form-guru-nama').value = g.nama_guru || '';
+            document.getElementById('form-guru-nama').value = (g.nama ?? g.nama_guru ?? '');
             document.getElementById('form-guru-jabatan').value = g.jabatan || '';
             const selectMapel = document.getElementById('form-guru-mapel-select');
             const customMapel = document.getElementById('form-guru-mapel-custom');
-            const mapelDiampu = g.mapel_diampu || '';
+            const mapelDiampu = (g.mapel ?? g.mapel_diampu ?? '');
             const adaDiDaftar = Array.from(selectMapel.options).some(opt => opt.value === mapelDiampu);
             if (adaDiDaftar && mapelDiampu) {
                 selectMapel.value = mapelDiampu;
@@ -4667,16 +4704,35 @@
                 return;
             }
 
+            const namaInputGuru = document.getElementById('form-guru-nama').value.trim();
+            const jabatanInputGuru = document.getElementById('form-guru-jabatan').value.trim();
             const payload = {
                 nip: nipFinal,
-                nama_guru: document.getElementById('form-guru-nama').value.trim(),
-                jabatan: document.getElementById('form-guru-jabatan').value.trim(),
+                nama: namaInputGuru,
+                nama_guru: namaInputGuru,
+                jabatan: jabatanInputGuru,
+                mapel: mapelFinal,
                 mapel_diampu: mapelFinal,
-                password: passwordFinal
+                username: nipFinal,
+                password: passwordFinal,
+                role: 'guru'
             };
-            const { error } = id
+            let { error } = id
                 ? await db.from('guru').update(payload).eq('id', id)
                 : await db.from('guru').insert(payload);
+            if (error && /column/i.test(error.message || '')) {
+                const fallbackPayload = {
+                    nip: nipFinal,
+                    nama_guru: namaInputGuru,
+                    jabatan: jabatanInputGuru,
+                    mapel_diampu: mapelFinal,
+                    password: passwordFinal
+                };
+                const retrySave = id
+                    ? await db.from('guru').update(fallbackPayload).eq('id', id)
+                    : await db.from('guru').insert(fallbackPayload);
+                error = retrySave.error;
+            }
             if (!error) {
                 tutupModal('modal-tambah-guru');
                 await loadDataGuru();
@@ -4722,18 +4778,36 @@
                     return s;
                 };
                 const payload = rows.map(r => {
-                    const nipVal = String(r.nip || '').trim();
+                    const nipVal = String(r.nip || r.NIP || '').trim();
+                    const namaVal = String(r.nama ?? r.nama_guru ?? r.NAMA ?? r.NAMA_GURU ?? '').trim();
+                    const jabatanVal = String(r.jabatan ?? r.JABATAN ?? '').trim();
+                    const mapelVal = String(r.mapel ?? r.mapel_diampu ?? r.MAPEL ?? r.MAPEL_DIAPU ?? '').trim();
                     const existing = globalGuru.find(g => String(g.nip || '').trim() === nipVal);
-                    const sandiExcel = String(r.password || '').trim();
+                    const sandiExcel = String(r.password ?? r.PASSWORD ?? '').trim();
                     return {
                         nip: nipVal,
-                        nama_guru: String(r.nama_guru).trim(),
-                        jabatan: String(r.jabatan || '').trim(),
-                        mapel_diampu: String(r.mapel_diampu || '').trim(),
-                        password: sandiExcel || (existing?.password ? String(existing.password) : buatSandi())
+                        nama: namaVal,
+                        nama_guru: namaVal,
+                        jabatan: jabatanVal,
+                        mapel: mapelVal,
+                        mapel_diampu: mapelVal,
+                        username: nipVal,
+                        password: sandiExcel || (existing?.password ? String(existing.password) : buatSandi()),
+                        role: 'guru'
                     };
                 });
-                const { error } = await db.from('guru').insert(payload);
+                let { error } = await db.from('guru').insert(payload);
+                if (error && /column/i.test(error.message || '')) {
+                    const fallbackRows = payload.map(item => ({
+                        nip: item.nip,
+                        nama_guru: item.nama_guru,
+                        jabatan: item.jabatan,
+                        mapel_diampu: item.mapel_diampu,
+                        password: item.password
+                    }));
+                    const retryImport = await db.from('guru').insert(fallbackRows);
+                    error = retryImport.error;
+                }
                 if (!error) {
                     await loadDataGuru();
                     tampilkanStatusAtasTengah('Berhasil menyimpan data guru Excel', { loading: false });
