@@ -834,7 +834,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 pb-3">
                             <div>
                                 <h3 class="text-base font-bold text-slate-900">Input Nilai Guru (Format UM Murni &amp; Praktik)</h3>
-                                <p class="text-xs text-slate-500">Pilih mata pelajaran, unduh/impor template Excel atau tambah/edit nilai manual (termasuk nilai praktik). Rata-rata otomatis tersinkron ke Input Nilai &amp; Rekap.</p>
+                                <p class="text-xs text-slate-500">Pilih mata pelajaran, unduh/impor template Excel atau tambah/hapus nilai manual (termasuk nilai praktik). Rata-rata otomatis tersinkron ke Input Nilai &amp; Rekap.</p>
                             </div>
                             <span id="badge-kkm-guru" class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
                                 Acuan KKM: 70
@@ -1111,7 +1111,7 @@
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 border border-emerald-200">
             <div class="flex items-center justify-between border-b pb-3">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Tambah / Edit Nilai Manual Guru</h3>
+                    <h3 class="text-base font-bold text-slate-900">Tambah / Input Nilai Manual Guru</h3>
                     <p id="modal-guru-subjudul" class="text-xs text-slate-500">Pilih siswa dan isi komponen nilai atau nilai praktik</p>
                 </div>
                 <button type="button" onclick="tutupModal('modal-tambah-nilai-guru')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fas fa-times"></i></button>
@@ -1434,6 +1434,8 @@
                         }
                     }
                 } catch (_) {}
+
+                tampilkanStatusAtasTengah(`Password admin (${adminTarget.username}) berhasil diubah`, { loading: false });
             } else {
                 const { data: guruTarget, error: cariGuruErr } = await db
                     .from('guru')
@@ -1469,9 +1471,9 @@
                 const loginPassEl = document.getElementById('login-admin-pass');
                 if (loginUserEl) loginUserEl.value = guruTarget.nip;
                 if (loginPassEl) loginPassEl.value = passBaru;
-            }
 
-            tampilkanStatusAtasTengah(`Password admin (${adminTarget.username}) berhasil diubah`, { loading: false });
+                tampilkanStatusAtasTengah(`Password guru (${guruTarget.nip}) berhasil diubah`, { loading: false });
+            }
         }
 
         function tampilToastPermukaan(pesan) {
@@ -2726,7 +2728,6 @@
             const password = document.getElementById('login-admin-pass').value;
             const tpDipilih = document.getElementById('login-tahun-pelajaran')?.value || '';
 
-            // 1. Cek login sebagai Admin terlebih dahulu
             const { data: adminData, error: adminErr } = await db
                 .from('admins')
                 .select('id, username, nama_lengkap')
@@ -2740,7 +2741,6 @@
             if (adminData) {
                 sesiLogin = { ...adminData, role: 'admin' };
             } else {
-                // 2. Jika bukan Admin, cek login sebagai Guru (Username = NIP)
                 const { data: guruData, error: guruErr } = await db
                     .from('guru')
                     .select('id, nip, nama_guru, jabatan, mapel_diampu, password')
@@ -3631,7 +3631,7 @@
                 if (infoAcuanEl) infoAcuanEl.textContent = '-';
                 if (infoRataEl) infoRataEl.textContent = '0.00';
                 thead.innerHTML = '';
-                tbody.innerHTML = `<tr><td colspan="9" class="p-4 border text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="13" class="p-4 border text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`;
                 return;
             }
 
@@ -3651,7 +3651,7 @@
             thead.innerHTML = `<tr>
                 <th class="p-2 border text-center w-10">No</th>
                 <th class="p-2 border text-left">NISN</th>
-                <th class="p-2 border text-left">Nama Siswa</th>
+                <th class="p-2 border text-left whitespace-nowrap">Nama Siswa</th>
                 <th class="p-2 border text-left">Kelas</th>
                 <th class="p-2 border text-center">Benar</th>
                 <th class="p-2 border text-center">Salah</th>
@@ -3710,11 +3710,13 @@
                     ? 'text-slate-400'
                     : (nilaiPraktikAngka < KKM_BATAS ? 'text-red-600 font-bold' : 'text-emerald-800 font-bold');
 
+                const punyaNilaiMapel = (nilaiAkhirTampil !== null && !isNaN(nilaiAkhirTampil)) || Boolean(detailSiswa);
+
                 return `<tr>
-                    <td class="p-2 border text-center">${idx + 1}</td>
-                    <td class="p-2 border font-mono">${nisnKey || '-'}</td>
-                    <td class="p-2 border font-semibold">${s.nama_siswa || '-'}</td>
-                    <td class="p-2 border">${s.kelas || '-'}</td>
+                    <td class="p-2 border text-center whitespace-nowrap">${idx + 1}</td>
+                    <td class="p-2 border font-mono whitespace-nowrap">${nisnKey || '-'}</td>
+                    <td class="p-2 border font-semibold whitespace-nowrap">${s.nama_siswa || '-'}</td>
+                    <td class="p-2 border whitespace-nowrap">${s.kelas || '-'}</td>
                     <td class="p-2 border text-center">${benarTampil}</td>
                     <td class="p-2 border text-center text-slate-500">${salahTampil}</td>
                     <td class="p-2 border text-center">${uraianTampil}</td>
@@ -3725,12 +3727,13 @@
                     <td class="p-2 border text-center font-bold">${predikat}</td>
                     <td class="p-2 border text-center whitespace-nowrap">
                         <div class="inline-flex items-center justify-center gap-1">
-                            <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'ujian')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Input / Edit Nilai">
+                            <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Input / Edit Nilai">
                                 <i class="fas fa-pen mr-1"></i>Input Nilai
                             </button>
-                            <button type="button" onclick="bukaModalTambahNilaiGuruManual('${nisnKey}', 'praktik')" class="bg-teal-700 hover:bg-teal-800 text-white px-2 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Edit Nilai">
-                                <i class="fas fa-pen-to-square mr-1"></i>Edit
-                            </button>
+                            ${punyaNilaiMapel
+                                ? `<button type="button" onclick="hapusNilaiGuruMapel('${nisnKey}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1" title="Hapus Nilai Mapel Ini"><i class="fas fa-trash-alt"></i> Hapus</button>`
+                                : `<button type="button" disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded text-[11px] font-semibold cursor-not-allowed inline-flex items-center gap-1" title="Belum ada nilai"><i class="fas fa-trash-alt"></i> Hapus</button>`
+                            }
                         </div>
                     </td>
                 </tr>`;
@@ -3738,6 +3741,68 @@
 
             if (infoRataEl) {
                 infoRataEl.textContent = countNilai > 0 ? (sumNilai / countNilai).toFixed(2) : '0.00';
+            }
+        }
+
+        async function hapusNilaiGuruMapel(nisn) {
+            const cfg = ambilKonfigurasiMapelGuruAktif();
+            if (!cfg) {
+                alert('Pilih mata pelajaran terlebih dahulu.');
+                return;
+            }
+            const key = String(nisn || '').trim();
+            if (!key) return;
+            const existing = (globalSiswa || []).find(item => String(item.nisn || '').trim() === key);
+            const labelNama = existing ? `${existing.nama_siswa} (${key})` : key;
+            if (!confirm(`Yakin ingin menghapus nilai ${cfg.nama_mapel} untuk ${labelNama}?`)) return;
+
+            const nilaiMapel = { ...(existing?.nilai_mapel || {}) };
+            delete nilaiMapel[cfg.kode_mapel];
+
+            if (detailKomponenGuruSiswa[key] && detailKomponenGuruSiswa[key][cfg.kode_mapel]) {
+                delete detailKomponenGuruSiswa[key][cfg.kode_mapel];
+            }
+
+            let total = 0;
+            let count = 0;
+            (globalMapel || []).forEach(m => {
+                const n = bersihkanNilaiAngka(nilaiMapel[m.kode_mapel]);
+                if (!isNaN(n)) {
+                    total += n;
+                    count++;
+                }
+            });
+            if (Object.keys(nilaiMapel).length > 0 && count === 0) {
+                Object.values(nilaiMapel).forEach(v => {
+                    const n = bersihkanNilaiAngka(v);
+                    if (!isNaN(n)) { total += n; count++; }
+                });
+            }
+
+            const rataRata = count > 0 ? Number((total / count).toFixed(2)) : 0;
+            const statusFinal = count > 0
+                ? tentukanStatusOtomatisKKM(rataRata, count, existing?.status_lulus || 'LULUS', true)
+                : null;
+
+            try {
+                if (db && supabaseSiap) {
+                    const { error } = await db.from('siswa').update({
+                        nilai_mapel: nilaiMapel,
+                        rata_rata: rataRata,
+                        status_lulus: statusFinal
+                    }).eq('nisn', key);
+                    if (error) throw error;
+                } else if (existing) {
+                    existing.nilai_mapel = nilaiMapel;
+                    existing.rata_rata = rataRata;
+                    existing.status_lulus = statusFinal;
+                }
+
+                await loadDataSiswa();
+                renderTabInputNilaiGuru();
+                tampilkanStatusAtasTengah(`Nilai ${cfg.nama_mapel} untuk ${labelNama} berhasil dihapus`, { loading: false });
+            } catch (err) {
+                alert('Gagal menghapus nilai guru: ' + (err.message || err));
             }
         }
 
@@ -3816,21 +3881,57 @@
             }
             if (predEl) {
                 const pred = hitungPredikatNilai(hasil.nilaiAkhir);
-                const ket = hasil.nilaiAkhir >= KKM_BATAS ? 'Tuntas (≥KKM)' : 'Belum Tuntas (<KKM)';
-                predEl.textContent = `${pred} • ${ket}`;
+                predEl.textContent = `${pred} (${hasil.nilaiAkhir >= KKM_BATAS ? 'Tuntas' : 'Belum Tuntas'})`;
             }
         }
 
-        async function simpanNilaiSiswaKeDatabaseDanRekap(nisn, kodeMapel, nilaiAkhirMapel, komponenDetail = null) {
-            const existing = (globalSiswa || []).find(item => String(item.nisn || '').trim() === String(nisn).trim());
-            const nilaiMapel = { ...(existing?.nilai_mapel || {}) };
-            const cleanVal = Number(Math.max(0, Math.min(100, Number(nilaiAkhirMapel))).toFixed(2));
-            nilaiMapel[kodeMapel] = cleanVal;
-
-            if (komponenDetail) {
-                if (!detailKomponenGuruSiswa[nisn]) detailKomponenGuruSiswa[nisn] = {};
-                detailKomponenGuruSiswa[nisn][kodeMapel] = komponenDetail;
+        async function simpanNilaiGuruManual(e) {
+            e.preventDefault();
+            const cfg = ambilKonfigurasiMapelGuruAktif();
+            if (!cfg) {
+                alert('Pilih mata pelajaran terlebih dahulu.');
+                return;
             }
+            const nisn = (document.getElementById('guru-manual-siswa')?.value || '').trim();
+            if (!nisn) {
+                alert('Pilih siswa terlebih dahulu.');
+                return;
+            }
+
+            const isPraktik = modeInputGuruManualAktif === 'praktik';
+            const benarRaw = document.getElementById('guru-inp-benar')?.value;
+            const uraianRaw = document.getElementById('guru-inp-uraian')?.value;
+            const isianRaw = document.getElementById('guru-inp-isian')?.value;
+            const langsungRaw = document.getElementById('guru-inp-nilai-langsung')?.value;
+
+            const hasil = hitungNilaiAkhirKomponenGuru(benarRaw, uraianRaw, isianRaw, langsungRaw, cfg);
+
+            if (!detailKomponenGuruSiswa[nisn]) detailKomponenGuruSiswa[nisn] = {};
+            detailKomponenGuruSiswa[nisn][cfg.kode_mapel] = isPraktik
+                ? {
+                    mode: 'praktik',
+                    benar: '-',
+                    salah: '-',
+                    uraian: '-',
+                    isian: '-',
+                    nilaiPraktik: hasil.nilaiAkhir,
+                    jlh: hasil.jlh,
+                    nilaiAkhir: hasil.nilaiAkhir
+                }
+                : {
+                    mode: 'ujian',
+                    benar: isNaN(bersihkanNilaiAngka(benarRaw)) ? 0 : bersihkanNilaiAngka(benarRaw),
+                    salah: hasil.salah,
+                    uraian: isNaN(bersihkanNilaiAngka(uraianRaw)) ? 0 : bersihkanNilaiAngka(uraianRaw),
+                    isian: isNaN(bersihkanNilaiAngka(isianRaw)) ? 0 : bersihkanNilaiAngka(isianRaw),
+                    nilaiPraktik: null,
+                    jlh: hasil.jlh,
+                    nilaiAkhir: hasil.nilaiAkhir
+                };
+
+            const existing = (globalSiswa || []).find(item => String(item.nisn || '').trim() === nisn);
+            const nilaiMapel = { ...(existing?.nilai_mapel || {}) };
+            nilaiMapel[cfg.kode_mapel] = hasil.nilaiAkhir;
 
             let total = 0;
             let count = 0;
@@ -3841,69 +3942,34 @@
                     count++;
                 }
             });
-            if (!Object.keys(nilaiMapel).length) {
-                count = 0;
-            } else if (count === 0) {
+            if (count === 0) {
                 Object.values(nilaiMapel).forEach(v => {
                     const n = bersihkanNilaiAngka(v);
                     if (!isNaN(n)) { total += n; count++; }
                 });
             }
 
-            const rataRata = count > 0 ? Number((total / count).toFixed(2)) : 0;
-            const statusFinal = tentukanStatusOtomatisKKM(rataRata, count, existing?.status_lulus || 'LULUS', true);
-
-            if (db && supabaseSiap) {
-                const { error } = await db.from('siswa').update({
-                    nilai_mapel: nilaiMapel,
-                    rata_rata: rataRata,
-                    status_lulus: statusFinal
-                }).eq('nisn', nisn);
-                if (error) throw error;
-            } else if (existing) {
-                existing.nilai_mapel = nilaiMapel;
-                existing.rata_rata = rataRata;
-                existing.status_lulus = statusFinal;
-            }
-        }
-
-        async function simpanNilaiGuruManual(e) {
-            e.preventDefault();
-            const cfg = ambilKonfigurasiMapelGuruAktif();
-            if (!cfg) {
-                alert('Mapel belum dipilih.');
-                return;
-            }
-            const nisn = (document.getElementById('guru-manual-siswa')?.value || '').trim();
-            if (!nisn) {
-                alert('Pilih siswa terlebih dahulu.');
-                return;
-            }
-
-            const benarVal = document.getElementById('guru-inp-benar')?.value;
-            const uraianVal = document.getElementById('guru-inp-uraian')?.value;
-            const isianVal = document.getElementById('guru-inp-isian')?.value;
-            const langsungVal = document.getElementById('guru-inp-nilai-langsung')?.value;
-
-            const hasil = hitungNilaiAkhirKomponenGuru(benarVal, uraianVal, isianVal, langsungVal, cfg);
-            const komponenDetail = modeInputGuruManualAktif === 'praktik'
-                ? { mode: 'praktik', benar: '-', salah: '-', uraian: '-', isian: '-', nilaiPraktik: hasil.nilaiAkhir, jlh: hasil.jlh, nilaiAkhir: hasil.nilaiAkhir }
-                : {
-                    mode: 'ujian',
-                    benar: isNaN(bersihkanNilaiAngka(benarVal)) ? 0 : bersihkanNilaiAngka(benarVal),
-                    salah: hasil.salah,
-                    uraian: isNaN(bersihkanNilaiAngka(uraianVal)) ? 0 : bersihkanNilaiAngka(uraianVal),
-                    isian: isNaN(bersihkanNilaiAngka(isianVal)) ? 0 : bersihkanNilaiAngka(isianVal),
-                    jlh: hasil.jlh,
-                    nilaiAkhir: hasil.nilaiAkhir
-                };
+            const rataRata = count > 0 ? Number((total / count).toFixed(2)) : hasil.nilaiAkhir;
+            const statusFinal = tentukanStatusOtomatisKKM(rataRata, Math.max(1, count), existing?.status_lulus || 'LULUS', true);
 
             try {
-                await simpanNilaiSiswaKeDatabaseDanRekap(nisn, cfg.kode_mapel, hasil.nilaiAkhir, komponenDetail);
+                if (db && supabaseSiap) {
+                    const { error } = await db.from('siswa').update({
+                        nilai_mapel: nilaiMapel,
+                        rata_rata: rataRata,
+                        status_lulus: statusFinal
+                    }).eq('nisn', nisn);
+                    if (error) throw error;
+                } else if (existing) {
+                    existing.nilai_mapel = nilaiMapel;
+                    existing.rata_rata = rataRata;
+                    existing.status_lulus = statusFinal;
+                }
+
                 tutupModal('modal-tambah-nilai-guru');
                 await loadDataSiswa();
                 renderTabInputNilaiGuru();
-                tampilkanStatusAtasTengah(`Nilai ${cfg.nama_mapel} tersimpan & otomatis masuk ke Rekap`, { loading: false });
+                tampilkanStatusAtasTengah(`Nilai ${cfg.nama_mapel} berhasil disimpan & disinkronkan`, { loading: false });
             } catch (err) {
                 alert('Gagal menyimpan nilai guru: ' + (err.message || err));
             }
@@ -3912,169 +3978,269 @@
         function downloadTemplateNilaiGuru() {
             const cfg = ambilKonfigurasiMapelGuruAktif();
             if (!cfg) {
-                alert('Silakan pilih mata pelajaran terlebih dahulu.');
+                alert('Pilih mata pelajaran terlebih dahulu.');
                 return;
             }
             const daftarSiswa = (globalSiswa && globalSiswa.length > 0)
                 ? globalSiswa
                 : [{ nisn: '0093883441', nama_siswa: 'ALPAN GIPARI', kelas: 'XII/IPA', nilai_mapel: {} }];
 
+            const isPraktik = cfg.jenis === 'praktik';
             const rows = daftarSiswa.map((s, idx) => {
                 const nisnKey = String(s.nisn || '').trim();
+                const nilaiTersimpan = bersihkanNilaiAngka((s.nilai_mapel || {})[cfg.kode_mapel]);
                 const detail = (detailKomponenGuruSiswa[nisnKey] && detailKomponenGuruSiswa[nisnKey][cfg.kode_mapel]) || null;
-                const nilaiExisting = bersihkanNilaiAngka((s.nilai_mapel || {})[cfg.kode_mapel]);
 
-                if (cfg.jenis === 'praktik') {
+                if (isPraktik) {
                     return {
                         NO: idx + 1,
                         NISN: nisnKey,
                         NAMA_SISWA: s.nama_siswa || '',
                         KELAS: s.kelas || '',
-                        [cfg.nama_mapel]: detail?.nilaiAkhir ?? (!isNaN(nilaiExisting) ? nilaiExisting : 80)
+                        NILAI_PRAKTIK: !isNaN(nilaiTersimpan) ? nilaiTersimpan : ''
                     };
                 }
+
+                const benar = detail ? detail.benar : '';
+                const salah = detail ? detail.salah : '';
+                const uraian = detail ? detail.uraian : '';
+                const isian = detail ? detail.isian : '';
+                const jlh = !isNaN(nilaiTersimpan) ? nilaiTersimpan : (detail ? detail.jlh : '');
 
                 return {
                     NO: idx + 1,
                     NISN: nisnKey,
                     NAMA_SISWA: s.nama_siswa || '',
                     KELAS: s.kelas || '',
-                    MAPEL: cfg.nama_mapel,
-                    BENAR: detail?.benar ?? 20,
-                    URAIAN: detail?.uraian ?? 15,
-                    ISIAN: detail?.isian ?? 15,
-                    NILAI_AKHIR: detail?.nilaiAkhir ?? (!isNaN(nilaiExisting) ? nilaiExisting : '')
+                    [`${cfg.nama_mapel}_BENAR`]: benar,
+                    [`${cfg.nama_mapel}_SALAH`]: salah,
+                    [`${cfg.nama_mapel}_URAIAN`]: uraian,
+                    [`${cfg.nama_mapel}_ISIAN`]: isian,
+                    [`${cfg.nama_mapel}_JLH`]: jlh
                 };
             });
 
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Template_Nilai_Guru');
-            const namaFileAman = String(cfg.kode_mapel || 'MAPEL').replace(/[^A-Za-z0-9_-]+/g, '_');
-            XLSX.writeFile(wb, `Template_Input_Nilai_Guru_${namaFileAman}.xlsx`);
+            const namaSheet = String(cfg.kode_mapel || 'NILAI_GURU').slice(0, 31);
+            XLSX.utils.book_append_sheet(wb, ws, namaSheet);
+            XLSX.writeFile(wb, `Template_Nilai_Guru_${cfg.kode_mapel}.xlsx`);
         }
 
-        function cariSiswaCocokDariBarisExcel(row) {
-            const nisnRaw = String(row.nisn ?? row.NISN ?? row.Nisn ?? row.NOMOR_UJIAN ?? row['NOMOR UJIAN'] ?? '').trim();
-            if (nisnRaw) {
-                const byNisn = (globalSiswa || []).find(s => String(s.nisn || '').trim() === nisnRaw);
-                if (byNisn) return byNisn;
+        function cariKolomBarisExcel(row, kandidatList) {
+            const keys = Object.keys(row || {});
+            for (const cand of kandidatList) {
+                const candNorm = normalisasiKunciMapel(cand);
+                const foundKey = keys.find(k => normalisasiKunciMapel(k) === candNorm);
+                if (foundKey !== undefined) return row[foundKey];
             }
-            const namaRaw = String(row.nama_siswa ?? row.NAMA_SISWA ?? row['NAMA SISWA'] ?? row.NAMA ?? row.Nama ?? '').trim().toLowerCase();
-            if (namaRaw) {
-                return (globalSiswa || []).find(s => String(s.nama_siswa || '').trim().toLowerCase() === namaRaw) || null;
+            return undefined;
+        }
+
+        function cariKolomKomponenMapel(row, cfg, akhiran) {
+            const keys = Object.keys(row || {});
+            const namaNorm = normalisasiKunciMapel(cfg.nama_mapel);
+            const kodeNorm = normalisasiKunciMapel(cfg.kode_mapel);
+            const akhNorm = normalisasiKunciMapel(akhiran);
+
+            for (const k of keys) {
+                const kn = normalisasiKunciMapel(k);
+                if (kn === `${namaNorm} ${akhNorm}` || kn === `${kodeNorm} ${akhNorm}` || kn === akhNorm) {
+                    return row[k];
+                }
             }
-            return null;
+            for (const alias of (cfg.aliasHeader || [])) {
+                const alNorm = normalisasiKunciMapel(alias);
+                for (const k of keys) {
+                    const kn = normalisasiKunciMapel(k);
+                    if (kn === `${alNorm} ${akhNorm}` || kn === alNorm) return row[k];
+                }
+            }
+            return undefined;
         }
 
         function uploadTemplateNilaiGuru(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
             const cfg = ambilKonfigurasiMapelGuruAktif();
             if (!cfg) {
-                alert('Silakan pilih mata pelajaran terlebih dahulu.');
-                e.target.value = '';
+                alert('Pilih mata pelajaran terlebih dahulu.');
                 return;
             }
+            const file = e.target.files[0];
+            if (!file) return;
 
-            bacaFileExcel(file, async (rows) => {
-                let jumlahTerupdate = 0;
+            const reader = new FileReader();
+            reader.onload = async (evt) => {
                 try {
-                    for (const r of rows) {
-                        const siswaCocok = cariSiswaCocokDariBarisExcel(r);
-                        const nisnTarget = siswaCocok ? String(siswaCocok.nisn).trim() : String(r.nisn ?? r.NISN ?? '').trim();
-                        if (!nisnTarget) continue;
+                    const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
-                        const benarRaw = r.BENAR ?? r.benar ?? r.Benar;
-                        const uraianRaw = r.URAIAN ?? r.uraian ?? r.Uraian;
-                        const isianRaw = r.ISIAN ?? r.isian ?? r.Isian;
-                        let langsungRaw = r.NILAI_AKHIR ?? r['NILAI AKHIR'] ?? r.nilai_akhir ?? r.NILAI ?? r.nilai ?? r[cfg.kode_mapel] ?? r[cfg.nama_mapel];
-
-                        if (langsungRaw === undefined && Array.isArray(cfg.aliasHeader)) {
-                            for (const alias of cfg.aliasHeader) {
-                                if (r[alias] !== undefined) {
-                                    langsungRaw = r[alias];
-                                    break;
-                                }
-                            }
+                    let headerRowIdx = 0;
+                    for (let r = 0; r < Math.min(12, aoa.length); r++) {
+                        const rowStr = (aoa[r] || []).map(c => normalisasiKunciMapel(c)).join(' ');
+                        if (rowStr.includes('NAMA') || rowStr.includes('NISN')) {
+                            headerRowIdx = r;
+                            break;
                         }
+                    }
 
-                        const adaKomponen = [benarRaw, uraianRaw, isianRaw].some(v => v !== undefined && v !== null && String(v).trim() !== '' && !isNaN(bersihkanNilaiAngka(v)));
-                        const adaLangsung = langsungRaw !== undefined && langsungRaw !== null && String(langsungRaw).trim() !== '' && !isNaN(bersihkanNilaiAngka(langsungRaw));
+                    const headers = (aoa[headerRowIdx] || []).map((h, idx) => {
+                        const bersih = String(h || '').trim();
+                        return bersih || `KOLOM_${idx}`;
+                    });
+                    const subHeaders = (aoa[headerRowIdx + 1] || []).map(h => String(h || '').trim());
+                    const adaSubHeaderKomponen = subHeaders.some(sh => /^(BENAR|SALAH|URAIAN|ISIAN|JLH)$/i.test(sh));
+                    const startDataRow = adaSubHeaderKomponen ? headerRowIdx + 2 : headerRowIdx + 1;
 
-                        if (!adaKomponen && !adaLangsung) continue;
+                    let lastGroupHeader = '';
+                    const combinedHeaders = headers.map((h, idx) => {
+                        if (!/^KOLOM_\d+$/.test(h)) lastGroupHeader = h;
+                        const sub = adaSubHeaderKomponen ? subHeaders[idx] : '';
+                        if (sub && /^(BENAR|SALAH|URAIAN|ISIAN|JLH)$/i.test(sub) && lastGroupHeader) {
+                            return `${lastGroupHeader}_${sub}`;
+                        }
+                        return h;
+                    });
 
-                        const hasil = hitungNilaiAkhirKomponenGuru(benarRaw, uraianRaw, isianRaw, langsungRaw, cfg);
-                        const detail = adaKomponen
+                    const parsedRows = [];
+                    for (let r = startDataRow; r < aoa.length; r++) {
+                        const arr = aoa[r] || [];
+                        if (arr.every(cell => String(cell ?? '').trim() === '')) continue;
+                        const obj = {};
+                        combinedHeaders.forEach((colName, cIdx) => {
+                            obj[colName] = arr[cIdx] !== undefined ? arr[cIdx] : '';
+                        });
+                        parsedRows.push(obj);
+                    }
+
+                    const mapSiswaByNisn = new Map((globalSiswa || []).map(s => [String(s.nisn || '').trim(), s]));
+                    const mapSiswaByNama = new Map((globalSiswa || []).map(s => [normalisasiKunciMapel(s.nama_siswa), s]));
+
+                    let berhasil = 0;
+                    const updatesDb = [];
+
+                    for (const row of parsedRows) {
+                        const nisnRaw = String(cariKolomBarisExcel(row, ['NISN']) ?? '').trim();
+                        const namaRaw = String(cariKolomBarisExcel(row, ['NAMA_SISWA', 'NAMA SISWA', 'NAMA PESERTA', 'NAMA']) ?? '').trim();
+
+                        let siswa = nisnRaw ? mapSiswaByNisn.get(nisnRaw) : null;
+                        if (!siswa && namaRaw) siswa = mapSiswaByNama.get(normalisasiKunciMapel(namaRaw));
+                        if (!siswa) continue;
+
+                        const nisnKey = String(siswa.nisn || '').trim();
+                        const rawBenar = cariKolomKomponenMapel(row, cfg, 'BENAR');
+                        const rawUraian = cariKolomKomponenMapel(row, cfg, 'URAIAN');
+                        const rawIsian = cariKolomKomponenMapel(row, cfg, 'ISIAN');
+                        const rawJlh = cariKolomKomponenMapel(row, cfg, 'JLH');
+                        const rawPraktik = cariKolomBarisExcel(row, ['NILAI_PRAKTIK', 'NILAI PRAKTIK', 'PRAKTIK', cfg.nama_mapel, cfg.kode_mapel, ...(cfg.aliasHeader || [])]);
+
+                        const benarNum = bersihkanNilaiAngka(rawBenar);
+                        const uraianNum = bersihkanNilaiAngka(rawUraian);
+                        const isianNum = bersihkanNilaiAngka(rawIsian);
+                        const jlhNum = bersihkanNilaiAngka(rawJlh);
+                        const praktikNum = bersihkanNilaiAngka(rawPraktik);
+
+                        const adaKomponen = !isNaN(benarNum) || !isNaN(uraianNum) || !isNaN(isianNum);
+                        const nilaiLangsung = !isNaN(jlhNum) ? jlhNum : praktikNum;
+
+                        if (!adaKomponen && isNaN(nilaiLangsung)) continue;
+
+                        const hasil = hitungNilaiAkhirKomponenGuru(
+                            adaKomponen ? benarNum : NaN,
+                            adaKomponen ? uraianNum : NaN,
+                            adaKomponen ? isianNum : NaN,
+                            nilaiLangsung,
+                            cfg
+                        );
+
+                        if (!detailKomponenGuruSiswa[nisnKey]) detailKomponenGuruSiswa[nisnKey] = {};
+                        detailKomponenGuruSiswa[nisnKey][cfg.kode_mapel] = (cfg.jenis === 'praktik' && !adaKomponen)
                             ? {
-                                mode: 'ujian',
-                                benar: isNaN(bersihkanNilaiAngka(benarRaw)) ? 0 : bersihkanNilaiAngka(benarRaw),
-                                salah: hasil.salah,
-                                uraian: isNaN(bersihkanNilaiAngka(uraianRaw)) ? 0 : bersihkanNilaiAngka(uraianRaw),
-                                isian: isNaN(bersihkanNilaiAngka(isianRaw)) ? 0 : bersihkanNilaiAngka(isianRaw),
+                                mode: 'praktik',
+                                benar: '-',
+                                salah: '-',
+                                uraian: '-',
+                                isian: '-',
+                                nilaiPraktik: hasil.nilaiAkhir,
                                 jlh: hasil.jlh,
                                 nilaiAkhir: hasil.nilaiAkhir
                             }
-                            : null;
+                            : {
+                                mode: 'ujian',
+                                benar: isNaN(benarNum) ? 0 : benarNum,
+                                salah: hasil.salah,
+                                uraian: isNaN(uraianNum) ? 0 : uraianNum,
+                                isian: isNaN(isianNum) ? 0 : isianNum,
+                                nilaiPraktik: null,
+                                jlh: hasil.jlh,
+                                nilaiAkhir: hasil.nilaiAkhir
+                            };
 
-                        await simpanNilaiSiswaKeDatabaseDanRekap(nisnTarget, cfg.kode_mapel, hasil.nilaiAkhir, detail);
-                        jumlahTerupdate++;
+                        const nilaiMapel = { ...(siswa.nilai_mapel || {}) };
+                        nilaiMapel[cfg.kode_mapel] = hasil.nilaiAkhir;
+
+                        let total = 0;
+                        let count = 0;
+                        (globalMapel || []).forEach(m => {
+                            const n = bersihkanNilaiAngka(nilaiMapel[m.kode_mapel]);
+                            if (!isNaN(n)) { total += n; count++; }
+                        });
+                        if (count === 0) {
+                            Object.values(nilaiMapel).forEach(v => {
+                                const n = bersihkanNilaiAngka(v);
+                                if (!isNaN(n)) { total += n; count++; }
+                            });
+                        }
+
+                        const rataRata = count > 0 ? Number((total / count).toFixed(2)) : hasil.nilaiAkhir;
+                        const statusFinal = tentukanStatusOtomatisKKM(rataRata, Math.max(1, count), siswa.status_lulus || 'LULUS', true);
+
+                        siswa.nilai_mapel = nilaiMapel;
+                        siswa.rata_rata = rataRata;
+                        siswa.status_lulus = statusFinal;
+                        berhasil++;
+
+                        if (db && supabaseSiap) {
+                            updatesDb.push(db.from('siswa').update({
+                                nilai_mapel: nilaiMapel,
+                                rata_rata: rataRata,
+                                status_lulus: statusFinal
+                            }).eq('nisn', nisnKey));
+                        }
                     }
 
-                    await loadDataSiswa();
+                    if (updatesDb.length > 0) await Promise.allSettled(updatesDb);
+                    if (db && supabaseSiap) await loadDataSiswa();
+                    else {
+                        renderTabelInputNilai();
+                        renderDashboardUtama();
+                    }
                     renderTabInputNilaiGuru();
-                    tampilkanStatusAtasTengah(`Import ${jumlahTerupdate} nilai ${cfg.nama_mapel} berhasil & masuk Rekap`, { loading: false });
+                    tampilkanStatusAtasTengah(`Import selesai: ${berhasil} nilai ${cfg.nama_mapel} tersinkron ke Rekap`, { loading: false });
                 } catch (err) {
-                    alert('Gagal mengimpor template nilai guru: ' + (err.message || err));
+                    alert('Gagal membaca file Excel guru: ' + (err.message || err));
                 } finally {
                     e.target.value = '';
                 }
-            });
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function downloadTemplateNilai() {
-            const baris = {};
-            baris.nisn = '0093883441';
-            baris.nama_siswa = 'ALPAN GIPARI';
-            globalMapel.forEach(m => { baris[m.kode_mapel] = 75; });
-            baris.status_lulus = 'LULUS';
-            const ws = XLSX.utils.json_to_sheet([baris]);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Nilai');
-            XLSX.writeFile(wb, 'Template_Nilai_Siswa.xlsx');
-        }
-
-        function downloadNilaiTerinput() {
-            const cari = (document.getElementById('filter-nilai-cari')?.value || '').trim().toLowerCase();
-            const kelas = (document.getElementById('filter-nilai-kelas')?.value || '').trim();
-            const statusFilter = (document.getElementById('filter-nilai-status')?.value || '').trim();
-            const daftarEkspor = globalSiswa.filter(s => {
-                const cocokKelas = !kelas || String(s.kelas || '').trim() === kelas;
-                const cocokCari = !cari || `${s.nama_siswa || ''} ${s.nisn || ''}`.toLowerCase().includes(cari);
-                const cocokStatus = !statusFilter || normalisasiStatusKelulusan(s.status_lulus) === statusFilter;
-                return cocokKelas && cocokCari && cocokStatus;
-            });
-            const petaRanking = hitungPetaRankingSiswa(daftarEkspor);
-            const rows = daftarEkspor.map(s => {
-                const nilaiObj = s.nilai_mapel || {};
-                let total = 0, count = 0;
-                const row = { NISN: s.nisn || '', 'Nama Siswa': s.nama_siswa || '', Kelas: s.kelas || '' };
-                globalMapel.forEach(m => {
-                    const parsed = bersihkanNilaiAngka(nilaiObj[m.kode_mapel]);
-                    row[m.kode_mapel] = !isNaN(parsed) ? parsed : '';
-                    if (!isNaN(parsed)) { total += parsed; count++; }
-                });
-                const rataNum = count > 0 ? Number((total / count).toFixed(2)) : (parseFloat(s.rata_rata) || 0);
-                row['Rata-Rata'] = rataNum.toFixed(2);
-                row.Predikat = count > 0 ? hitungPredikatNilai(rataNum) : '-';
-                row['Status Kelulusan'] = normalisasiStatusKelulusan(s.status_lulus) || '-';
-                row.Ranking = petaRanking.get(String(s.nisn)) ? `#${petaRanking.get(String(s.nisn))}` : '-';
-                return row;
-            });
+            const contohNilai = {};
+            globalMapel.forEach(m => { contohNilai[m.kode_mapel] = 85; });
+            const rows = globalSiswa.length > 0
+                ? globalSiswa.map(s => {
+                    const row = { nisn: s.nisn, nama_siswa: s.nama_siswa, kelas: s.kelas || '' };
+                    globalMapel.forEach(m => { row[m.kode_mapel] = (s.nilai_mapel || {})[m.kode_mapel] ?? ''; });
+                    row.status_lulus = normalisasiStatusKelulusan(s.status_lulus);
+                    return row;
+                })
+                : [{ nisn: '0093883441', nama_siswa: 'ALPAN GIPARI', kelas: 'XII/IPA', ...contohNilai, status_lulus: 'LULUS' }];
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Nilai_Siswa');
-            XLSX.writeFile(wb, `Rekap_Nilai_Siswa_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            XLSX.utils.book_append_sheet(wb, ws, 'Nilai_Siswa');
+            XLSX.writeFile(wb, 'Template_Nilai_Siswa.xlsx');
         }
 
         function uploadExcelNilai(e) {
@@ -4083,19 +4249,20 @@
                 for (const r of rows) {
                     const nisn = String(r.nisn).trim();
                     if (!nisn) continue;
-                    const existing = globalSiswa.find(item => String(item.nisn) === nisn);
+                    const existing = globalSiswa.find(s => String(s.nisn) === nisn);
                     const nilaiMapel = { ...(existing?.nilai_mapel || {}) };
                     let total = 0, count = 0;
                     globalMapel.forEach(m => {
-                        const raw = r[m.kode_mapel];
-                        const parsed = bersihkanNilaiAngka(raw);
-                        if (!isNaN(parsed)) { nilaiMapel[m.kode_mapel] = parsed; total += parsed; count++; }
-                        else if (raw === '' || raw === null || raw === undefined) delete nilaiMapel[m.kode_mapel];
+                        const rawVal = r[m.kode_mapel] !== undefined ? r[m.kode_mapel] : r[m.kode_mapel.toLowerCase()];
+                        const parsed = bersihkanNilaiAngka(rawVal);
+                        if (!isNaN(parsed)) nilaiMapel[m.kode_mapel] = parsed;
+                        const nilaiFinal = bersihkanNilaiAngka(nilaiMapel[m.kode_mapel]);
+                        if (!isNaN(nilaiFinal)) { total += nilaiFinal; count++; }
                     });
                     const rataRata = count > 0 ? Number((total / count).toFixed(2)) : 0;
-                    const rawStatusExcel = String(r.status_lulus || '').trim();
-                    const statusFinal = rawStatusExcel
-                        ? (normalisasiStatusKelulusan(rawStatusExcel) || 'TIDAK LULUS')
+                    const rawStatus = String(r.status_lulus || '').trim();
+                    const statusFinal = rawStatus
+                        ? (normalisasiStatusKelulusan(rawStatus) || 'TIDAK LULUS')
                         : tentukanStatusOtomatisKKM(rataRata, count, existing?.status_lulus || 'LULUS', true);
 
                     await db.from('siswa').update({
@@ -4105,9 +4272,56 @@
                     }).eq('nisn', nisn);
                 }
                 await loadDataSiswa();
-                tampilkanStatusAtasTengah('Berhasil menyimpan nilai Excel', { loading: false });
+                tampilkanStatusAtasTengah('Berhasil menyimpan nilai dari Excel', { loading: false });
                 e.target.value = '';
             });
+        }
+
+        function downloadNilaiTerinput() {
+            const petaRanking = hitungPetaRankingSiswa(globalSiswa);
+            const rows = globalSiswa.map(s => {
+                const { adaRata, rataNum, predikat } = hitungInfoNilaiSiswa(s);
+                const rankingVal = petaRanking.get(String(s.nisn));
+                const row = { NISN: s.nisn, Nama_Siswa: s.nama_siswa, Kelas: s.kelas || '-' };
+                globalMapel.forEach(m => { row[m.kode_mapel] = (s.nilai_mapel || {})[m.kode_mapel] ?? '-'; });
+                row.Rata_Rata = adaRata ? rataNum.toFixed(2) : '-';
+                row.Predikat = predikat;
+                row.Status_Kelulusan = normalisasiStatusKelulusan(s.status_lulus) || '-';
+                row.Ranking = rankingVal ? `#${rankingVal}` : '-';
+                return row;
+            });
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Nilai');
+            XLSX.writeFile(wb, `Rekap_Nilai_Siswa_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        }
+
+        function renderTabelGuru() {
+            const tbody = document.getElementById('tbody-guru');
+            if (!tbody) return;
+            tbody.innerHTML = globalGuru.length === 0
+                ? `<tr><td colspan="8" class="p-4 border text-center text-slate-400">Belum ada data guru.</td></tr>`
+                : globalGuru.map(g => {
+                    const nipUsername = String(g.nip || '').trim();
+                    const passGuru = String(g.password || '').trim();
+                    const badgePass = passGuru
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 font-mono text-[11px] font-bold">${passGuru}</span>`
+                        : `<span class="text-[11px] italic text-amber-700">Belum diatur</span>`;
+                    return `
+                    <tr>
+                        <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
+                        <td class="p-2.5 border font-mono text-xs">${nipUsername || '-'}</td>
+                        <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
+                        <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
+                        <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
+                        <td class="p-2.5 border font-mono text-xs font-bold text-emerald-900 bg-emerald-50/40">${nipUsername || '-'}</td>
+                        <td class="p-2.5 border bg-emerald-50/40">${badgePass}</td>
+                        <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
+                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Edit Data & Password Guru"><i class="fas fa-pen-to-square"></i></button>
+                            <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 hover:text-red-800 cursor-pointer" title="Hapus Guru"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
         }
 
         async function loadDataGuru() {
@@ -4124,70 +4338,43 @@
             renderTabelGuru();
         }
 
-        function hasilkanPasswordAcakGuru(panjang = 6) {
-            const karakter = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        function buatKodePasswordAcakGuru() {
+            const huruf = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const angka = '23456789';
             let hasil = 'GR-';
-            for (let i = 0; i < panjang; i++) {
-                hasil += karakter.charAt(Math.floor(Math.random() * karakter.length));
-            }
+            for (let i = 0; i < 3; i++) hasil += huruf[Math.floor(Math.random() * huruf.length)];
+            for (let i = 0; i < 4; i++) hasil += angka[Math.floor(Math.random() * angka.length)];
             return hasil;
         }
 
         function sinkronUsernameGuruDariNip() {
-            const nipVal = (document.getElementById('form-guru-nip')?.value || '').trim();
-            const userInp = document.getElementById('form-guru-username');
-            if (userInp) userInp.value = nipVal;
+            const nipVal = document.getElementById('form-guru-nip')?.value.trim() || '';
+            const userEl = document.getElementById('form-guru-username');
+            if (userEl) userEl.value = nipVal;
         }
 
         function buatPasswordGuruOtomatis() {
-            const passInp = document.getElementById('form-guru-password');
-            if (passInp) passInp.value = hasilkanPasswordAcakGuru(6);
+            const passEl = document.getElementById('form-guru-password');
+            if (!passEl) return;
+            passEl.value = buatKodePasswordAcakGuru();
+            sinkronUsernameGuruDariNip();
         }
 
         async function generatePasswordSemuaGuru() {
             if (!pastikanSupabaseSiap()) return;
-            const tanpaPassword = (globalGuru || []).filter(g => String(g.nip || '').trim() !== '' && String(g.password || '').trim() === '');
-            if (tanpaPassword.length === 0) {
-                alert('Semua guru yang memiliki NIP sudah mempunyai password, atau belum ada data guru dengan NIP.');
+            const tanpaPass = (globalGuru || []).filter(g => String(g.nip || '').trim() && !String(g.password || '').trim());
+            if (tanpaPass.length === 0) {
+                alert('Semua guru yang memiliki NIP sudah memiliki password.');
                 return;
             }
-            if (!confirm(`Buat password otomatis oleh sistem untuk ${tanpaPassword.length} guru yang belum memiliki password?`)) return;
+            if (!confirm(`Buat password otomatis untuk ${tanpaPass.length} guru yang belum memiliki password?`)) return;
 
-            for (const g of tanpaPassword) {
-                const passBaru = hasilkanPasswordAcakGuru(6);
-                const { error } = await db.from('guru').update({ password: passBaru }).eq('id', g.id);
-                if (error) {
-                    alert('Gagal membuat password otomatis: ' + error.message);
-                    return;
-                }
+            for (const g of tanpaPass) {
+                const passBaru = buatKodePasswordAcakGuru();
+                await db.from('guru').update({ password: passBaru }).eq('id', g.id);
             }
             await loadDataGuru();
-            tampilkanStatusAtasTengah(`Berhasil membuat password otomatis untuk ${tanpaPassword.length} guru`, { loading: false });
-        }
-
-        function renderTabelGuru() {
-            const tbody = document.getElementById('tbody-guru');
-            if (!tbody) return;
-            tbody.innerHTML = globalGuru.length === 0
-                ? `<tr><td colspan="8" class="p-4 border text-center text-slate-400">Belum ada data guru.</td></tr>`
-                : globalGuru.map(g => {
-                    const usernameNip = String(g.nip || '').trim();
-                    const passGuru = String(g.password || '').trim();
-                    return `
-                    <tr>
-                        <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
-                        <td class="p-2.5 border font-mono text-xs">${usernameNip || '-'}</td>
-                        <td class="p-2.5 border font-semibold">${g.nama_guru}</td>
-                        <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
-                        <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
-                        <td class="p-2.5 border font-mono text-xs font-bold bg-emerald-50/50 text-emerald-900">${usernameNip || '<span class="text-slate-400 font-normal">Isi NIP dulu</span>'}</td>
-                        <td class="p-2.5 border font-mono text-xs bg-emerald-50/50">${passGuru ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">${passGuru}</span>` : '<span class="text-red-600 italic">Belum dibuat</span>'}</td>
-                        <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
-                            <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer" title="Edit Data &amp; Akun Guru"><i class="fas fa-pen-to-square"></i></button>
-                            <button type="button" onclick="hapusData('guru', '${g.id}', loadDataGuru)" class="text-red-600 cursor-pointer" title="Hapus Guru"><i class="fas fa-trash-alt"></i></button>
-                        </td>
-                    </tr>`;
-                }).join('');
+            tampilkanStatusAtasTengah(`${tanpaPass.length} akun password guru berhasil dibuat`, { loading: false });
         }
 
         function bukaModalTambahGuru() {
@@ -4195,31 +4382,30 @@
             document.getElementById('form-guru-id').value = '';
             document.getElementById('form-guru-nip').value = '';
             document.getElementById('form-guru-nama').value = '';
-            document.getElementById('form-guru-jabatan').value = '';
+            document.getElementById('form-guru-jabatan').value = 'Guru Mapel';
             document.getElementById('form-guru-mapel-select').value = '';
             document.getElementById('form-guru-username').value = '';
-            document.getElementById('form-guru-password').value = hasilkanPasswordAcakGuru(6);
+            document.getElementById('form-guru-password').value = buatKodePasswordAcakGuru();
             toggleInputMapelGuruLainnya();
             bukaModal('modal-tambah-guru');
         }
 
         function bukaModalEditGuru(id) {
+            populateSelectMapelGuru();
             const g = globalGuru.find(item => String(item.id) === String(id));
             if (!g) return;
-            populateSelectMapelGuru();
             document.getElementById('form-guru-id').value = g.id;
             document.getElementById('form-guru-nip').value = g.nip || '';
             document.getElementById('form-guru-nama').value = g.nama_guru || '';
             document.getElementById('form-guru-jabatan').value = g.jabatan || '';
             document.getElementById('form-guru-username').value = g.nip || '';
-            document.getElementById('form-guru-password').value = g.password || '';
-            const selectMapel = document.getElementById('form-guru-mapel-select');
+            document.getElementById('form-guru-password').value = g.password || buatKodePasswordAcakGuru();
+            const select = document.getElementById('form-guru-mapel-select');
             const customInp = document.getElementById('form-guru-mapel-custom');
-            const mapelVal = g.mapel_diampu || '';
-            const adaDiOpsi = Array.from(selectMapel.options).some(o => o.value === mapelVal && o.value !== '__MANUAL__');
-            if (!mapelVal) { selectMapel.value = ''; toggleInputMapelGuruLainnya(); }
-            else if (adaDiOpsi) { selectMapel.value = mapelVal; toggleInputMapelGuruLainnya(); }
-            else { selectMapel.value = '__MANUAL__'; toggleInputMapelGuruLainnya(); customInp.value = mapelVal; }
+            const adaDiOpsi = Array.from(select.options).some(opt => opt.value === g.mapel_diampu);
+            if (adaDiOpsi) { select.value = g.mapel_diampu; toggleInputMapelGuruLainnya(); }
+            else if (g.mapel_diampu) { select.value = '__MANUAL__'; toggleInputMapelGuruLainnya(); customInp.value = g.mapel_diampu; }
+            else { select.value = ''; toggleInputMapelGuruLainnya(); }
             bukaModal('modal-tambah-guru');
         }
 
@@ -4227,22 +4413,30 @@
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
             const id = document.getElementById('form-guru-id').value;
-            const nipVal = document.getElementById('form-guru-nip').value.trim();
-            const passVal = document.getElementById('form-guru-password').value.trim() || hasilkanPasswordAcakGuru(6);
+            const nip = document.getElementById('form-guru-nip').value.trim();
+            const password = document.getElementById('form-guru-password').value.trim();
+            if (!nip) {
+                alert('NIP wajib diisi karena digunakan sebagai Username login guru.');
+                return;
+            }
+            if (!password) {
+                alert('Password guru wajib diisi atau klik Buat Sistem.');
+                return;
+            }
             const selectVal = document.getElementById('form-guru-mapel-select').value;
-            const mapelDiampu = selectVal === '__MANUAL__' ? document.getElementById('form-guru-mapel-custom').value.trim() : selectVal.trim();
+            const mapelDiampu = selectVal === '__MANUAL__' ? document.getElementById('form-guru-mapel-custom').value.trim() : selectVal;
             const payload = {
-                nip: nipVal,
+                nip,
                 nama_guru: document.getElementById('form-guru-nama').value.trim(),
                 jabatan: document.getElementById('form-guru-jabatan').value.trim(),
                 mapel_diampu: mapelDiampu,
-                password: passVal
+                password
             };
             const res = id ? await db.from('guru').update(payload).eq('id', id) : await db.from('guru').insert(payload);
             if (!res.error) {
                 tutupModal('modal-tambah-guru');
                 await loadDataGuru();
-                tampilkanStatusAtasTengah('Berhasil menyimpan data & akun guru', { loading: false });
+                tampilkanStatusAtasTengah(`Data & akun guru (${nip}) berhasil disimpan`, { loading: false });
             } else alert(res.error.message);
         }
 
@@ -4252,7 +4446,7 @@
                 nama_guru: 'Ahmad Fauzi, S.Pd',
                 jabatan: 'Guru Mapel',
                 mapel_diampu: 'Matematika',
-                password: 'GR-849201'
+                password: buatKodePasswordAcakGuru()
             }]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Guru');
@@ -4263,16 +4457,16 @@
             if (!pastikanSupabaseSiap()) return;
             bacaFileExcel(e.target.files[0], async (rows) => {
                 const payload = rows.map(r => {
-                    const nipStr = String(r.nip || '').trim();
-                    const passStr = String(r.password || '').trim();
+                    const nip = String(r.nip || '').trim();
+                    const passExcel = String(r.password || '').trim();
                     return {
-                        nip: nipStr,
-                        nama_guru: String(r.nama_guru).trim(),
-                        jabatan: String(r.jabatan || '').trim(),
+                        nip,
+                        nama_guru: String(r.nama_guru || '').trim(),
+                        jabatan: String(r.jabatan || 'Guru Mapel').trim(),
                         mapel_diampu: String(r.mapel_diampu || '').trim(),
-                        password: passStr || (nipStr ? hasilkanPasswordAcakGuru(6) : '')
+                        password: passExcel || (nip ? buatKodePasswordAcakGuru() : '')
                     };
-                });
+                }).filter(item => item.nama_guru);
                 const { error } = await db.from('guru').insert(payload);
                 if (!error) {
                     await loadDataGuru();
@@ -4282,12 +4476,29 @@
             });
         }
 
+        function renderTabelAdmin() {
+            const tbody = document.getElementById('tbody-admin');
+            if (!tbody) return;
+            const currentAdmin = JSON.parse(sessionStorage.getItem('admin_session') || '{}');
+            tbody.innerHTML = globalAdmins.length === 0
+                ? `<tr><td colspan="4" class="p-4 border text-center text-slate-400">Belum ada akun admin terdaftar.</td></tr>`
+                : globalAdmins.map(a => `
+                    <tr>
+                        <td class="p-2.5 border font-semibold">${a.nama_lengkap}</td>
+                        <td class="p-2.5 border font-mono text-xs">${a.username}</td>
+                        <td class="p-2.5 border text-xs text-emerald-700 font-semibold">Aktif</td>
+                        <td class="p-2.5 border text-center">
+                            ${a.id === currentAdmin.id ? '<span class="text-xs text-slate-400 italic">Sedang Login</span>' : `<button type="button" onclick="hapusData('admins', '${a.id}', loadDataAdmins)" class="text-red-600 cursor-pointer"><i class="fas fa-trash-alt"></i></button>`}
+                        </td>
+                    </tr>`).join('');
+        }
+
         async function loadDataAdmins() {
             if (!db) {
                 renderTabelAdmin();
                 return;
             }
-            const { data, error } = await db.from('admins').select('id, username, nama_lengkap').order('id', { ascending: true });
+            const { data, error } = await db.from('admins').select('id, nama_lengkap, username, created_at');
             if (error) {
                 renderTabelAdmin();
                 return;
@@ -4296,37 +4507,18 @@
             renderTabelAdmin();
         }
 
-        function renderTabelAdmin() {
-            const tbody = document.getElementById('tbody-admin');
-            if (!tbody) return;
-            const rawSession = sessionStorage.getItem('admin_session');
-            const currentAdmin = rawSession ? JSON.parse(rawSession) : null;
-            tbody.innerHTML = globalAdmins.length === 0
-                ? `<tr><td colspan="4" class="p-4 border text-center text-slate-400">Belum ada data admin.</td></tr>`
-                : globalAdmins.map(a => {
-                    const isSelf = currentAdmin && String(currentAdmin.id) === String(a.id);
-                    return `<tr>
-                        <td class="p-2.5 border font-semibold">${a.nama_lengkap}</td>
-                        <td class="p-2.5 border font-mono text-xs">${a.username}</td>
-                        <td class="p-2.5 border text-xs"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">${isSelf ? 'Sedang Aktif' : 'Terdaftar'}</span></td>
-                        <td class="p-2.5 border text-center">${isSelf ? '<span class="text-xs text-slate-400">-</span>' : `<button type="button" onclick="hapusData('admins', '${a.id}', loadDataAdmins)" class="text-red-600 cursor-pointer"><i class="fas fa-trash-alt"></i></button>`}</td>
-                    </tr>`;
-                }).join('');
-        }
-
         async function tambahAdminBaru(e) {
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
-            const payload = {
+            const { error } = await db.from('admins').insert({
                 nama_lengkap: document.getElementById('new-admin-nama').value.trim(),
                 username: document.getElementById('new-admin-user').value.trim(),
                 password: document.getElementById('new-admin-pass').value
-            };
-            const { error } = await db.from('admins').insert(payload);
+            });
             if (!error) {
                 e.target.reset();
                 await loadDataAdmins();
-                tampilkanStatusAtasTengah('Berhasil menambahkan admin baru', { loading: false });
+                tampilkanStatusAtasTengah('Berhasil menyimpan admin baru', { loading: false });
             } else alert(error.message);
         }
     </script>
