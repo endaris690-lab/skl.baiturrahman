@@ -123,134 +123,141 @@
             </div>
         </div>
     </header>
-           <!-- KOLOM KANAN: Tepat 5 Kolom (7 + 5 = 12) -->
-            <div class="lg:col-span-5 xl:col-span-5 panel-login-hijau flex flex-col justify-center p-4 sm:p-6">
-                <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
-                    <div>
-                        <!-- Judul Satu Baris -->
-                        <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
-                            Sistem Informasi Kelulusan
-                        </h2>
 
-                        <!-- Nama Madrasah Lengkap Tanpa Terpotong -->
-                        <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
-                            MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
-                        </div>
-
-                        <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5">
-                            Pilih jalur akses sesuai peran Anda di bawah ini
-                        </p>
+    <!-- Konten Utama -->
+    <main class="flex-1 w-full">
+        <!-- VIEW 1: TAMPILAN AWAL SEBELUM LOGIN (MENU KIRI DIHILANGKAN, LOGO MADRASAH DI ATAS TENGAH) -->
+        <section id="view-siswa-login" class="min-h-[calc(100vh-44px)] panel-login-hijau flex items-center justify-center p-4 sm:p-6">
+            <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
+                <div class="text-center">
+                    <!-- Logo Madrasah di Atas Tengah -->
+                    <div class="flex justify-center mb-3">
+                        <img id="hero-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 object-contain shadow-sm border border-emerald-200" />
                     </div>
 
-                    <!-- Switcher Mode Login: Login Admin vs Login Siswa (Keduanya Hijau) -->
-                    <div class="grid grid-cols-2 gap-1.5 bg-emerald-100/80 p-1 rounded-xl border border-emerald-200 text-xs font-bold">
-                        <button type="button" id="tab-mode-admin" onclick="gantiModeAksesAwal('admin')" class="py-2 px-3 rounded-lg bg-emerald-600 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
-                            <i class="fas fa-user-shield"></i>
-                            <span>Login Admin</span>
-                        </button>
-                        <button type="button" id="tab-mode-siswa" onclick="gantiModeAksesAwal('siswa')" class="py-2 px-3 rounded-lg text-emerald-900 hover:bg-white/80 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
-                            <i class="fas fa-id-card"></i>
-                            <span>Login Siswa</span>
-                        </button>
+                    <!-- Judul Satu Baris -->
+                    <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
+                        Sistem Informasi Kelulusan
+                    </h2>
+
+                    <!-- Nama Madrasah Lengkap Tanpa Terpotong -->
+                    <div id="panel-nama-madrasah" class="text-[23px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
+                        MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
                     </div>
 
-                    <!-- FORM 1: LOGIN ADMIN -->
-                    <div id="panel-login-admin" class="space-y-3">
-                        <div class="text-[11px] font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-                            Akses khusus Operator &amp; Pengelola Kelulusan Madrasah.
+                    <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5">
+                        Pilih jalur akses sesuai peran Anda di bawah ini
+                    </p>
+                </div>
+
+                <!-- Switcher Mode Login: Login Admin vs Login Siswa (Keduanya Hijau) -->
+                <div class="grid grid-cols-2 gap-1.5 bg-emerald-100/80 p-1 rounded-xl border border-emerald-200 text-xs font-bold">
+                    <button type="button" id="tab-mode-admin" onclick="gantiModeAksesAwal('admin')" class="py-2 px-3 rounded-lg bg-emerald-600 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Login Admin</span>
+                    </button>
+                    <button type="button" id="tab-mode-siswa" onclick="gantiModeAksesAwal('siswa')" class="py-2 px-3 rounded-lg text-emerald-900 hover:bg-white/80 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                        <i class="fas fa-id-card"></i>
+                        <span>Login Siswa</span>
+                    </button>
+                </div>
+
+                <!-- FORM 1: LOGIN ADMIN -->
+                <div id="panel-login-admin" class="space-y-3">
+                    <div class="text-[11px] font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                        Akses khusus Operator &amp; Pengelola Kelulusan Madrasah.
+                    </div>
+
+                    <form onsubmit="prosesLoginAdminAwal(event)" class="space-y-3 text-xs">
+                        <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
+                            <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <input type="text" id="login-admin-user" required placeholder="Username Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
                         </div>
 
-                        <form onsubmit="prosesLoginAdminAwal(event)" class="space-y-3 text-xs">
-                            <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                    <i class="fas fa-user"></i>
-                                </span>
-                                <input type="text" id="login-admin-user" required placeholder="Username Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
-                            </div>
-
-                            <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                    <i class="fas fa-key"></i>
-                                </span>
-                                <input type="password" id="login-admin-pass" required placeholder="Password Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
-                                <button type="button" onclick="togglePasswordLoginAwal()" aria-label="Tampilkan atau sembunyikan password" class="w-10 h-10 bg-emerald-50 hover:bg-emerald-100 border-l border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0 cursor-pointer">
-                                    <i id="icon-toggle-pass-awal" class="fas fa-eye"></i>
-                                </button>
-                            </div>
-
-                            <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                    <i class="fas fa-calendar-days"></i>
-                                </span>
-                                <select id="login-tahun-pelajaran" class="w-full px-3 py-2.5 text-xs text-slate-800 bg-white focus:outline-none">
-                                    <option value="2026/2027" selected>2026/2027</option>
-                                    <option value="2025/2026">2025/2026</option>
-                                    <option value="2027/2028">2027/2028</option>
-                                </select>
-                            </div>
-
-                            <div class="pt-1">
-                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-md shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2">
-                                    <i class="fas fa-right-to-bracket"></i>
-                                    <span>Login Admin</span>
-                                </button>
-                            </div>
-                        </form>
-
-                        <!-- Menu Lupa Password di Bawah Login Admin -->
-                        <div class="pt-2 border-t border-emerald-200 flex items-center justify-between text-[11px]">
-                            <span class="text-slate-500">Kesulitan masuk akun?</span>
-                            <button type="button" onclick="bukaModalLupaPasswordAdmin()" class="font-bold text-emerald-700 hover:text-emerald-900 underline inline-flex items-center gap-1 cursor-pointer">
-                                <i class="fas fa-unlock-keyhole"></i>
-                                <span>Lupa Password? Ubah Password</span>
+                        <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
+                            <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <input type="password" id="login-admin-pass" required placeholder="Password Admin" class="w-full px-3 py-2.5 text-xs text-slate-800 focus:outline-none" />
+                            <button type="button" onclick="togglePasswordLoginAwal()" aria-label="Tampilkan atau sembunyikan password" class="w-10 h-10 bg-emerald-50 hover:bg-emerald-100 border-l border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0 cursor-pointer">
+                                <i id="icon-toggle-pass-awal" class="fas fa-eye"></i>
                             </button>
                         </div>
+
+                        <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
+                            <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                                <i class="fas fa-calendar-days"></i>
+                            </span>
+                            <select id="login-tahun-pelajaran" class="w-full px-3 py-2.5 text-xs text-slate-800 bg-white focus:outline-none">
+                                <option value="2026/2027" selected>2026/2027</option>
+                                <option value="2025/2026">2025/2026</option>
+                                <option value="2027/2028">2027/2028</option>
+                            </select>
+                        </div>
+
+                        <div class="pt-1">
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-md shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2">
+                                <i class="fas fa-right-to-bracket"></i>
+                                <span>Login Admin</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Menu Lupa Password di Bawah Login Admin -->
+                    <div class="pt-2 border-t border-emerald-200 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500">Kesulitan masuk akun?</span>
+                        <button type="button" onclick="bukaModalLupaPasswordAdmin()" class="font-bold text-emerald-700 hover:text-emerald-900 underline inline-flex items-center gap-1 cursor-pointer">
+                            <i class="fas fa-unlock-keyhole"></i>
+                            <span>Lupa Password? Ubah Password</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA -->
+                <div id="panel-login-siswa" class="hidden space-y-3">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
+                        <div id="countdown-label" class="font-bold text-emerald-900 flex items-center gap-1.5">
+                            <i class="fas fa-clock text-emerald-700"></i> Portal Pengumuman Kelulusan
+                        </div>
+                        <div id="countdown-grid" class="hidden flex-row flex-wrap items-center justify-between gap-1.5 mt-2">
+                            <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-hari" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Hr</span></div>
+                            <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-jam" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Jam</span></div>
+                            <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-menit" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Mnt</span></div>
+                            <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-detik" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Dtk</span></div>
+                        </div>
+                        <div id="countdown-target-teks" class="text-[11px] text-slate-600 mt-1"></div>
+                        <div id="countdown-batas-teks" class="text-[11px] font-semibold text-amber-800 mt-1">
+                            <span id="countdown-batas-teks-isi">Batas waktu lihat &amp; download: Belum diatur</span>
+                        </div>
                     </div>
 
-                    <!-- FORM 2: LOGIN / CEK KELULUSAN SISWA -->
-                    <div id="panel-login-siswa" class="hidden space-y-3">
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
-                            <div id="countdown-label" class="font-bold text-emerald-900 flex items-center gap-1.5">
-                                <i class="fas fa-clock text-emerald-700"></i> Portal Pengumuman Kelulusan
-                            </div>
-                            <div id="countdown-grid" class="hidden flex-row flex-wrap items-center justify-between gap-1.5 mt-2">
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-hari" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Hr</span></div>
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-jam" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Jam</span></div>
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-menit" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Mnt</span></div>
-                                <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center flex-1"><span id="cd-detik" class="font-extrabold text-emerald-800">00</span><span class="text-[10px] text-slate-500 ml-1">Dtk</span></div>
-                            </div>
-                            <div id="countdown-target-teks" class="text-[11px] text-slate-600 mt-1"></div>
-                            <div id="countdown-batas-teks" class="text-[11px] font-semibold text-amber-800 mt-1">
-                                <span id="countdown-batas-teks-isi">Batas waktu lihat &amp; download: Belum diatur</span>
+                    <form onsubmit="cekKelulusanSiswa(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label for="input-nisn" class="block text-xs font-bold text-emerald-950 mb-1">NISN Peserta Didik</label>
+                            <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
+                                <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                                    <i class="fas fa-id-card"></i>
+                                </span>
+                                <input type="text" id="input-nisn" required placeholder="Masukkan 10 digit NISN" class="w-full px-3 py-2.5 text-xs font-mono text-slate-800 focus:outline-none" />
                             </div>
                         </div>
 
-                        <form onsubmit="cekKelulusanSiswa(event)" class="space-y-3 text-xs">
-                            <div>
-                                <label for="input-nisn" class="block text-xs font-bold text-emerald-950 mb-1">NISN Peserta Didik</label>
-                                <div class="flex items-center border border-emerald-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600">
-                                    <span class="w-10 h-10 bg-emerald-50 border-r border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                                        <i class="fas fa-id-card"></i>
-                                    </span>
-                                    <input type="text" id="input-nisn" required placeholder="Masukkan 10 digit NISN" class="w-full px-3 py-2.5 text-xs font-mono text-slate-800 focus:outline-none" />
-                                </div>
-                            </div>
+                        <button type="submit" id="btn-cek-siswa" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-md shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition">
+                            <i class="fas fa-search"></i>
+                            <span>Login &amp; Cek Kelulusan</span>
+                        </button>
+                    </form>
 
-                            <button type="submit" id="btn-cek-siswa" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-md shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition">
-                                <i class="fas fa-search"></i>
-                                <span>Login &amp; Cek Kelulusan</span>
-                            </button>
-                        </form>
-
-                        <div class="pt-3 border-t border-emerald-200 text-[11px] leading-relaxed">
-                            <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-lg p-2.5">
-                                <p class="font-extrabold uppercase tracking-wide text-red-700 flex items-center gap-1.5">
-                                    <i class="fas fa-triangle-exclamation"></i> INFO PENTING
-                                </p>
-                                <p class="font-semibold mt-1">
-                                    "Dilarang Melakukan Konvoi, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas"
-                                </p>
-                            </div>
+                    <div class="pt-3 border-t border-emerald-200 text-[11px] leading-relaxed">
+                        <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-lg p-2.5">
+                            <p class="font-extrabold uppercase tracking-wide text-red-700 flex items-center gap-1.5">
+                                <i class="fas fa-triangle-exclamation"></i> INFO PENTING
+                            </p>
+                            <p class="font-semibold mt-1">
+                                "Dilarang Melakukan Konvoi, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas"
+                            </p>
                         </div>
                     </div>
                 </div>
