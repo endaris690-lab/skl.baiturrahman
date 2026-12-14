@@ -144,7 +144,7 @@
                         </h2>
 
                         <!-- Nama Madrasah Lengkap Tanpa Terpotong (Diposisikan di Tengah) -->
-                        <div id="panel-nama-madrasah" class="text-[18px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words text-center">
+                        <div id="panel-nama-madrasah" class="text-[18px] sm:text-xs xl:text-[18px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words text-center">
                             MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
                         </div>
 
@@ -259,7 +259,7 @@
                                     <i class="fas fa-triangle-exclamation"></i> INFO PENTING
                                 </p>
                                 <p class="font-semibold mt-1">
-                                    "Dilarang Melakukan Konvoi, Mencoret-coret Seragam, Kalau Melanggar dan Ketahuan Kami Akan Ambil Sikap Tegas"
+                                    "DILARANG MELAKUKAN KONVOI, MENCORET-CORET SERAGAM, KALAU MELANGGAR DAN KETAHUAN KAMI AKAN AMBIL SIKAP TEGAS"
                                 </p>
                             </div>
                         </div>
@@ -907,7 +907,7 @@
     <!-- Footer Bawah -->
     <footer class="bg-emerald-950 text-emerald-100 border-t border-emerald-800 py-3 px-4 text-center text-xs">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span>&copy; 2027 Sistem Informasi Kelulusan Baiturrahman — MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</span>
+            <span>&copy; 2027 Sistem Informasi Kelulusan Baiturrahman — SIKLUS MADRASAH</span>
             <span class="text-emerald-300 font-medium">Layanan Kelulusan &amp; SKL Digital Madrasah</span>
         </div>
     </footer>
@@ -2310,6 +2310,8 @@
             try { if (val) localStorage.setItem(STORAGE_BATAS_WAKTU_KEY, val); else localStorage.removeItem(STORAGE_BATAS_WAKTU_KEY); } catch (_) {}
         }
 
+        const PESAN_DEFAULT_AKSES = 'Pilih jalur akses sesuai peran Anda di bawah ini';
+
         function setStatusFormSiswaTerkunci(terkunci, pesanCatatan = '') {
             const inputNisn = document.getElementById('input-nisn');
             const btnCek = document.getElementById('btn-cek-siswa');
@@ -2319,7 +2321,15 @@
                 btnCek.disabled = terkunci;
                 btnCek.innerHTML = terkunci ? '<i class="fas fa-lock"></i> Terkunci' : '<i class="fas fa-search"></i> <span>Login &amp; Cek Kelulusan</span>';
             }
-            if (catatan && pesanCatatan) catatan.textContent = pesanCatatan;
+            if (catatan) {
+                if (terkunci) {
+                    catatan.textContent = pesanCatatan || 'Login siswa dikunci sementara hingga waktu hitung mundur selesai.';
+                    catatan.className = 'text-xs font-semibold text-red-700 mt-2 text-left';
+                } else {
+                    catatan.textContent = pesanCatatan || PESAN_DEFAULT_AKSES;
+                    catatan.className = 'text-xs text-slate-600 mt-2 text-left';
+                }
+            }
         }
 
         function renderCountdownSiswa() {
