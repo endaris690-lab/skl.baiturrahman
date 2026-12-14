@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sistem Informasi Kelulusan - MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</title>
+    <title>SIKLUS MADRASAH - MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -131,17 +131,24 @@
             <div class="w-full">
                 <div class="max-w-lg w-full mx-auto space-y-5 bg-white/90 backdrop-blur border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-md">
                     <div>
-                        <!-- Judul Satu Baris -->
-                        <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight">
+                        <!-- Logo Madrasah di Paling Atas Tengah -->
+                        <div class="flex justify-center mb-3">
+                            <img id="hero-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-16 h-16 rounded-2xl bg-white p-1.5 object-contain shadow-sm border border-emerald-200" />
+                        </div>
+
+                        <!-- Judul Satu Baris (Diposisikan di Tengah) -->
+                        <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight text-center">
+                            SIKLUS
+                        <h2 class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold text-emerald-950 leading-tight whitespace-nowrap tracking-tight text-center">
                             Sistem Informasi Kelulusan
                         </h2>
 
-                        <!-- Nama Madrasah Lengkap Tanpa Terpotong -->
-                        <div id="panel-nama-madrasah" class="text-[11px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words">
+                        <!-- Nama Madrasah Lengkap Tanpa Terpotong (Diposisikan di Tengah) -->
+                        <div id="panel-nama-madrasah" class="text-[18px] sm:text-xs xl:text-[13px] font-extrabold uppercase text-emerald-800 mt-1 leading-snug whitespace-normal break-words text-center">
                             MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
                         </div>
 
-                        <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-1.5 text-left">
+                        <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-2 text-left">
                             Pilih jalur akses sesuai peran Anda di bawah ini
                         </p>
                     </div>
