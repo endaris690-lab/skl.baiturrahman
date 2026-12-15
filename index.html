@@ -4511,13 +4511,18 @@
                     const pSem = detail && detail.semester ? bersihkanNilaiAngka(detail.semester[`sem_${i}`]) : NaN;
                     semOut[`sem_${i}`] = !isNaN(pSem) ? pSem : '';
                 }
+                const praktikVal = detail && !isNaN(bersihkanNilaiAngka(detail.praktik))
+                    ? bersihkanNilaiAngka(detail.praktik)
+                    : (cfg.jenis === 'praktik' && !isNaN(bersihkanNilaiAngka(ambilNilaiMapelFleksibel(s.nilai_mapel || {}, cfg)))
+                        ? bersihkanNilaiAngka(ambilNilaiMapelFleksibel(s.nilai_mapel || {}, cfg))
+                        : '');
                 if (cfg.jenis === 'praktik') {
                     return {
                         nisn: s.nisn || '',
                         nama_siswa: s.nama_siswa || '',
                         kelas: s.kelas || '',
                         ...semOut,
-                        nilai_praktik: detail && !isNaN(bersihkanNilaiAngka(detail.praktik)) ? bersihkanNilaiAngka(detail.praktik) : ''
+                        nilai_praktik: praktikVal
                     };
                 }
                 return {
@@ -4527,7 +4532,8 @@
                     ...semOut,
                     benar: detail && !isNaN(bersihkanNilaiAngka(detail.benar)) ? bersihkanNilaiAngka(detail.benar) : '',
                     uraian: detail && !isNaN(bersihkanNilaiAngka(detail.uraian)) ? bersihkanNilaiAngka(detail.uraian) : '',
-                    isian: detail && !isNaN(bersihkanNilaiAngka(detail.isian)) ? bersihkanNilaiAngka(detail.isian) : ''
+                    isian: detail && !isNaN(bersihkanNilaiAngka(detail.isian)) ? bersihkanNilaiAngka(detail.isian) : '',
+                    nilai_praktik: praktikVal
                 };
             });
 
