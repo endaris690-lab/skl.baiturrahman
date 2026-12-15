@@ -588,6 +588,7 @@
                             <div><label class="block font-semibold mb-1">NIP Kepala Madrasah</label><input type="text" id="edit-nip-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Nomor SK Kelulusan</label><input type="text" id="edit-nomor-sk" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Tanggal Penetapan SKL</label><input type="text" id="edit-tgl-pengumuman" placeholder="Contoh: 05 Mei 2027" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">KKM (Kriteria Ketuntasan Minimal)</label><input type="number" id="edit-kkm" min="0" max="100" step="0.01" value="70" placeholder="Contoh: 70" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Waktu Buka Pengumuman (Countdown)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Unduh</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div class="md:col-span-2 flex items-center gap-4">
@@ -709,12 +710,12 @@
                     <div id="tab-nilai" class="admin-panel hidden bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4">
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
                             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                                <div class="text-emerald-800">Tuntas (≥70)</div>
+                                <div id="label-stat-tuntas" class="text-emerald-800">Tuntas (≥70)</div>
                                 <div id="stat-lulus-siswa" class="text-lg font-extrabold text-emerald-900">0</div>
                                 <div id="stat-persen-lulus" class="text-[11px] text-emerald-700">0.0%</div>
                             </div>
                             <div class="bg-red-50 border border-red-200 rounded-xl p-3">
-                                <div class="text-red-800">Belum Tuntas (&lt;70)</div>
+                                <div id="label-stat-belum-tuntas" class="text-red-800">Belum Tuntas (&lt;70)</div>
                                 <div id="stat-tidak-lulus-siswa" class="text-lg font-extrabold text-red-900">0</div>
                                 <div id="stat-persen-tidak-lulus" class="text-[11px] text-red-700">0.0%</div>
                             </div>
@@ -1081,7 +1082,7 @@
                 <div class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-emerald-950">Nilai Semester 1 - Semester 6 (0 - 100)</span>
-                        <span class="text-[11px] text-emerald-700 font-medium">Opsional • Acuan KKM: 70</span>
+                        <span id="label-modal-kkm-guru" class="text-[11px] text-emerald-700 font-medium">Opsional • Acuan KKM: 70</span>
                     </div>
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
                         <div>
@@ -1240,7 +1241,8 @@
         const SUPABASE_URL = 'https://hlderwdyrbmqujywazgx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_1nDByTor7SRicIRkSDMe8g_8z3Q3xi8';
 
-        const KKM_BATAS = 70;
+        let KKM_BATAS = 70;
+        const STORAGE_KKM_KEY = 'skl_kkm_batas_v1';
         const STORAGE_AKTIVITAS_KEY = 'skl_aktivitas_siswa_v1';
         const STORAGE_WAKTU_KEY = 'skl_waktu_pengumuman_v1';
         const STORAGE_BATAS_WAKTU_KEY = 'skl_batas_waktu_pengumuman_v1';
@@ -1258,6 +1260,7 @@
             nip_kepala: '-',
             nomor_sk_kelulusan: 'SKL/MA-BR/2027',
             tanggal_pengumuman: '05 Mei 2027',
+            kkm: 70,
             logo_url: 'https://placehold.co/80x80/ffffff/065f46?text=SKL'
         };
 
@@ -1796,6 +1799,22 @@
             setVal('edit-nip-kepala', profil.nip_kepala || '');
             setVal('edit-nomor-sk', profil.nomor_sk_kelulusan || '');
             setVal('edit-tgl-pengumuman', profil.tanggal_pengumuman || '');
+            let kkmSaved = profil.kkm;
+            if (kkmSaved === undefined || kkmSaved === null || kkmSaved === '') {
+                try { kkmSaved = localStorage.getItem(STORAGE_KKM_KEY); } catch (_) {}
+            }
+            const kkmParsed = parseFloat(kkmSaved);
+            KKM_BATAS = !isNaN(kkmParsed) && kkmParsed >= 0 && kkmParsed <= 100 ? kkmParsed : 70;
+            globalProfil.kkm = KKM_BATAS;
+            setVal('edit-kkm', KKM_BATAS);
+            const badgeKkmGuru = document.getElementById('badge-kkm-guru');
+            if (badgeKkmGuru) badgeKkmGuru.textContent = `Acuan KKM: ${KKM_BATAS}`;
+            const labelModalKkmGuru = document.getElementById('label-modal-kkm-guru');
+            if (labelModalKkmGuru) labelModalKkmGuru.textContent = `Opsional • Acuan KKM: ${KKM_BATAS}`;
+            const labelStatTuntas = document.getElementById('label-stat-tuntas');
+            if (labelStatTuntas) labelStatTuntas.textContent = `Tuntas (≥${KKM_BATAS})`;
+            const labelStatBelumTuntas = document.getElementById('label-stat-belum-tuntas');
+            if (labelStatBelumTuntas) labelStatBelumTuntas.textContent = `Belum Tuntas (<${KKM_BATAS})`;
             if (profil.waktu_pengumuman) setVal('edit-waktu-pengumuman', profil.waktu_pengumuman);
             if (profil.batas_waktu_pengumuman) setVal('edit-batas-waktu-pengumuman', profil.batas_waktu_pengumuman);
 
@@ -2462,6 +2481,12 @@
                 terapkanProfilKeTampilan(globalProfil);
                 return;
             }
+            if (data.kkm === undefined || data.kkm === null) {
+                try {
+                    const lokalKkm = localStorage.getItem(STORAGE_KKM_KEY);
+                    if (lokalKkm !== null && lokalKkm !== '') data.kkm = parseFloat(lokalKkm);
+                } catch (_) {}
+            }
             terapkanProfilKeTampilan(data);
         }
 
@@ -2484,6 +2509,11 @@
                 logoUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
             }
 
+            const kkmRaw = parseFloat(document.getElementById('edit-kkm')?.value);
+            const kkmVal = !isNaN(kkmRaw) && kkmRaw >= 0 && kkmRaw <= 100 ? kkmRaw : 70;
+            KKM_BATAS = kkmVal;
+            try { localStorage.setItem(STORAGE_KKM_KEY, String(kkmVal)); } catch (_) {}
+
             const payload = {
                 id: 1,
                 nama_madrasah: document.getElementById('edit-nama-madrasah').value.trim(),
@@ -2495,14 +2525,21 @@
                 nip_kepala: document.getElementById('edit-nip-kepala').value.trim(),
                 nomor_sk_kelulusan: document.getElementById('edit-nomor-sk').value.trim(),
                 tanggal_pengumuman: document.getElementById('edit-tgl-pengumuman').value.trim(),
+                kkm: kkmVal,
                 waktu_pengumuman: waktuPengumuman || null,
                 batas_waktu_pengumuman: batasWaktuPengumuman || null,
                 logo_url: logoUrl
             };
-            const { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
+            let { error } = await db.from('profil_madrasah').upsert(payload, { onConflict: 'id' });
+            if (error && /kkm|column/i.test(error.message || '')) {
+                const { kkm, ...payloadTanpaKkm } = payload;
+                const retry = await db.from('profil_madrasah').upsert(payloadTanpaKkm, { onConflict: 'id' });
+                error = retry.error;
+            }
             if (!error) {
                 globalProfil = { ...globalProfil, ...payload };
                 await loadProfilMadrasah();
+                segarkanSemuaTampilanNilaiInstan();
                 tampilkanStatusAtasTengah('Berhasil menyimpan profil madrasah', { loading: false });
             } else alert('Gagal menyimpan profil: ' + error.message);
         }
