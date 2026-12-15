@@ -4116,10 +4116,10 @@
                     return `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(v, KKM_BATAS)}">${v}</td>`;
                 }).join('');
 
-                const selBenar = selNilaiKKM(benarTampil, KKM_BATAS);
+                const selBenar = benarTampil === '-' ? `<td class="p-2 border text-center text-slate-400">-</td>` : `<td class="p-2 border text-center text-slate-900 font-semibold">${benarTampil}</td>`;
                 const selSalah = salahTampil === '-' ? `<td class="p-2 border text-center text-slate-400">-</td>` : `<td class="p-2 border text-center text-slate-700">${salahTampil}</td>`;
-                const selUraian = selNilaiKKM(uraianTampil, KKM_BATAS);
-                const selIsian = selNilaiKKM(isianTampil, KKM_BATAS);
+                const selUraian = uraianTampil === '-' ? `<td class="p-2 border text-center text-slate-400">-</td>` : `<td class="p-2 border text-center text-slate-900 font-semibold">${uraianTampil}</td>`;
+                const selIsian = isianTampil === '-' ? `<td class="p-2 border text-center text-slate-400">-</td>` : `<td class="p-2 border text-center text-slate-900 font-semibold">${isianTampil}</td>`;
                 const selPraktik = selNilaiKKM(praktikTampil, KKM_BATAS, 'bg-emerald-50/40');
                 const selJlh = jlhTampil === '-' ? `<td class="p-2 border text-center text-slate-400">-</td>` : `<td class="p-2 border text-center font-bold text-slate-800">${jlhTampil}</td>`;
                 const selAkhir = adaNilai
