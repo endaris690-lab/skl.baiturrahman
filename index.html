@@ -2579,10 +2579,14 @@
         function hitungPredikatNilai(rataRata) {
             const n = parseFloat(rataRata);
             if (isNaN(n)) return '-';
-            if (n >= 90) return 'A';
-            if (n >= 80) return 'B';
-            if (n >= 70) return 'C';
-            return 'D';
+            const kkm = Number(KKM_BATAS) || 70;
+            if (n < kkm) return 'D';
+            const rentang = Math.max(1, 100 - kkm);
+            const batasA = Math.max(kkm + (rentang * 2) / 3, Math.min(90, 100 - rentang / 3));
+            const batasB = kkm + rentang / 3;
+            if (n >= batasA) return 'A';
+            if (n >= batasB) return 'B';
+            return 'C';
         }
 
         function renderBarcodeTandaTanganKepala(siswa) {
@@ -3696,31 +3700,47 @@
 
         function ambilDaftarMapelGuruTersedia() {
             const daftar = [];
-            const seen = new Set();
+            const seenKode = new Set();
+            const seenNormNama = new Set();
 
             (globalMapel || []).forEach(m => {
                 const kode = String(m.kode_mapel || '').trim().toUpperCase();
-                if (!kode || seen.has(kode)) return;
-                seen.add(kode);
+                if (!kode || seenKode.has(kode)) return;
+                seenKode.add(kode);
                 const normNama = normalisasiKunciMapel(m.nama_mapel);
+                if (normNama) seenNormNama.add(normNama);
                 const cocokFormat = FORMAT_MAPEL_UM_MURNI.find(f =>
                     normalisasiKunciMapel(f.nama) === normNama ||
                     normalisasiKunciMapel(f.kode) === normalisasiKunciMapel(kode) ||
                     (Array.isArray(f.aliasHeader) && f.aliasHeader.some(a => normalisasiKunciMapel(a) === normNama))
                 );
+                const aliasSet = new Set([
+                    ...(cocokFormat?.aliasHeader || []),
+                    ...(cocokFormat ? [cocokFormat.kode, cocokFormat.nama] : []),
+                    m.kode_mapel,
+                    m.nama_mapel
+                ].filter(Boolean));
+                aliasSet.forEach(a => seenNormNama.add(normalisasiKunciMapel(a)));
+
                 daftar.push({
                     kode_mapel: kode,
                     nama_mapel: m.nama_mapel || (cocokFormat ? cocokFormat.nama : kode),
                     pgSoal: cocokFormat ? cocokFormat.pgSoal : 40,
                     jenis: cocokFormat ? cocokFormat.jenis : (/PRAKTIK/i.test(m.nama_mapel || kode) ? 'praktik' : 'ujian'),
-                    aliasHeader: cocokFormat?.aliasHeader || []
+                    aliasHeader: Array.from(aliasSet)
                 });
             });
 
             FORMAT_MAPEL_UM_MURNI.forEach(f => {
-                const adaByNama = daftar.some(d => normalisasiKunciMapel(d.nama_mapel) === normalisasiKunciMapel(f.nama));
-                if (!adaByNama && !seen.has(f.kode)) {
-                    seen.add(f.kode);
+                const kandidatNorm = [
+                    normalisasiKunciMapel(f.kode),
+                    normalisasiKunciMapel(f.nama),
+                    ...((f.aliasHeader || []).map(a => normalisasiKunciMapel(a)))
+                ].filter(Boolean);
+                const sudahAda = seenKode.has(f.kode) || kandidatNorm.some(n => seenNormNama.has(n));
+                if (!sudahAda) {
+                    seenKode.add(f.kode);
+                    kandidatNorm.forEach(n => seenNormNama.add(n));
                     daftar.push({
                         kode_mapel: f.kode,
                         nama_mapel: f.nama,
@@ -4066,9 +4086,14 @@
                     });
 
                     jlhTampil = kalkulasi.jlh;
-                    nilaiAkhirNum = !isNaN(tersimpanAngka)
-                        ? tersimpanAngka
-                        : (kalkulasi.jumlahKomponenDigabung > 0 ? kalkulasi.nilaiAkhir : NaN);
+                    const detailSavedNum = bersihkanNilaiAngka(detailSiswa.nilai_akhir);
+                    if (kalkulasi.jumlahKomponenDigabung > 0) {
+                        nilaiAkhirNum = kalkulasi.nilaiAkhir;
+                    } else if (!isNaN(detailSavedNum)) {
+                        nilaiAkhirNum = detailSavedNum;
+                    } else {
+                        nilaiAkhirNum = tersimpanAngka;
+                    }
                 } else if (!isNaN(tersimpanAngka)) {
                     nilaiAkhirNum = tersimpanAngka;
                     if (cfg.jenis === 'praktik') {
@@ -4405,12 +4430,22 @@
             simpanDetailGuruLokal(detailKomponenGuruSiswa);
 
             const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
+            const normTargetSet = new Set([
+                normalisasiKunciMapel(cfg.kode_mapel),
+                normalisasiKunciMapel(cfg.nama_mapel),
+                ...((cfg.aliasHeader || []).map(a => normalisasiKunciMapel(a)))
+            ].filter(Boolean));
+
+            Object.keys(nilaiMapelBaru).forEach(k => {
+                if (normTargetSet.has(normalisasiKunciMapel(k))) {
+                    nilaiMapelBaru[k] = nilaiAkhir;
+                }
+            });
             nilaiMapelBaru[cfg.kode_mapel] = nilaiAkhir;
             (globalMapel || []).forEach(m => {
                 const normM = normalisasiKunciMapel(m.nama_mapel);
-                const normC = normalisasiKunciMapel(cfg.nama_mapel);
-                const aliasMatch = Array.isArray(cfg.aliasHeader) && cfg.aliasHeader.some(a => normalisasiKunciMapel(a) === normM);
-                if (String(m.kode_mapel || '').trim().toUpperCase() === cfg.kode_mapel || (normC && normM === normC) || aliasMatch) {
+                const normK = normalisasiKunciMapel(m.kode_mapel);
+                if (normTargetSet.has(normM) || normTargetSet.has(normK)) {
                     if (m.kode_mapel) nilaiMapelBaru[String(m.kode_mapel).trim()] = nilaiAkhir;
                 }
             });
@@ -4428,6 +4463,11 @@
             const statusBaru = tentukanStatusOtomatisKKM(rataBaru, count, siswa.status_lulus, true);
 
             const detailSiswaGabungan = { ...(siswa.detail_nilai_guru || {}), ...(detailKomponenGuruSiswa[nisn] || {}) };
+            siswa.nilai_mapel = nilaiMapelBaru;
+            siswa.detail_nilai_guru = detailSiswaGabungan;
+            siswa.rata_rata = rataBaru;
+            siswa.status_lulus = statusBaru;
+
             let { error } = await db.from('siswa').update({
                 nilai_mapel: nilaiMapelBaru,
                 detail_nilai_guru: detailSiswaGabungan,
@@ -4445,7 +4485,9 @@
 
             if (!error) {
                 tutupModal('modal-tambah-nilai-guru');
+                segarkanSemuaTampilanNilaiInstan();
                 await loadDataSiswa();
+                segarkanSemuaTampilanNilaiInstan();
                 tampilkanStatusAtasTengah(`Nilai ${cfg.nama_mapel} (${nilaiAkhir.toFixed(2)}) untuk ${siswa.nama_siswa} tersimpan`, { loading: false });
             } else {
                 alert('Gagal menyimpan nilai guru: ' + error.message);
