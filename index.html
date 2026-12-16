@@ -851,8 +851,9 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                             <h3 class="text-base font-bold text-slate-900">Data Guru</h3>
                             <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="btn-toggle-pass-guru" onclick="toggleLihatPasswordGuru()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer inline-flex items-center gap-1.5" title="Tampilkan atau sembunyikan password guru"><i id="icon-toggle-pass-guru" class="fas fa-eye"></i><span id="label-toggle-pass-guru">Lihat Password</span></button>
                                 <button type="button" onclick="bukaModalTambahGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">+ Tambah Guru</button>
-                                <button type="button" onclick="generatePasswordSemuaGuru()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer" title="Buat password otomatis untuk guru yang belum memiliki password"><i class="fas fa-wand-magic-sparkles mr-1"></i>Generate Password Otomatis</button>
+                                <button type="button" onclick="resetPasswordSemuaGuru()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer" title="Reset password semua guru atau guru terpilih"><i class="fas fa-key mr-1"></i>Reset Password</button>
                                 <button type="button" onclick="downloadPdfGuru()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer"><i class="fas fa-file-pdf mr-1"></i>Download PDF</button>
                                 <button type="button" onclick="downloadTemplateGuru()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Template Excel</button>
                                 <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Import Excel <input type="file" accept=".xlsx,.xls" onchange="uploadExcelGuru(event)" class="hidden" /></label>
@@ -4818,6 +4819,17 @@
             });
         }
 
+        let tampilkanPasswordGuru = false;
+
+        function toggleLihatPasswordGuru() {
+            tampilkanPasswordGuru = !tampilkanPasswordGuru;
+            const icon = document.getElementById('icon-toggle-pass-guru');
+            const label = document.getElementById('label-toggle-pass-guru');
+            if (icon) icon.className = tampilkanPasswordGuru ? 'fas fa-eye-slash' : 'fas fa-eye';
+            if (label) label.textContent = tampilkanPasswordGuru ? 'Sembunyikan Password' : 'Lihat Password';
+            renderTabelGuru();
+        }
+
         function renderTabelGuru() {
             const tbody = document.getElementById('tbody-guru');
             if (!tbody) return;
@@ -4829,8 +4841,9 @@
                     const mapelVal = g.mapel ?? g.mapel_diampu ?? '-';
                     const userVal = g.username || g.nip || '-';
                     const passVal = g.password || '';
+                    const passTampil = tampilkanPasswordGuru ? passVal : '••••••••';
                     const passBadge = passVal
-                        ? `<span class="font-mono bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded font-semibold">${passVal}</span>`
+                        ? `<span class="font-mono bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded font-semibold">${passTampil}</span>`
                         : `<span class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded font-semibold">Belum diset</span>`;
                     return `
                         <tr>
@@ -4991,14 +5004,22 @@
             } else alert(error.message);
         }
 
-        async function generatePasswordSemuaGuru() {
+        async function resetPasswordSemuaGuru() {
             if (!pastikanSupabaseSiap()) return;
-            const targetGuru = globalGuru.filter(g => !String(g.password || '').trim());
-            if (targetGuru.length === 0) {
-                tampilkanStatusAtasTengah('Semua guru sudah memiliki password login', { loading: false });
+            if (!Array.isArray(globalGuru) || globalGuru.length === 0) {
+                alert('Belum ada data guru.');
                 return;
             }
-            if (!confirm(`Buat password otomatis untuk ${targetGuru.length} guru yang belum memiliki password?`)) return;
+            const terpilihIds = Array.from(document.querySelectorAll('.chk-guru:checked')).map(el => String(el.value));
+            const targetGuru = terpilihIds.length > 0
+                ? globalGuru.filter(g => terpilihIds.includes(String(g.id)))
+                : globalGuru;
+
+            const ketTarget = terpilihIds.length > 0
+                ? `${targetGuru.length} guru terpilih`
+                : `semua (${targetGuru.length}) guru`;
+
+            if (!confirm(`Reset password untuk ${ketTarget}? Password lama akan diganti dengan password baru dari sistem.`)) return;
 
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
             let berhasil = 0;
@@ -5008,8 +5029,13 @@
                 const { error } = await db.from('guru').update({ password: sandi }).eq('id', g.id);
                 if (!error) berhasil++;
             }
+            tampilkanPasswordGuru = true;
+            const icon = document.getElementById('icon-toggle-pass-guru');
+            const label = document.getElementById('label-toggle-pass-guru');
+            if (icon) icon.className = 'fas fa-eye-slash';
+            if (label) label.textContent = 'Sembunyikan Password';
             await loadDataGuru();
-            tampilkanStatusAtasTengah(`Password otomatis dibuat untuk ${berhasil} guru`, { loading: false });
+            tampilkanStatusAtasTengah(`Password berhasil direset untuk ${berhasil} guru`, { loading: false });
         }
 
         function downloadPdfGuru() {
