@@ -3717,6 +3717,7 @@
             const siswa = globalSiswa.find(item => String(item.nisn) === key);
             const labelNama = siswa ? `${siswa.nama_siswa} (${key})` : key;
             if (!confirm(`Yakin ingin menghapus seluruh nilai mata pelajaran beserta status kelulusan untuk ${labelNama}?`)) return;
+            tampilkanStatusAtasTengah('Sedang menghapus nilai...', { loading: true, durasi: 0 });
 
             const snapshotNilai = { ...(siswa?.nilai_mapel || {}) };
             const snapshotDetailGuru = {
@@ -3789,6 +3790,7 @@
                 }
                 sinkronkanTombolUndoHapusNilai();
                 segarkanSemuaTampilanNilaiInstan();
+                tampilkanBannerSegarkanDiLayar(false);
                 alert('Gagal menghapus nilai: ' + error.message);
             }
         }
@@ -4958,6 +4960,7 @@
 
             const labelSiswa = `${siswa.nama_siswa} (${siswa.nisn})`;
             if (!confirm(`Hapus nilai mapel ${cfg.nama_mapel} untuk ${labelSiswa}?`)) return;
+            tampilkanStatusAtasTengah('Sedang menghapus nilai...', { loading: true, durasi: 0 });
 
             const nisnTarget = String(siswa.nisn).trim();
             const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
@@ -5012,6 +5015,7 @@
             }
 
             if (error) {
+                tampilkanBannerSegarkanDiLayar(false);
                 alert('Gagal menghapus nilai mapel: ' + error.message);
                 return;
             }
@@ -5056,6 +5060,7 @@
             if (!confirm(`Yakin ingin menghapus seluruh nilai mapel ${cfg.nama_mapel} (${cfg.kode_mapel}) untuk ${labelScope} (${targetSiswa.length} siswa)?`)) {
                 return;
             }
+            tampilkanStatusAtasTengah('Sedang menghapus nilai...', { loading: true, durasi: 0 });
 
             const targetNorms = new Set([
                 normalisasiKunciMapel(cfg.kode_mapel),
@@ -5272,6 +5277,8 @@
                     return;
                 }
 
+                tampilkanStatusAtasTengah('Sedang upload nilai...', { loading: true, durasi: 0 });
+
                 let berhasil = 0;
                 let dilewati = 0;
 
@@ -5448,6 +5455,8 @@
                     e.target.value = '';
                     return;
                 }
+
+                tampilkanStatusAtasTengah('Sedang upload nilai...', { loading: true, durasi: 0 });
 
                 const petaKolomExcel = new Map();
                 Object.keys(rows[0] || {}).forEach(col => {
