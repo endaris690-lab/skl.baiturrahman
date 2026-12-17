@@ -3945,29 +3945,6 @@
                 });
             });
 
-            FORMAT_MAPEL_UM_MURNI.forEach(f => {
-                const kandidatNorm = [
-                    normalisasiKunciMapel(f.kode),
-                    normalisasiKunciMapel(f.nama),
-                    ...((f.aliasHeader || []).map(a => normalisasiKunciMapel(a)))
-                ].filter(Boolean);
-                const sudahAda = seenKode.has(f.kode) || kandidatNorm.some(n => seenNormNama.has(n));
-                if (!sudahAda) {
-                    seenKode.add(f.kode);
-                    kandidatNorm.forEach(n => seenNormNama.add(n));
-                    const pgEfektif = ambilJumlahPgMapelAktif({
-                        kode_mapel: f.kode,
-                        nama_mapel: f.nama
-                    });
-                    daftar.push({
-                        kode_mapel: f.kode,
-                        nama_mapel: f.nama,
-                        pgSoal: pgEfektif,
-                        jenis: f.jenis,
-                        aliasHeader: f.aliasHeader || []
-                    });
-                }
-            });
 
             const sesi = ambilSesiStafAktif();
             if (sesi?.role === 'guru' && sesi?.mapel_diampu) {
