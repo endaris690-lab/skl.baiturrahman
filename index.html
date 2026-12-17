@@ -1217,8 +1217,18 @@
                 <div><label class="block font-semibold mb-1">Nama Guru</label><input type="text" id="form-guru-nama" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Jabatan</label><input type="text" id="form-guru-jabatan" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div>
-                    <label class="block font-semibold mb-1">Mata Pelajaran Diampu <span class="text-emerald-700 font-normal">(Bisa lebih dari satu mapel)</span></label>
-                    <div id="form-guru-mapel-daftar" class="border border-emerald-200 bg-emerald-50/40 rounded-lg p-2.5 max-h-40 overflow-y-auto space-y-1.5"></div>
+                    <label for="form-guru-mapel-select" class="block font-semibold mb-1">Mata Pelajaran Diampu <span class="text-emerald-700 font-normal">(Pilih dari dropdown, tampil sebagai chip)</span></label>
+                    <div class="relative">
+                        <select id="form-guru-mapel-select" onchange="saatPilihMapelGuruDropdown()" class="w-full appearance-none border border-emerald-300 bg-white rounded-lg pl-3 pr-9 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                            <option value="">-- Pilih Mata Pelajaran --</option>
+                        </select>
+                        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-emerald-700">
+                            <i class="fas fa-chevron-down text-[11px]"></i>
+                        </span>
+                    </div>
+                    <div id="form-guru-mapel-chips" class="flex flex-wrap gap-1.5 mt-2 min-h-[28px] p-1.5 rounded-lg border border-emerald-100 bg-emerald-50/40">
+                        <span class="text-[11px] text-slate-400 italic px-1 py-0.5">Belum ada mapel dipilih.</span>
+                    </div>
                     <div class="mt-2 flex items-center gap-2">
                         <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-900 cursor-pointer">
                             <input type="checkbox" id="form-guru-mapel-lainnya-chk" onchange="toggleInputMapelGuruLainnya()" class="rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
@@ -3043,34 +3053,95 @@
             );
         }
 
+        let mapelGuruTerpilihChips = [];
+
+        function renderChipsMapelGuru() {
+            const wadah = document.getElementById('form-guru-mapel-chips');
+            if (!wadah) return;
+            if (!Array.isArray(mapelGuruTerpilihChips) || mapelGuruTerpilihChips.length === 0) {
+                wadah.innerHTML = `<span class="text-[11px] text-slate-400 italic px-1 py-0.5">Belum ada mapel dipilih.</span>`;
+                return;
+            }
+            wadah.innerHTML = mapelGuruTerpilihChips.map((namaMapel, idx) => {
+                const safeText = String(namaMapel || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+                return `<span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                    <span>${safeText}</span>
+                    <button type="button" onclick="hapusChipMapelGuru(${idx})" class="text-emerald-700 hover:text-red-600 font-bold leading-none cursor-pointer focus:outline-none" title="Hapus ${safeText}" aria-label="Hapus ${safeText}">&times;</button>
+                </span>`;
+            }).join('');
+        }
+
+        function saatPilihMapelGuruDropdown() {
+            const select = document.getElementById('form-guru-mapel-select');
+            if (!select) return;
+            const nilai = String(select.value || '').trim();
+            if (nilai) {
+                const sudahAda = mapelGuruTerpilihChips.some(item => item.toLowerCase() === nilai.toLowerCase());
+                if (!sudahAda) {
+                    mapelGuruTerpilihChips.push(nilai);
+                }
+                renderChipsMapelGuru();
+                populateDropdownMapelGuruForm();
+            }
+            select.value = '';
+        }
+
+        function hapusChipMapelGuru(idx) {
+            if (idx < 0 || idx >= mapelGuruTerpilihChips.length) return;
+            mapelGuruTerpilihChips.splice(idx, 1);
+            renderChipsMapelGuru();
+            populateDropdownMapelGuruForm();
+        }
+
+        function populateDropdownMapelGuruForm() {
+            const select = document.getElementById('form-guru-mapel-select');
+            if (!select) return;
+            if (!globalMapel || globalMapel.length === 0) {
+                select.innerHTML = `<option value="">-- Belum ada data mata pelajaran --</option>`;
+                return;
+            }
+            select.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>` + globalMapel.map(m => {
+                const namaMapel = String(m.nama_mapel || '').trim();
+                const kodeMapel = String(m.kode_mapel || '').trim();
+                const safeVal = namaMapel.replace(/"/g, '&quot;');
+                const sudahDipilih = mapelGuruTerpilihChips.some(x => x.toLowerCase() === namaMapel.toLowerCase());
+                const label = kodeMapel ? `${namaMapel} (${kodeMapel})` : namaMapel;
+                return `<option value="${safeVal}" ${sudahDipilih ? 'disabled' : ''}>${label}${sudahDipilih ? ' ✓' : ''}</option>`;
+            }).join('');
+        }
+
         function ambilMapelTerpilihFormGuru() {
-            const checkedVals = Array.from(document.querySelectorAll('.chk-guru-mapel:checked'))
-                .map(el => String(el.value || '').trim())
-                .filter(Boolean);
             const lainnyaChk = document.getElementById('form-guru-mapel-lainnya-chk');
             const customInp = document.getElementById('form-guru-mapel-custom');
             const customVals = (lainnyaChk && lainnyaChk.checked && customInp)
                 ? pecahDaftarMapelGuru(customInp.value)
                 : [];
-            return Array.from(new Set([...checkedVals, ...customVals]));
+            return Array.from(new Set([...(mapelGuruTerpilihChips || []), ...customVals]));
         }
 
         function setMapelTerpilihFormGuru(nilaiMapel) {
             const daftarTerpilih = pecahDaftarMapelGuru(nilaiMapel);
-            const checkboxes = Array.from(document.querySelectorAll('.chk-guru-mapel'));
-            const opsiMapelSet = new Set(checkboxes.map(cb => String(cb.value || '').trim().toLowerCase()));
+            const opsiMapelSet = new Set(
+                (globalMapel || []).map(m => String(m.nama_mapel || '').trim().toLowerCase()).filter(Boolean)
+            );
+            const dariDropdown = [];
             const sisaCustom = [];
 
-            checkboxes.forEach(cb => {
-                const valLower = String(cb.value || '').trim().toLowerCase();
-                cb.checked = daftarTerpilih.some(item => item.toLowerCase() === valLower);
-            });
-
             daftarTerpilih.forEach(item => {
-                if (!opsiMapelSet.has(item.toLowerCase())) {
+                if (opsiMapelSet.has(item.toLowerCase())) {
+                    dariDropdown.push(item);
+                } else {
                     sisaCustom.push(item);
                 }
             });
+
+            mapelGuruTerpilihChips = dariDropdown;
+            renderChipsMapelGuru();
+            populateDropdownMapelGuruForm();
 
             const lainnyaChk = document.getElementById('form-guru-mapel-lainnya-chk');
             const customInp = document.getElementById('form-guru-mapel-custom');
@@ -3090,24 +3161,8 @@
         }
 
         function populateSelectMapelGuru() {
-            const container = document.getElementById('form-guru-mapel-daftar');
-            if (!container) return;
-            const mapelTerpilihSebelumnya = ambilMapelTerpilihFormGuru();
-            if (!globalMapel || globalMapel.length === 0) {
-                container.innerHTML = `<div class="text-[11px] text-slate-500 italic">Belum ada data mata pelajaran. Centang "Tambah Mapel Manual / Lainnya" di bawah untuk mengisi.</div>`;
-                return;
-            }
-            container.innerHTML = globalMapel.map((m, idx) => {
-                const namaMapel = String(m.nama_mapel || '').trim();
-                const kodeMapel = String(m.kode_mapel || '').trim();
-                const safeVal = namaMapel.replace(/"/g, '&quot;');
-                const checked = mapelTerpilihSebelumnya.some(x => x.toLowerCase() === namaMapel.toLowerCase()) ? 'checked' : '';
-                return `<label for="guru-mapel-opt-${idx}" class="flex items-center gap-2 bg-white hover:bg-emerald-50 border border-emerald-100 rounded px-2.5 py-1.5 cursor-pointer transition">
-                    <input type="checkbox" id="guru-mapel-opt-${idx}" value="${safeVal}" ${checked} class="chk-guru-mapel rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
-                    <span class="text-xs font-medium text-slate-800">${namaMapel}</span>
-                    ${kodeMapel ? `<span class="text-[10px] font-mono text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded ml-auto">${kodeMapel}</span>` : ''}
-                </label>`;
-            }).join('');
+            populateDropdownMapelGuruForm();
+            renderChipsMapelGuru();
         }
 
         function toggleInputMapelGuruLainnya() {
@@ -4066,24 +4121,9 @@
 
         function populateSelectMapelGuru() {
             const select = document.getElementById('select-mapel-guru');
-            if (document.getElementById('form-guru-mapel-daftar')) {
-                const container = document.getElementById('form-guru-mapel-daftar');
-                const mapelTerpilihSebelumnya = ambilMapelTerpilihFormGuru();
-                if (!globalMapel || globalMapel.length === 0) {
-                    container.innerHTML = `<div class="text-[11px] text-slate-500 italic">Belum ada data mata pelajaran. Centang "Tambah Mapel Manual / Lainnya" di bawah untuk mengisi.</div>`;
-                } else {
-                    container.innerHTML = globalMapel.map((m, idx) => {
-                        const namaMapel = String(m.nama_mapel || '').trim();
-                        const kodeMapel = String(m.kode_mapel || '').trim();
-                        const safeVal = namaMapel.replace(/"/g, '&quot;');
-                        const checked = mapelTerpilihSebelumnya.some(x => x.toLowerCase() === namaMapel.toLowerCase()) ? 'checked' : '';
-                        return `<label for="guru-mapel-opt-${idx}" class="flex items-center gap-2 bg-white hover:bg-emerald-50 border border-emerald-100 rounded px-2.5 py-1.5 cursor-pointer transition">
-                            <input type="checkbox" id="guru-mapel-opt-${idx}" value="${safeVal}" ${checked} class="chk-guru-mapel rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
-                            <span class="text-xs font-medium text-slate-800">${namaMapel}</span>
-                            ${kodeMapel ? `<span class="text-[10px] font-mono text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded ml-auto">${kodeMapel}</span>` : ''}
-                        </label>`;
-                    }).join('');
-                }
+            if (document.getElementById('form-guru-mapel-select')) {
+                populateDropdownMapelGuruForm();
+                renderChipsMapelGuru();
             }
             if (!select) return;
             const daftar = ambilDaftarMapelGuruTersedia();
