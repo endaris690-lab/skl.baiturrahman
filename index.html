@@ -1217,9 +1217,13 @@
                 <div><label class="block font-semibold mb-1">Nama Guru</label><input type="text" id="form-guru-nama" required class="w-full border rounded-lg px-3 py-2" /></div>
                 <div><label class="block font-semibold mb-1">Jabatan</label><input type="text" id="form-guru-jabatan" class="w-full border rounded-lg px-3 py-2" /></div>
                 <div>
-                    <label class="block font-semibold mb-1">Mata Pelajaran Diampu</label>
-                    <select id="form-guru-mapel-select" onchange="toggleInputMapelGuruLainnya()" class="w-full border rounded-lg px-3 py-2"></select>
-                    <input type="text" id="form-guru-mapel-custom" placeholder="Tulis nama mata pelajaran..." class="hidden w-full border rounded-lg px-3 py-2 mt-2" />
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block font-semibold">Mata Pelajaran Diampu (Bisa Lebih dari 1)</label>
+                        <button type="button" onclick="tambahBarisMapelGuruForm()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded cursor-pointer inline-flex items-center gap-1">
+                            <i class="fas fa-plus"></i> Tambah Mapel
+                        </button>
+                    </div>
+                    <div id="container-mapel-guru-form" class="space-y-2"></div>
                 </div>
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
                     <div class="text-[11px] font-bold text-emerald-950 flex items-center gap-1.5">
@@ -5372,15 +5376,7 @@
                 await loadDataSiswa();
                 tampilkanStatusAtasTengah(
                     berhasil > 0
-                        ? `Berhasil menyimpan ${berhasil} nilai siswa Excel${dilewati > 0 ? ` (${dilewati} dilewati)` : ''}`
-                        : 'Tidak ada baris nilai yang cocok untuk disimpan',
-                    { loading: false, durasi: 3000 }
-                );
-                e.target.value = '';
-            });
-        }
-
-        let tampilkanPasswordGuru = false;
+                        ? `Berhasil menyimpan ${berhasil} nilai siswa Ex        let tampilkanPasswordGuru = false;
         function ambilPasswordGuruTampil(g) {
             const pass = String(g?.password ?? '').trim();
             if (!pass) return '-';
@@ -5424,6 +5420,113 @@
             userEl.value = nipEl.value.trim();
         }
 
+        function pecahDaftarMapelGuru(rawMapel) {
+            if (!rawMapel) return [];
+            if (Array.isArray(rawMapel)) {
+                return rawMapel.map(item => String(item || '').trim()).filter(Boolean);
+            }
+            return String(rawMapel)
+                .split(/\s*(?:,|;|\n|\|)+\s*/)
+                .map(item => item.trim())
+                .filter(Boolean);
+        }
+
+        function buatHtmlOpsiMapelGuru(nilaiTerpilih = '') {
+            const daftarOpsi = globalMapel.map(m => ({
+                value: m.nama_mapel,
+                label: `${m.nama_mapel} (${m.kode_mapel})`
+            }));
+            const cocokOpsi = nilaiTerpilih && daftarOpsi.some(o => o.value === nilaiTerpilih);
+            const selectedVal = !nilaiTerpilih ? '' : (cocokOpsi ? nilaiTerpilih : '__MANUAL__');
+            return `<option value="">-- Pilih Mata Pelajaran --</option>` +
+                daftarOpsi.map(o => `<option value="${o.value}" ${selectedVal === o.value ? 'selected' : ''}>${o.label}</option>`).join('') +
+                `<option value="__MANUAL__" ${selectedVal === '__MANUAL__' ? 'selected' : ''}>+ Input Manual / Lainnya</option>`;
+        }
+
+        function perbaruiTombolHapusBarisMapelGuru() {
+            const container = document.getElementById('container-mapel-guru-form');
+            if (!container) return;
+            const rows = container.querySelectorAll('.guru-mapel-row');
+            rows.forEach((row) => {
+                const btnHapus = row.querySelector('.btn-hapus-baris-mapel-guru');
+                if (btnHapus) btnHapus.classList.toggle('hidden', rows.length <= 1);
+            });
+        }
+
+        function tambahBarisMapelGuruForm(nilaiMapel = '') {
+            const container = document.getElementById('container-mapel-guru-form');
+            if (!container) return;
+            const nilaiBersih = String(nilaiMapel || '').trim();
+            const cocokOpsi = nilaiBersih && globalMapel.some(m => m.nama_mapel === nilaiBersih);
+            const isManual = Boolean(nilaiBersih && !cocokOpsi);
+
+            const row = document.createElement('div');
+            row.className = 'guru-mapel-row flex items-start gap-1.5';
+            row.innerHTML = `
+                <div class="flex-1 space-y-1.5">
+                    <select onchange="toggleInputMapelGuruRow(this)" class="form-guru-mapel-select w-full border rounded-lg px-3 py-2 bg-white">
+                        ${buatHtmlOpsiMapelGuru(nilaiBersih)}
+                    </select>
+                    <input type="text" value="${isManual ? nilaiBersih : ''}" placeholder="Tulis nama mata pelajaran..." class="form-guru-mapel-custom ${isManual ? '' : 'hidden'} w-full border rounded-lg px-3 py-2 bg-white" ${isManual ? 'required' : ''} />
+                </div>
+                <button type="button" onclick="hapusBarisMapelGuruForm(this)" class="btn-hapus-baris-mapel-guru hidden bg-red-100 hover:bg-red-200 text-red-700 px-2.5 py-2 rounded-lg font-bold cursor-pointer shrink-0" title="Hapus Mapel">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.appendChild(row);
+            perbaruiTombolHapusBarisMapelGuru();
+        }
+
+        function hapusBarisMapelGuruForm(btnEl) {
+            const row = btnEl?.closest('.guru-mapel-row');
+            if (!row) return;
+            row.remove();
+            perbaruiTombolHapusBarisMapelGuru();
+        }
+
+        function toggleInputMapelGuruRow(selectEl) {
+            const row = selectEl?.closest('.guru-mapel-row');
+            const customInp = row?.querySelector('.form-guru-mapel-custom');
+            if (!customInp) return;
+            const manual = selectEl.value === '__MANUAL__';
+            customInp.classList.toggle('hidden', !manual);
+            customInp.required = manual;
+            if (!manual) customInp.value = '';
+        }
+
+        function renderDaftarMapelGuruForm(daftarMapel = []) {
+            const container = document.getElementById('container-mapel-guru-form');
+            if (!container) return;
+            container.innerHTML = '';
+            const items = Array.isArray(daftarMapel) && daftarMapel.length > 0 ? daftarMapel : [''];
+            items.forEach(m => tambahBarisMapelGuruForm(m));
+        }
+
+        function ambilNilaiMapelGuruDariForm() {
+            const container = document.getElementById('container-mapel-guru-form');
+            if (!container) return '';
+            const hasil = [];
+            const seen = new Set();
+            container.querySelectorAll('.guru-mapel-row').forEach(row => {
+                const selVal = row.querySelector('.form-guru-mapel-select')?.value || '';
+                const customVal = row.querySelector('.form-guru-mapel-custom')?.value.trim() || '';
+                const mapelVal = selVal === '__MANUAL__' ? customVal : selVal.trim();
+                const kunci = mapelVal.toLowerCase();
+                if (mapelVal && !seen.has(kunci)) {
+                    seen.add(kunci);
+                    hasil.push(mapelVal);
+                }
+            });
+            return hasil.join(', ');
+        }
+
+        function renderBadgeMapelGuru(rawMapel) {
+            const daftar = pecahDaftarMapelGuru(rawMapel);
+            if (daftar.length === 0) return '-';
+            if (daftar.length === 1) return daftar[0];
+            return `<div class="flex flex-wrap gap-1">${daftar.map(m => `<span class="inline-block bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-md text-[11px] font-semibold">${m}</span>`).join('')}</div>`;
+        }
+
         function renderTabelGuru() {
             sinkronTombolLihatPasswordGuru();
             const tbody = document.getElementById('tbody-guru');
@@ -5440,7 +5543,7 @@
                         <td class="p-2.5 border font-mono text-xs">${nipVal || '-'}</td>
                         <td class="p-2.5 border font-semibold">${g.nama_guru || '-'}</td>
                         <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
-                        <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
+                        <td class="p-2.5 border text-xs">${renderBadgeMapelGuru(g.mapel_diampu)}</td>
                         <td class="p-2.5 border font-mono text-xs font-bold text-emerald-900 bg-emerald-50/40">${userVal}</td>
                         <td class="p-2.5 border font-mono text-xs text-slate-700 bg-emerald-50/40">${passVal}</td>
                         <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
@@ -5471,9 +5574,7 @@
             document.getElementById('form-guru-nip').value = '';
             document.getElementById('form-guru-nama').value = '';
             document.getElementById('form-guru-jabatan').value = '';
-            document.getElementById('form-guru-mapel-select').value = '';
-            document.getElementById('form-guru-mapel-custom').value = '';
-            document.getElementById('form-guru-mapel-custom').classList.add('hidden');
+            renderDaftarMapelGuruForm(['']);
             document.getElementById('form-guru-username').value = '';
             document.getElementById('form-guru-password').value = buatPasswordGuruAcak(8);
             bukaModal('modal-tambah-guru');
@@ -5490,25 +5591,7 @@
             document.getElementById('form-guru-jabatan').value = g.jabatan || '';
             document.getElementById('form-guru-username').value = nipBersih || String(g.username || '').trim();
             document.getElementById('form-guru-password').value = String(g.password || '').trim() || buatPasswordGuruAcak(8);
-            const mapelSelect = document.getElementById('form-guru-mapel-select');
-            const mapelCustom = document.getElementById('form-guru-mapel-custom');
-            const cocok = Array.from(mapelSelect.options).some(opt => opt.value === (g.mapel_diampu || ''));
-            if (cocok && g.mapel_diampu) {
-                mapelSelect.value = g.mapel_diampu;
-                mapelCustom.classList.add('hidden');
-                mapelCustom.required = false;
-                mapelCustom.value = '';
-            } else if (g.mapel_diampu) {
-                mapelSelect.value = '__MANUAL__';
-                mapelCustom.classList.remove('hidden');
-                mapelCustom.required = true;
-                mapelCustom.value = g.mapel_diampu;
-            } else {
-                mapelSelect.value = '';
-                mapelCustom.classList.add('hidden');
-                mapelCustom.required = false;
-                mapelCustom.value = '';
-            }
+            renderDaftarMapelGuruForm(pecahDaftarMapelGuru(g.mapel_diampu));
             bukaModal('modal-tambah-guru');
         }
 
@@ -5516,17 +5599,16 @@
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
             const id = document.getElementById('form-guru-id').value;
-            const mapelSelect = document.getElementById('form-guru-mapel-select').value;
-            const mapelCustom = document.getElementById('form-guru-mapel-custom').value.trim();
             const nipVal = document.getElementById('form-guru-nip').value.trim();
             const passVal = document.getElementById('form-guru-password').value.trim() || buatPasswordGuruAcak(8);
+            const mapelGabungan = ambilNilaiMapelGuruDariForm();
             const payload = {
                 nip: nipVal,
                 username: nipVal,
                 password: passVal,
                 nama_guru: document.getElementById('form-guru-nama').value.trim(),
                 jabatan: document.getElementById('form-guru-jabatan').value.trim(),
-                mapel_diampu: mapelSelect === '__MANUAL__' ? mapelCustom : mapelSelect
+                mapel_diampu: mapelGabungan
             };
             let { error } = id
                 ? await db.from('guru').update(payload).eq('id', id)
@@ -5616,12 +5698,13 @@
                         const nipVal = String(g.nip || '').trim() || '-';
                         const userVal = String(g.username || g.nip || '').trim() || '-';
                         const passVal = String(g.password || '').trim() || '-';
+                        const mapelTeks = pecahDaftarMapelGuru(g.mapel_diampu).join(', ') || '-';
                         return [
                             String(idx + 1),
                             nipVal,
                             String(g.nama_guru || '-'),
                             String(g.jabatan || '-'),
-                            String(g.mapel_diampu || '-'),
+                            mapelTeks,
                             userVal,
                             passVal
                         ];
@@ -5640,7 +5723,7 @@
                 nip: '198501012010011001',
                 nama_guru: 'USTADZ AHMAD',
                 jabatan: 'Guru Mapel',
-                mapel_diampu: 'Matematika',
+                mapel_diampu: 'Matematika, Fiqih',
                 password: ''
             }]);
             const wb = XLSX.utils.book_new();
@@ -5654,13 +5737,14 @@
                 const payload = rows.map(r => {
                     const nipBersih = String(r.nip).trim();
                     const passExcel = String(r.password ?? '').trim();
+                    const mapelExcel = pecahDaftarMapelGuru(r.mapel_diampu).join(', ');
                     return {
                         nip: nipBersih,
                         username: nipBersih,
                         password: passExcel || buatPasswordGuruAcak(8),
                         nama_guru: String(r.nama_guru).trim(),
                         jabatan: String(r.jabatan || '').trim(),
-                        mapel_diampu: String(r.mapel_diampu || '').trim()
+                        mapel_diampu: mapelExcel
                     };
                 });
                 let { error } = await db.from('guru').insert(payload);
@@ -5697,6 +5781,15 @@
                 return;
             }
             const { data, error } = await db.from('admins').select('id, username, nama_lengkap').order('id', { ascending: true });
+            if (error) {
+                renderTabelAdmin();
+                return;
+            }
+            globalAdmins = data || [];
+            renderTabelAdmin();
+        }
+
+rom('admins').select('id, username, nama_lengkap').order('id', { ascending: true });
             if (error) {
                 renderTabelAdmin();
                 return;
