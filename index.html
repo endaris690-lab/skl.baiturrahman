@@ -3202,7 +3202,21 @@
                 simpanDetailGuruLokal(detailKomponenGuruSiswa);
             }
             if (Object.keys(pgDariSiswaDb).length > 0) {
-                jumlahPgPerMapel = { ...ambilJumlahPgMapelLokal(), ...pgDariSiswaDb, ...(globalProfil?.jumlah_pg_mapel || {}) };
+                const pgLokalSekarang = ambilJumlahPgMapelLokal();
+                const pgProfilSekarang = globalProfil?.jumlah_pg_mapel || {};
+                const pgGabungan = {};
+                Object.keys(pgDariSiswaDb).forEach(k => {
+                    if (Object.prototype.hasOwnProperty.call(pgLokalSekarang, k)) {
+                        pgGabungan[k] = pgDariSiswaDb[k];
+                    }
+                });
+                Object.entries(pgProfilSekarang).forEach(([k, v]) => {
+                    pgGabungan[k] = v;
+                });
+                Object.entries(pgLokalSekarang).forEach(([k, v]) => {
+                    pgGabungan[k] = v;
+                });
+                jumlahPgPerMapel = pgGabungan;
                 simpanJumlahPgMapelLokal(jumlahPgPerMapel);
             }
             updateOpsiFilterKelas();
@@ -4950,12 +4964,53 @@
                 jumlahTerupdate++;
             }
 
+            const kodePgHapus = String(cfg.kode_mapel || '').trim().toUpperCase();
+            const namaPgNormHapus = normalisasiKunciMapel(cfg.nama_mapel);
+            const aliasPgNormHapus = new Set([
+                normalisasiKunciMapel(kodePgHapus),
+                namaPgNormHapus,
+                ...((cfg.aliasHeader || []).map(a => normalisasiKunciMapel(a)))
+            ].filter(Boolean));
+
+            const bersihkanPgDariPeta = (petaObj) => {
+                if (!petaObj || typeof petaObj !== 'object') return {};
+                const hasil = {};
+                Object.entries(petaObj).forEach(([k, v]) => {
+                    const nk = normalisasiKunciMapel(k);
+                    if (String(k).trim().toUpperCase() === kodePgHapus || aliasPgNormHapus.has(nk)) {
+                        return;
+                    }
+                    hasil[k] = v;
+                });
+                return hasil;
+            };
+
+            jumlahPgPerMapel = bersihkanPgDariPeta(jumlahPgPerMapel);
+            simpanJumlahPgMapelLokal(jumlahPgPerMapel);
+            globalProfil = {
+                ...globalProfil,
+                jumlah_pg_mapel: bersihkanPgDariPeta(globalProfil?.jumlah_pg_mapel)
+            };
+            cfg.pgSoal = 0;
+
+            try {
+                const mapelDb = globalMapel.find(m => normalisasiKunciMapel(m.kode_mapel) === normalisasiKunciMapel(cfg.kode_mapel));
+                if (mapelDb && Object.prototype.hasOwnProperty.call(mapelDb, 'jumlah_pg')) {
+                    await db.from('mata_pelajaran').update({ jumlah_pg: null }).eq('id', mapelDb.id);
+                    mapelDb.jumlah_pg = null;
+                }
+                await db.from('profil_madrasah').upsert({
+                    id: 1,
+                    jumlah_pg_mapel: { ...globalProfil.jumlah_pg_mapel }
+                }, { onConflict: 'id' });
+            } catch (_) {}
+
             segarkanSemuaTampilanNilaiInstan();
             await loadDataSiswa();
             tampilkanStatusAtasTengah(
                 jumlahTerupdate > 0
-                    ? `Nilai ${cfg.nama_mapel} (${labelScope}) berhasil dihapus`
-                    : `Tidak ada nilai ${cfg.nama_mapel} pada ${labelScope}`,
+                    ? `Nilai & jumlah PG ${cfg.nama_mapel} (${labelScope}) berhasil dihapus`
+                    : `Jumlah PG ${cfg.nama_mapel} berhasil dihapus`,
                 { loading: false }
             );
         }
