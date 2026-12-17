@@ -3839,8 +3839,7 @@
                 const pgEfektif = ambilJumlahPgMapelAktif({
                     kode_mapel: kode,
                     nama_mapel: m.nama_mapel,
-                    jumlah_pg: m.jumlah_pg,
-                    pg_soal: cocokFormat ? cocokFormat.pgSoal : 40
+                    jumlah_pg: m.jumlah_pg
                 });
 
                 daftar.push({
@@ -3864,8 +3863,7 @@
                     kandidatNorm.forEach(n => seenNormNama.add(n));
                     const pgEfektif = ambilJumlahPgMapelAktif({
                         kode_mapel: f.kode,
-                        nama_mapel: f.nama,
-                        pg_soal: f.pgSoal
+                        nama_mapel: f.nama
                     });
                     daftar.push({
                         kode_mapel: f.kode,
@@ -3891,8 +3889,7 @@
                 if (!daftar.some(d => d.kode_mapel === kodeFallback)) {
                     const pgEfektif = ambilJumlahPgMapelAktif({
                         kode_mapel: kodeFallback,
-                        nama_mapel: String(sesi.mapel_diampu).trim(),
-                        pg_soal: 40
+                        nama_mapel: String(sesi.mapel_diampu).trim()
                     });
                     daftar.unshift({
                         kode_mapel: kodeFallback,
