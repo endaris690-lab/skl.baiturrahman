@@ -3996,6 +3996,10 @@
         }
 
         async function saatJumlahPgAcuanBerubah() {
+            if (!apakahRoleGuru()) {
+                renderTabInputNilaiGuru();
+                return;
+            }
             const cfg = ambilKonfigurasiMapelGuruAktif();
             const inpPg = document.getElementById('guru-input-jumlah-pg');
             if (!cfg || !inpPg) return;
@@ -4174,6 +4178,15 @@
             if (infoMapel) infoMapel.textContent = `${cfg.nama_mapel} (${cfg.kode_mapel})`;
             if (infoJenis) infoJenis.textContent = cfg.jenis === 'praktik' ? 'Nilai Praktik / Langsung (0 - 100)' : 'Ujian Madrasah & Semester (Gabungan)';
             if (inpPg) {
+                const isGuru = apakahRoleGuru();
+                inpPg.readOnly = !isGuru;
+                inpPg.disabled = !isGuru;
+                inpPg.title = isGuru ? 'Input jumlah soal PG' : 'Terkunci — otomatis terbaca dari input guru mapel';
+                inpPg.classList.toggle('bg-slate-100', !isGuru);
+                inpPg.classList.toggle('text-slate-600', !isGuru);
+                inpPg.classList.toggle('cursor-not-allowed', !isGuru);
+                inpPg.classList.toggle('bg-white', isGuru);
+                inpPg.classList.toggle('text-emerald-800', isGuru);
                 if (kosongkanJumlahPg) {
                     inpPg.value = '';
                 } else if (document.activeElement !== inpPg) {
