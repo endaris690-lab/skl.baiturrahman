@@ -4082,7 +4082,7 @@
                 const i = !isNaN(isianVal) ? isianVal : 0;
                 const salah = !isNaN(benarVal) ? Math.max(0, pgSoal - b) : '-';
                 const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                const nilaiUjian = adaKomponenUjian ? ((b / pembagiPg) * 100 + u + i) : NaN;
+                const nilaiUjian = adaKomponenUjian ? (b + u + i) : NaN;
 
                 const komponenGabungan = [];
                 if (adaSemester) komponenGabungan.push(rataSemester);
@@ -4347,7 +4347,7 @@
                     const u = !isNaN(uLama) ? uLama : 0;
                     const i = !isNaN(iLama) ? iLama : 0;
                     const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                    komponenGabungan.push(((b / pembagiPg) * 100 + u + i));
+                    komponenGabungan.push((b + u + i));
                 }
                 komponenGabungan.push(nilaiPraktik);
                 const nilaiAkhirMapel = Number(Math.max(0, komponenGabungan.reduce((a, b) => a + b, 0) / komponenGabungan.length).toFixed(2));
@@ -4586,7 +4586,7 @@
                     const u = !isNaN(uRaw) ? uRaw : 0;
                     const i = !isNaN(iRaw) ? iRaw : 0;
                     const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                    const nilaiUjian = ((b / pembagiPg) * 100 + u + i);
+                    const nilaiUjian = (b + u + i);
                     const komponenGabungan = [];
                     if (adaSemester) komponenGabungan.push(rataSemester);
                     komponenGabungan.push(nilaiUjian);
@@ -4665,7 +4665,7 @@
                 const u = !isNaN(uRaw) ? uRaw : 0;
                 const i = !isNaN(iRaw) ? iRaw : 0;
                 const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                komponenGabungan.push(((b / pembagiPg) * 100 + u + i));
+                komponenGabungan.push((b + u + i));
             }
             if (adaPraktik) komponenGabungan.push(nLangsung);
 
@@ -5064,7 +5064,7 @@
                         const u = !isNaN(uRaw) ? uRaw : 0;
                         const i = !isNaN(iRaw) ? iRaw : 0;
                         const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                        komponenGabungan.push(((b / pembagiPg) * 100 + u + i));
+                        komponenGabungan.push((b + u + i));
                     }
                     if (adaPraktik) komponenGabungan.push(pRaw);
 
