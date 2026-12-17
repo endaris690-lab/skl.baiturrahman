@@ -5727,6 +5727,8 @@
                 return;
             }
 
+            tampilkanStatusAtasTengah('Sedang mereset password...', { loading: true, durasi: 0 });
+
             let berhasil = 0;
             for (const g of targetGuru) {
                 const passBaru = buatPasswordGuruAcak(6);
@@ -5811,6 +5813,7 @@
         function uploadExcelGuru(e) {
             if (!pastikanSupabaseSiap()) return;
             bacaFileExcel(e.target.files[0], async (rows) => {
+                tampilkanStatusAtasTengah('Sedang upload data guru...', { loading: true, durasi: 0 });
                 const payload = rows.map(r => {
                     const nipBersih = String(r.nip).trim();
                     const passExcel = String(r.password ?? '').trim();
@@ -5832,7 +5835,10 @@
                 if (!error) {
                     await loadDataGuru();
                     tampilkanStatusAtasTengah('Berhasil menyimpan data guru Excel', { loading: false });
-                } else alert(error.message);
+                } else {
+                    tampilkanBannerSegarkanDiLayar(false);
+                    alert(error.message);
+                }
                 e.target.value = '';
             });
         }
