@@ -3492,7 +3492,7 @@
                 <th class="p-2 border text-left">Kelas</th>
                 ${globalMapel.map(m => {
                     const pgM = ambilJumlahPgMapelAktif(m);
-                    return `<th class="p-2 border text-center" title="${m.nama_mapel} (Pembagi PG: ${pgM})">
+                    return `<th class="p-2 border text-center" title="${m.nama_mapel} (${pgM > 0 ? 'Pembagi PG: ' + pgM : 'PG belum diisi guru'})">
                         <div>${m.kode_mapel}</div>
                     </th>`;
                 }).join('')}
@@ -3777,7 +3777,7 @@
         }
 
         function ambilJumlahPgMapelAktif(cfgOrMapel) {
-            if (!cfgOrMapel) return 40;
+            if (!cfgOrMapel) return 0;
             const kode = String(cfgOrMapel.kode_mapel || cfgOrMapel.kode || '').trim().toUpperCase();
             const nama = String(cfgOrMapel.nama_mapel || cfgOrMapel.nama || '').trim();
             const normKode = normalisasiKunciMapel(kode);
@@ -3808,14 +3808,8 @@
             const dariMapel = parseInt(cfgOrMapel.jumlah_pg ?? cfgOrMapel.pg_soal ?? cfgOrMapel.jml_pg, 10);
             if (!isNaN(dariMapel) && dariMapel > 0) return dariMapel;
 
-            const cocokFormat = FORMAT_MAPEL_UM_MURNI.find(f =>
-                normalisasiKunciMapel(f.nama) === normNama ||
-                normalisasiKunciMapel(f.kode) === normKode ||
-                (Array.isArray(f.aliasHeader) && f.aliasHeader.some(a => normalisasiKunciMapel(a) === normNama))
-            );
-            if (cocokFormat && Number(cocokFormat.pgSoal) > 0) return Number(cocokFormat.pgSoal);
-
-            return 40;
+            // Tidak menggunakan fallback hardcoded (40/30) — jika belum diisi guru, kembalikan 0
+            return 0;
         }
 
         function ambilDaftarMapelGuruTersedia() {
@@ -4187,13 +4181,17 @@
                 inpPg.classList.toggle('cursor-not-allowed', !isGuru);
                 inpPg.classList.toggle('bg-white', isGuru);
                 inpPg.classList.toggle('text-emerald-800', isGuru);
-                if (kosongkanJumlahPg) {
+                if (kosongkanJumlahPg || pgAktif <= 0) {
                     inpPg.value = '';
                 } else if (document.activeElement !== inpPg) {
                     inpPg.value = pgAktif;
                 }
             }
-            if (infoAcuan) infoAcuan.textContent = `Soal PG: ${pgAktif} | Salah = ${pgAktif} - Benar`;
+            if (infoAcuan) {
+                infoAcuan.textContent = pgAktif > 0
+                    ? `Soal PG: ${pgAktif} | Salah = ${pgAktif} - Benar`
+                    : 'Belum diisi guru mapel';
+            }
             if (inpPraktikMapel && kosongkanJumlahPg && document.activeElement !== inpPraktikMapel) {
                 inpPraktikMapel.value = '';
             }
