@@ -4964,6 +4964,7 @@
                 jumlahTerupdate++;
             }
 
+            // Kumpulkan seluruh varian kode, nama, dan alias mapel agar semua entri PG terhapus bersih
             const kodePgHapus = String(cfg.kode_mapel || '').trim().toUpperCase();
             const namaPgNormHapus = normalisasiKunciMapel(cfg.nama_mapel);
             const aliasPgNormHapus = new Set([
@@ -4977,7 +4978,10 @@
                 const hasil = {};
                 Object.entries(petaObj).forEach(([k, v]) => {
                     const nk = normalisasiKunciMapel(k);
-                    if (String(k).trim().toUpperCase() === kodePgHapus || aliasPgNormHapus.has(nk)) {
+                    if (
+                        String(k).trim().toUpperCase() === kodePgHapus ||
+                        (nk && aliasPgNormHapus.has(nk))
+                    ) {
                         return;
                     }
                     hasil[k] = v;
@@ -4994,8 +4998,22 @@
             cfg.pgSoal = 0;
 
             try {
-                const mapelDb = globalMapel.find(m => normalisasiKunciMapel(m.kode_mapel) === normalisasiKunciMapel(cfg.kode_mapel));
-                if (mapelDb && Object.prototype.hasOwnProperty.call(mapelDb, 'jumlah_pg')) {
+                (globalMapel || []).forEach(m => {
+                    const nkM = normalisasiKunciMapel(m.kode_mapel);
+                    const nnM = normalisasiKunciMapel(m.nama_mapel);
+                    if (
+                        String(m.kode_mapel || '').trim().toUpperCase() === kodePgHapus ||
+                        (nkM && aliasPgNormHapus.has(nkM)) ||
+                        (nnM && aliasPgNormHapus.has(nnM))
+                    ) {
+                        m.jumlah_pg = null;
+                    }
+                });
+                const mapelDb = globalMapel.find(m =>
+                    normalisasiKunciMapel(m.kode_mapel) === normalisasiKunciMapel(cfg.kode_mapel) ||
+                    (namaPgNormHapus && normalisasiKunciMapel(m.nama_mapel) === namaPgNormHapus)
+                );
+                if (mapelDb) {
                     await db.from('mata_pelajaran').update({ jumlah_pg: null }).eq('id', mapelDb.id);
                     mapelDb.jumlah_pg = null;
                 }
@@ -5007,6 +5025,7 @@
 
             segarkanSemuaTampilanNilaiInstan();
             await loadDataSiswa();
+            renderTabInputNilaiGuru(true);
             tampilkanStatusAtasTengah(
                 jumlahTerupdate > 0
                     ? `Nilai & jumlah PG ${cfg.nama_mapel} (${labelScope}) berhasil dihapus`
