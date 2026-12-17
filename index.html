@@ -2517,6 +2517,7 @@
             }
             if (data.jumlah_pg_mapel && typeof data.jumlah_pg_mapel === 'object') {
                 jumlahPgPerMapel = { ...ambilJumlahPgMapelLokal(), ...data.jumlah_pg_mapel };
+                data.jumlah_pg_mapel = { ...jumlahPgPerMapel };
                 simpanJumlahPgMapelLokal(jumlahPgPerMapel);
             }
             terapkanProfilKeTampilan(data);
@@ -3204,19 +3205,16 @@
             if (Object.keys(pgDariSiswaDb).length > 0) {
                 const pgLokalSekarang = ambilJumlahPgMapelLokal();
                 const pgProfilSekarang = globalProfil?.jumlah_pg_mapel || {};
-                const pgGabungan = {};
-                Object.keys(pgDariSiswaDb).forEach(k => {
-                    if (Object.prototype.hasOwnProperty.call(pgLokalSekarang, k)) {
-                        pgGabungan[k] = pgDariSiswaDb[k];
-                    }
-                });
-                Object.entries(pgProfilSekarang).forEach(([k, v]) => {
-                    pgGabungan[k] = v;
-                });
-                Object.entries(pgLokalSekarang).forEach(([k, v]) => {
-                    pgGabungan[k] = v;
-                });
+                const pgGabungan = {
+                    ...pgDariSiswaDb,
+                    ...pgProfilSekarang,
+                    ...pgLokalSekarang
+                };
                 jumlahPgPerMapel = pgGabungan;
+                globalProfil = {
+                    ...(globalProfil || {}),
+                    jumlah_pg_mapel: { ...pgGabungan }
+                };
                 simpanJumlahPgMapelLokal(jumlahPgPerMapel);
             }
             updateOpsiFilterKelas();
@@ -4021,6 +4019,13 @@
 
             jumlahPgPerMapel[cfg.kode_mapel] = pgBaru;
             simpanJumlahPgMapelLokal(jumlahPgPerMapel);
+            globalProfil = {
+                ...(globalProfil || {}),
+                jumlah_pg_mapel: {
+                    ...((globalProfil && globalProfil.jumlah_pg_mapel) || {}),
+                    [cfg.kode_mapel]: pgBaru
+                }
+            };
             cfg.pgSoal = pgBaru;
 
             if (supabaseSiap && db) {
