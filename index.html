@@ -4013,6 +4013,7 @@
                     <th class="p-2 border text-center">Salah</th>
                     <th class="p-2 border text-center">Uraian</th>
                     <th class="p-2 border text-center">Essay</th>
+                    <th class="p-2 border text-center">Praktik</th>
                     <th class="p-2 border text-center">JLH</th>
                     <th class="p-2 border text-center bg-emerald-100/70">Rata-Rata</th>
                     <th class="p-2 border text-center">Predikat</th>
@@ -4080,6 +4081,8 @@
                 const salah = detail?.salah ?? '-';
                 const uraian = detail?.uraian ?? '-';
                 const isian = detail?.isian ?? '-';
+                const praktikRaw = detail && String(detail.nilai_langsung ?? '').trim() !== '' ? bersihkanNilaiAngka(detail.nilai_langsung) : NaN;
+                const praktikCell = !isNaN(praktikRaw) ? `<td class="p-2 border text-center ${kelasWarnaNilaiKKM(praktikRaw, KKM_BATAS)}">${praktikRaw}</td>` : `<td class="p-2 border text-center text-slate-400">-</td>`;
                 const jlh = detail?.jlh ?? '-';
 
                 return `<tr>
@@ -4092,6 +4095,7 @@
                     <td class="p-2 border text-center text-slate-500">${salah}</td>
                     <td class="p-2 border text-center">${uraian}</td>
                     <td class="p-2 border text-center">${isian}</td>
+                    ${praktikCell}
                     <td class="p-2 border text-center font-bold">${jlh}</td>
                     <td class="p-2 border text-center bg-emerald-50/50 ${kelasNilai}">${!isNaN(nilaiFinal) ? nilaiFinal.toFixed(2) : '-'}</td>
                     <td class="p-2 border text-center ${kelasNilai}">${pred}</td>
@@ -4446,6 +4450,7 @@
                     SALAH: detail?.salah ?? '',
                     URAIAN: detail?.uraian ?? '',
                     ESSAY: detail?.isian ?? '',
+                    NILAI_PRAKTIK: detail?.nilai_langsung ?? '',
                     JLH: detail?.jlh ?? ''
                 };
             });
