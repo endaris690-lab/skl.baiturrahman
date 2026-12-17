@@ -1610,9 +1610,11 @@
             if (tabId === 'tab-siswa') renderTabelSiswa();
             if (tabId === 'tab-nilai') renderTabelInputNilai();
             if (tabId === 'tab-input-guru') {
-                renderTabInputNilaiGuru();
+                renderTabInputNilaiGuru(false);
                 if (supabaseSiap && db) {
-                    Promise.allSettled([loadProfilMadrasah(), loadDataMapel(), loadDataSiswa()]).then(() => renderTabInputNilaiGuru());
+                    Promise.allSettled([loadProfilMadrasah(), loadDataMapel(), loadDataSiswa()]).then(() => {
+                        renderTabInputNilaiGuru(false);
+                    });
                 }
             }
             if (tabId === 'tab-guru') renderTabelGuru();
@@ -2952,6 +2954,7 @@
             renderTabelMapel();
             renderTabelGuru();
             renderTabelAdmin();
+            aktifkanRealtimeSiswa();
         }
 
         function renderTabelMapel() {
@@ -4162,10 +4165,18 @@
             }
         }
 
-        function saatMapelGuruBerubah() {
+        async function saatMapelGuruBerubah() {
             const select = document.getElementById('select-mapel-guru');
             if (select) mapelGuruAktifKode = select.value;
             renderTabInputNilaiGuru(false);
+            if (supabaseSiap && db) {
+                await Promise.allSettled([
+                    loadProfilMadrasah(),
+                    loadDataMapel(),
+                    loadDataSiswa()
+                ]);
+                renderTabInputNilaiGuru(false);
+            }
         }
 
         async function saatJumlahPgAcuanBerubah() {
