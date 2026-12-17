@@ -3211,7 +3211,7 @@
                 simpanDetailGuruLokal(detailKomponenGuruSiswa);
             }
             if (Object.keys(pgDariSiswaDb).length > 0) {
-                const gabunganPg = { ...ambilJumlahPgMapelLokal(), ...pgDariSiswaDb, ...(globalProfil?.jumlah_pg_mapel || {}) };
+                const gabunganPg = { ...pgDariSiswaDb, ...(globalProfil?.jumlah_pg_mapel || {}), ...ambilJumlahPgMapelLokal() };
                 const bersihPg = {};
                 Object.entries(gabunganPg).forEach(([k, v]) => {
                     const n = parseInt(v, 10);
@@ -4790,10 +4790,15 @@
                         if (mapelDb) {
                             await db.from('mata_pelajaran').update({ jumlah_pg: null }).eq('id', mapelDb.id);
                         }
-                        await db.from('profil_madrasah').upsert({
+                        const { error: errProfPg } = await db.from('profil_madrasah').upsert({
                             id: 1,
                             jumlah_pg_mapel: { ...jumlahPgPerMapel }
                         }, { onConflict: 'id' });
+                        if (errProfPg) {
+                            await db.from('profil_madrasah').update({
+                                jumlah_pg_mapel: { ...jumlahPgPerMapel }
+                            }).eq('id', 1);
+                        }
                     } catch (_) {}
                 }
             }
