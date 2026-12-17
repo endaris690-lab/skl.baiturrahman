@@ -5509,19 +5509,19 @@
             renderTabelGuru();
         }
 
-        function buatPasswordGuruAcak(panjang = 8) {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-            let hasil = '';
-            for (let i = 0; i < panjang; i++) {
-                hasil += chars.charAt(Math.floor(Math.random() * chars.length));
+        function buatPasswordGuruAcak(panjang = 6) {
+            const jmlAngka = Math.max(1, parseInt(panjang, 10) || 6);
+            let angkaEnam = '';
+            for (let i = 0; i < jmlAngka; i++) {
+                angkaEnam += String(Math.floor(Math.random() * 10));
             }
-            return hasil;
+            return `GRU-${angkaEnam}`;
         }
 
         function buatPasswordGuruOtomatis() {
             const inpPass = document.getElementById('form-guru-password');
             if (!inpPass) return;
-            inpPass.value = buatPasswordGuruAcak(8);
+            inpPass.value = buatPasswordGuruAcak(6);
             inpPass.focus();
             tampilkanStatusAtasTengah('Password guru dibuat otomatis oleh sistem', { loading: false, durasi: 1800 });
         }
@@ -5582,7 +5582,7 @@
             document.getElementById('form-guru-jabatan').value = '';
             setMapelTerpilihFormGuru('');
             document.getElementById('form-guru-username').value = '';
-            document.getElementById('form-guru-password').value = buatPasswordGuruAcak(8);
+            document.getElementById('form-guru-password').value = buatPasswordGuruAcak(6);
             bukaModal('modal-tambah-guru');
         }
 
@@ -5596,7 +5596,7 @@
             document.getElementById('form-guru-nama').value = g.nama_guru || '';
             document.getElementById('form-guru-jabatan').value = g.jabatan || '';
             document.getElementById('form-guru-username').value = nipBersih || String(g.username || '').trim();
-            document.getElementById('form-guru-password').value = String(g.password || '').trim() || buatPasswordGuruAcak(8);
+            document.getElementById('form-guru-password').value = String(g.password || '').trim() || buatPasswordGuruAcak(6);
             setMapelTerpilihFormGuru(g.mapel_diampu || '');
             bukaModal('modal-tambah-guru');
         }
@@ -5611,7 +5611,7 @@
                 return;
             }
             const nipVal = document.getElementById('form-guru-nip').value.trim();
-            const passVal = document.getElementById('form-guru-password').value.trim() || buatPasswordGuruAcak(8);
+            const passVal = document.getElementById('form-guru-password').value.trim() || buatPasswordGuruAcak(6);
             const payload = {
                 nip: nipVal,
                 username: nipVal,
@@ -5661,7 +5661,7 @@
 
             let berhasil = 0;
             for (const g of targetGuru) {
-                const passBaru = buatPasswordGuruAcak(8);
+                const passBaru = buatPasswordGuruAcak(6);
                 const nipBersih = String(g.nip || '').trim();
                 const updatePayload = { password: passBaru };
                 if (nipBersih) updatePayload.username = nipBersih;
@@ -5749,7 +5749,7 @@
                     return {
                         nip: nipBersih,
                         username: nipBersih,
-                        password: passExcel || buatPasswordGuruAcak(8),
+                        password: passExcel || buatPasswordGuruAcak(6),
                         nama_guru: String(r.nama_guru).trim(),
                         jabatan: String(r.jabatan || '').trim(),
                         mapel_diampu: String(r.mapel_diampu || '').trim()
