@@ -874,13 +874,13 @@
                                 <thead>
                                     <tr class="bg-emerald-50">
                                         <th class="p-2.5 border w-10 text-center"><input type="checkbox" onclick="document.querySelectorAll('.chk-guru').forEach(c => c.checked = this.checked)" /></th>
-                                        <th class="p-2.5 border text-left">NIP</th>
-                                        <th class="p-2.5 border text-left">Nama Guru</th>
-                                        <th class="p-2.5 border text-left">Jabatan</th>
-                                        <th class="p-2.5 border text-left">Mapel Diampu</th>
-                                        <th class="p-2.5 border text-left bg-emerald-100/70 text-emerald-950">Username (NIP)</th>
-                                        <th class="p-2.5 border text-left bg-emerald-100/70 text-emerald-950">Password</th>
-                                        <th class="p-2.5 border text-center">Aksi</th>
+                                        <th class="p-2.5 border text-left whitespace-nowrap">NIP</th>
+                                        <th class="p-2.5 border text-left whitespace-nowrap">Nama Guru</th>
+                                        <th class="p-2.5 border text-left whitespace-nowrap">Jabatan</th>
+                                        <th class="p-2.5 border text-left whitespace-nowrap">Mapel Diampu</th>
+                                        <th class="p-2.5 border text-left bg-emerald-100/70 text-emerald-950 whitespace-nowrap">Username (NIP)</th>
+                                        <th class="p-2.5 border text-left bg-emerald-100/70 text-emerald-950 whitespace-nowrap">Password</th>
+                                        <th class="p-2.5 border text-center whitespace-nowrap">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-guru"></tbody>
@@ -5216,13 +5216,13 @@
                         ? (tampilkanPasswordGuru ? passAsli : '•'.repeat(Math.min(Math.max(passAsli.length, 6), 10)))
                         : '<span class="text-amber-700 italic">Belum diatur</span>';
                     return `<tr>
-                        <td class="p-2.5 border text-center"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
-                        <td class="p-2.5 border font-mono text-xs">${nipBersih || '-'}</td>
-                        <td class="p-2.5 border font-semibold">${g.nama_guru || '-'}</td>
-                        <td class="p-2.5 border text-xs">${g.jabatan || '-'}</td>
-                        <td class="p-2.5 border text-xs">${g.mapel_diampu || '-'}</td>
-                        <td class="p-2.5 border font-mono text-xs font-bold text-emerald-900 bg-emerald-50/40">${usernameTampil}</td>
-                        <td class="p-2.5 border font-mono text-xs bg-emerald-50/40">${passTampil}</td>
+                        <td class="p-2.5 border text-center whitespace-nowrap"><input type="checkbox" value="${g.id}" class="chk-guru w-4 h-4 cursor-pointer"></td>
+                        <td class="p-2.5 border font-mono text-xs whitespace-nowrap">${nipBersih || '-'}</td>
+                        <td class="p-2.5 border font-semibold whitespace-nowrap">${g.nama_guru || '-'}</td>
+                        <td class="p-2.5 border text-xs whitespace-nowrap">${g.jabatan || '-'}</td>
+                        <td class="p-2.5 border text-xs whitespace-nowrap">${g.mapel_diampu || '-'}</td>
+                        <td class="p-2.5 border font-mono text-xs font-bold text-emerald-900 bg-emerald-50/40 whitespace-nowrap">${usernameTampil}</td>
+                        <td class="p-2.5 border font-mono text-xs bg-emerald-50/40 whitespace-nowrap">${passTampil}</td>
                         <td class="p-2.5 border text-center space-x-2 whitespace-nowrap">
                             <button type="button" onclick="bukaModalEditGuru('${g.id}')" class="text-emerald-600 cursor-pointer" title="Edit Guru"><i class="fas fa-pen-to-square"></i></button>
                             <button type="button" onclick="resetPasswordSatuGuru('${g.id}')" class="text-amber-600 hover:text-amber-800 cursor-pointer" title="Reset Password Guru"><i class="fas fa-key"></i></button>
