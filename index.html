@@ -3992,9 +3992,7 @@
         function saatMapelGuruBerubah() {
             const select = document.getElementById('select-mapel-guru');
             if (select) mapelGuruAktifKode = select.value;
-            const inpPg = document.getElementById('guru-input-jumlah-pg');
-            if (inpPg) inpPg.value = '';
-            renderTabInputNilaiGuru(true);
+            renderTabInputNilaiGuru(false);
         }
 
         async function saatJumlahPgAcuanBerubah() {
@@ -4178,7 +4176,7 @@
             if (inpPg) {
                 if (kosongkanJumlahPg) {
                     inpPg.value = '';
-                } else if (document.activeElement !== inpPg && String(inpPg.value ?? '').trim() !== '') {
+                } else if (document.activeElement !== inpPg) {
                     inpPg.value = pgAktif;
                 }
             }
