@@ -4076,46 +4076,28 @@
                 ? nilaiSemesterList.reduce((acc, cur) => acc + cur, 0) / nilaiSemesterList.length
                 : NaN;
 
-            if (detail && detail.mode === 'praktik') {
-                const nLangsung = bersihkanNilaiAngka(detail.nilai_langsung);
-                const komponenGabungan = [];
-                if (adaSemester) komponenGabungan.push(rataSemester);
-                if (!isNaN(nLangsung)) komponenGabungan.push(nLangsung);
-
-                if (komponenGabungan.length > 0) {
-                    const rataAkhir = komponenGabungan.reduce((a, b) => a + b, 0) / komponenGabungan.length;
-                    return {
-                        adaNilai: true,
-                        benar: '-',
-                        salah: '-',
-                        uraian: '-',
-                        isian: '-',
-                        jlh: !isNaN(nLangsung) ? nLangsung : Number(rataSemester.toFixed(2)),
-                        nilaiAkhir: Number(rataAkhir.toFixed(2)),
-                        semesterList: nilaiSemesterList
-                    };
-                }
-            }
-
             const benarVal = bersihkanNilaiAngka(detail?.benar);
             const uraianVal = bersihkanNilaiAngka(detail?.uraian);
             const isianVal = bersihkanNilaiAngka(detail?.isian);
             const adaKomponenUjian = !isNaN(benarVal) || !isNaN(uraianVal) || !isNaN(isianVal);
+            const nLangsung = bersihkanNilaiAngka(detail?.nilai_langsung ?? detail?.nilai_praktik);
+            const adaPraktik = !isNaN(nLangsung);
 
-            if (adaKomponenUjian) {
+            if (adaKomponenUjian || adaPraktik) {
                 const b = !isNaN(benarVal) ? benarVal : 0;
                 const u = !isNaN(uraianVal) ? uraianVal : 0;
                 const i = !isNaN(isianVal) ? isianVal : 0;
-                const salah = Math.max(0, pgSoal - b);
-                const jlh = b + u + i;
+                const salah = !isNaN(benarVal) ? Math.max(0, pgSoal - b) : '-';
                 const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                const nilaiUjian = ((b / pembagiPg) * 100 + u + i);
+                const nilaiUjian = adaKomponenUjian ? ((b / pembagiPg) * 100 + u + i) : NaN;
 
                 const komponenGabungan = [];
                 if (adaSemester) komponenGabungan.push(rataSemester);
-                komponenGabungan.push(nilaiUjian);
+                if (adaKomponenUjian) komponenGabungan.push(nilaiUjian);
+                if (adaPraktik) komponenGabungan.push(nLangsung);
 
                 const nilaiAkhir = komponenGabungan.reduce((a, bVal) => a + bVal, 0) / komponenGabungan.length;
+                const jlh = adaKomponenUjian ? (b + u + i) : (adaPraktik ? nLangsung : Number(rataSemester.toFixed(2)));
                 return {
                     adaNilai: true,
                     benar: !isNaN(benarVal) ? b : '-',
@@ -4258,8 +4240,8 @@
                 const fallbackNilai = ambilNilaiMapelFleksibel(s.nilai_mapel || {}, cfg);
                 const calc = hitungNilaiAkhirDariKomponenGuru(cfg, detail, fallbackNilai);
 
-                const praktikRaw = detail?.mode === 'praktik'
-                    ? bersihkanNilaiAngka(detail?.nilai_langsung)
+                const praktikRaw = !isNaN(bersihkanNilaiAngka(detail?.nilai_langsung ?? detail?.nilai_praktik))
+                    ? bersihkanNilaiAngka(detail?.nilai_langsung ?? detail?.nilai_praktik)
                     : (cfg.jenis === 'praktik' ? bersihkanNilaiAngka(fallbackNilai) : NaN);
                 const adaPraktik = !isNaN(praktikRaw);
                 if (adaPraktik) {
@@ -4360,14 +4342,26 @@
                 const validSem = semArr.map(v => bersihkanNilaiAngka(v)).filter(n => !isNaN(n));
                 const rataSem = validSem.length > 0 ? validSem.reduce((a, b) => a + b, 0) / validSem.length : NaN;
 
+                const bLama = bersihkanNilaiAngka(detailLama?.benar);
+                const uLama = bersihkanNilaiAngka(detailLama?.uraian);
+                const iLama = bersihkanNilaiAngka(detailLama?.isian);
+                const adaUjianLama = !isNaN(bLama) || !isNaN(uLama) || !isNaN(iLama);
+
                 const komponenGabungan = [];
                 if (!isNaN(rataSem)) komponenGabungan.push(rataSem);
+                if (adaUjianLama) {
+                    const b = !isNaN(bLama) ? bLama : 0;
+                    const u = !isNaN(uLama) ? uLama : 0;
+                    const i = !isNaN(iLama) ? iLama : 0;
+                    const pembagiPg = pgSoal > 0 ? pgSoal : 40;
+                    komponenGabungan.push(((b / pembagiPg) * 100 + u + i));
+                }
                 komponenGabungan.push(nilaiPraktik);
-                const nilaiAkhirMapel = Number((komponenGabungan.reduce((a, b) => a + b, 0) / komponenGabungan.length).toFixed(2));
+                const nilaiAkhirMapel = Number(Math.max(0, komponenGabungan.reduce((a, b) => a + b, 0) / komponenGabungan.length).toFixed(2));
 
                 const detailBaru = {
                     ...(detailLama || {}),
-                    mode: 'praktik',
+                    mode: adaUjianLama ? 'ujian' : 'praktik',
                     jumlah_pg: pgSoal,
                     semester: semArr,
                     nilai_langsung: nilaiPraktik
@@ -4493,19 +4487,15 @@
                     if (!isNaN(nSem)) el.value = nSem;
                 });
 
-                if (detail.mode === 'praktik') {
-                    setModeInputGuruManual('praktik');
-                    const nLang = bersihkanNilaiAngka(detail.nilai_langsung);
-                    if (inpLangsung && !isNaN(nLang)) inpLangsung.value = nLang;
-                } else {
-                    setModeInputGuruManual('ujian');
-                    const nBen = bersihkanNilaiAngka(detail.benar);
-                    const nUra = bersihkanNilaiAngka(detail.uraian);
-                    const nIsi = bersihkanNilaiAngka(detail.isian);
-                    if (inpBenar && !isNaN(nBen)) inpBenar.value = nBen;
-                    if (inpUraian && !isNaN(nUra)) inpUraian.value = nUra;
-                    if (inpIsian && !isNaN(nIsi)) inpIsian.value = nIsi;
-                }
+                const nBen = bersihkanNilaiAngka(detail.benar);
+                const nUra = bersihkanNilaiAngka(detail.uraian);
+                const nIsi = bersihkanNilaiAngka(detail.isian);
+                const nLang = bersihkanNilaiAngka(detail.nilai_langsung ?? detail.nilai_praktik);
+                if (inpBenar && !isNaN(nBen)) inpBenar.value = nBen;
+                if (inpUraian && !isNaN(nUra)) inpUraian.value = nUra;
+                if (inpIsian && !isNaN(nIsi)) inpIsian.value = nIsi;
+                if (inpLangsung && !isNaN(nLang)) inpLangsung.value = nLang;
+                setModeInputGuruManual(detail.mode === 'praktik' ? 'praktik' : 'ujian');
             } else {
                 setModeInputGuruManual(cfg.jenis === 'praktik' ? 'praktik' : 'ujian');
                 if (cfg.jenis === 'praktik' && inpLangsung && !isNaN(fallbackNilai)) {
@@ -4663,61 +4653,40 @@
             const validSem = semesterArr.filter(v => v !== null);
             const rataSem = validSem.length > 0 ? validSem.reduce((a, b) => a + b, 0) / validSem.length : NaN;
 
-            let detailBaru = null;
-            let nilaiAkhirMapel = NaN;
+            const bRaw = bersihkanNilaiAngka(document.getElementById('guru-inp-benar')?.value);
+            const uRaw = bersihkanNilaiAngka(document.getElementById('guru-inp-uraian')?.value);
+            const iRaw = bersihkanNilaiAngka(document.getElementById('guru-inp-isian')?.value);
+            const nLangsung = bersihkanNilaiAngka(document.getElementById('guru-inp-nilai-langsung')?.value);
+            const adaKomp = !isNaN(bRaw) || !isNaN(uRaw) || !isNaN(iRaw);
+            const adaPraktik = !isNaN(nLangsung);
 
-            if (isPraktik) {
-                const nLangsung = bersihkanNilaiAngka(document.getElementById('guru-inp-nilai-langsung')?.value);
-                const komponenGabungan = [];
-                if (!isNaN(rataSem)) komponenGabungan.push(rataSem);
-                if (!isNaN(nLangsung)) komponenGabungan.push(nLangsung);
-
-                if (komponenGabungan.length === 0) {
-                    alert('Isi nilai praktik atau minimal satu nilai semester terlebih dahulu.');
-                    return;
-                }
-                nilaiAkhirMapel = Number((komponenGabungan.reduce((a, b) => a + b, 0) / komponenGabungan.length).toFixed(2));
-                detailBaru = {
-                    mode: 'praktik',
-                    jumlah_pg: pgSoal,
-                    semester: semesterArr,
-                    nilai_langsung: !isNaN(nLangsung) ? nLangsung : null
-                };
-            } else {
-                const bRaw = bersihkanNilaiAngka(document.getElementById('guru-inp-benar')?.value);
-                const uRaw = bersihkanNilaiAngka(document.getElementById('guru-inp-uraian')?.value);
-                const iRaw = bersihkanNilaiAngka(document.getElementById('guru-inp-isian')?.value);
-                const adaKomp = !isNaN(bRaw) || !isNaN(uRaw) || !isNaN(iRaw);
-
-                if (!adaKomp && isNaN(rataSem)) {
-                    alert('Isi komponen nilai ujian (Benar/Uraian/Essay) atau nilai semester terlebih dahulu.');
-                    return;
-                }
-
-                if (adaKomp) {
-                    const b = !isNaN(bRaw) ? bRaw : 0;
-                    const u = !isNaN(uRaw) ? uRaw : 0;
-                    const i = !isNaN(iRaw) ? iRaw : 0;
-                    const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                    const nilaiUjian = ((b / pembagiPg) * 100 + u + i);
-                    const komponenGabungan = [];
-                    if (!isNaN(rataSem)) komponenGabungan.push(rataSem);
-                    komponenGabungan.push(nilaiUjian);
-                    nilaiAkhirMapel = Number(Math.max(0, komponenGabungan.reduce((a, bVal) => a + bVal, 0) / komponenGabungan.length).toFixed(2));
-                } else {
-                    nilaiAkhirMapel = Number(rataSem.toFixed(2));
-                }
-
-                detailBaru = {
-                    mode: 'ujian',
-                    jumlah_pg: pgSoal,
-                    semester: semesterArr,
-                    benar: !isNaN(bRaw) ? bRaw : null,
-                    salah: !isNaN(bRaw) ? Math.max(0, pgSoal - bRaw) : null,
-                    uraian: !isNaN(uRaw) ? uRaw : null,
-                    isian: !isNaN(iRaw) ? iRaw : null
-                };
+            if (!adaKomp && !adaPraktik && isNaN(rataSem)) {
+                alert('Isi nilai praktik, komponen nilai ujian (Benar/Uraian/Essay), atau nilai semester terlebih dahulu.');
+                return;
             }
+
+            const komponenGabungan = [];
+            if (!isNaN(rataSem)) komponenGabungan.push(rataSem);
+            if (adaKomp) {
+                const b = !isNaN(bRaw) ? bRaw : 0;
+                const u = !isNaN(uRaw) ? uRaw : 0;
+                const i = !isNaN(iRaw) ? iRaw : 0;
+                const pembagiPg = pgSoal > 0 ? pgSoal : 40;
+                komponenGabungan.push(((b / pembagiPg) * 100 + u + i));
+            }
+            if (adaPraktik) komponenGabungan.push(nLangsung);
+
+            const nilaiAkhirMapel = Number(Math.max(0, komponenGabungan.reduce((a, bVal) => a + bVal, 0) / komponenGabungan.length).toFixed(2));
+            const detailBaru = {
+                mode: isPraktik ? 'praktik' : 'ujian',
+                jumlah_pg: pgSoal,
+                semester: semesterArr,
+                benar: !isNaN(bRaw) ? bRaw : null,
+                salah: !isNaN(bRaw) ? Math.max(0, pgSoal - bRaw) : null,
+                uraian: !isNaN(uRaw) ? uRaw : null,
+                isian: !isNaN(iRaw) ? iRaw : null,
+                nilai_langsung: !isNaN(nLangsung) ? nLangsung : null
+            };
 
             const nisnTarget = String(siswa.nisn).trim();
             const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
@@ -5009,11 +4978,11 @@
                     ? detail.semester
                     : (detail?.semester && typeof detail.semester === 'object' ? Object.values(detail.semester) : []);
                 const fallbackNilai = bersihkanNilaiAngka(ambilNilaiMapelFleksibel(s.nilai_mapel || {}, cfg));
-                const benarVal = detail?.mode === 'ujian' ? bersihkanNilaiAngka(detail?.benar) : NaN;
-                const uraianVal = detail?.mode === 'ujian' ? bersihkanNilaiAngka(detail?.uraian) : NaN;
-                const isianVal = detail?.mode === 'ujian' ? bersihkanNilaiAngka(detail?.isian) : NaN;
-                const praktikVal = detail?.mode === 'praktik'
-                    ? bersihkanNilaiAngka(detail?.nilai_langsung)
+                const benarVal = bersihkanNilaiAngka(detail?.benar);
+                const uraianVal = bersihkanNilaiAngka(detail?.uraian);
+                const isianVal = bersihkanNilaiAngka(detail?.isian);
+                const praktikVal = !isNaN(bersihkanNilaiAngka(detail?.nilai_langsung ?? detail?.nilai_praktik))
+                    ? bersihkanNilaiAngka(detail?.nilai_langsung ?? detail?.nilai_praktik)
                     : (cfg.jenis === 'praktik' && !isNaN(fallbackNilai) ? fallbackNilai : NaN);
 
                 return {
@@ -5095,47 +5064,28 @@
                         continue;
                     }
 
-                    let detailBaru = null;
-                    let nilaiAkhirMapel = 0;
-
-                    if (adaPraktik && !adaUjian) {
-                        const komponenGabungan = [];
-                        if (!isNaN(rataSem)) komponenGabungan.push(rataSem);
-                        komponenGabungan.push(pRaw);
-                        nilaiAkhirMapel = Number((komponenGabungan.reduce((a, b) => a + b, 0) / komponenGabungan.length).toFixed(2));
-                        detailBaru = {
-                            mode: 'praktik',
-                            jumlah_pg: pgSoal,
-                            semester: semesterArr,
-                            nilai_langsung: pRaw
-                        };
-                    } else if (adaUjian) {
+                    const komponenGabungan = [];
+                    if (!isNaN(rataSem)) komponenGabungan.push(rataSem);
+                    if (adaUjian) {
                         const b = !isNaN(bRaw) ? bRaw : 0;
                         const u = !isNaN(uRaw) ? uRaw : 0;
                         const i = !isNaN(iRaw) ? iRaw : 0;
                         const pembagiPg = pgSoal > 0 ? pgSoal : 40;
-                        const nilaiUjian = ((b / pembagiPg) * 100 + u + i);
-                        const komponenGabungan = [];
-                        if (!isNaN(rataSem)) komponenGabungan.push(rataSem);
-                        komponenGabungan.push(nilaiUjian);
-                        nilaiAkhirMapel = Number(Math.max(0, komponenGabungan.reduce((a, bVal) => a + bVal, 0) / komponenGabungan.length).toFixed(2));
-                        detailBaru = {
-                            mode: 'ujian',
-                            jumlah_pg: pgSoal,
-                            semester: semesterArr,
-                            benar: !isNaN(bRaw) ? b : null,
-                            salah: !isNaN(bRaw) ? Math.max(0, pgSoal - b) : null,
-                            uraian: !isNaN(uRaw) ? u : null,
-                            isian: !isNaN(iRaw) ? i : null
-                        };
-                    } else {
-                        nilaiAkhirMapel = Number(rataSem.toFixed(2));
-                        detailBaru = {
-                            mode: cfg.jenis === 'praktik' ? 'praktik' : 'ujian',
-                            jumlah_pg: pgSoal,
-                            semester: semesterArr
-                        };
+                        komponenGabungan.push(((b / pembagiPg) * 100 + u + i));
                     }
+                    if (adaPraktik) komponenGabungan.push(pRaw);
+
+                    const nilaiAkhirMapel = Number(Math.max(0, komponenGabungan.reduce((a, bVal) => a + bVal, 0) / komponenGabungan.length).toFixed(2));
+                    const detailBaru = {
+                        mode: (adaPraktik && !adaUjian) ? 'praktik' : (adaUjian ? 'ujian' : (cfg.jenis === 'praktik' ? 'praktik' : 'ujian')),
+                        jumlah_pg: pgSoal,
+                        semester: semesterArr,
+                        benar: !isNaN(bRaw) ? bRaw : null,
+                        salah: !isNaN(bRaw) ? Math.max(0, pgSoal - bRaw) : null,
+                        uraian: !isNaN(uRaw) ? uRaw : null,
+                        isian: !isNaN(iRaw) ? iRaw : null,
+                        nilai_langsung: !isNaN(pRaw) ? pRaw : null
+                    };
 
                     const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
                     const targetNorms = new Set([
