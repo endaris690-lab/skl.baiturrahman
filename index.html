@@ -588,9 +588,9 @@
                             <div><label class="block font-semibold mb-1">NIP Kepala Madrasah</label><input type="text" id="edit-nip-kepala" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Nomor SK Kelulusan</label><input type="text" id="edit-nomor-sk" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Tanggal Penetapan SKL</label><input type="text" id="edit-tgl-pengumuman" placeholder="Contoh: 05 Mei 2027" class="w-full border rounded-lg px-3 py-2" /></div>
+                            <div><label class="block font-semibold mb-1">KKM (Kriteria Ketuntasan Minimal)</label><input type="number" id="edit-kkm" min="0" max="100" step="0.01" value="70" placeholder="Contoh: 70" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Waktu Buka Pengumuman (Countdown)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Unduh</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div><label class="block font-semibold mb-1">KKM (Kriteria Ketuntasan Minimal)</label><input type="number" id="edit-kkm" min="0" max="100" step="0.01" value="70" placeholder="Contoh: 70" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div class="md:col-span-2 flex items-center gap-4">
                                 <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Preview Logo" class="w-14 h-14 rounded-full border p-0.5 object-contain" />
                                 <div class="flex-1"><label class="block font-semibold mb-1">Logo Madrasah (Supabase Storage: aset_madrasah)</label><input type="file" id="file-logo" accept="image/*" class="w-full border rounded-lg px-3 py-1.5 text-xs" /></div>
@@ -804,6 +804,11 @@
                                 <button type="button" onclick="bukaModalTambahNilaiGuruManual()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-lg font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-sm">
                                     <i class="fas fa-plus-circle"></i>
                                     <span>Tambah Nilai Manual</span>
+                                </button>
+
+                                <button type="button" onclick="hapusSemuaNilaiMapelGuru()" class="bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-lg font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-sm">
+                                    <i class="fas fa-trash-alt"></i>
+                                    <span>Hapus Nilai</span>
                                 </button>
                             </div>
                         </div>
@@ -4677,6 +4682,124 @@
             segarkanSemuaTampilanNilaiInstan();
             if (supabaseSiap && db) await loadDataSiswa();
             tampilkanStatusAtasTengah(`Nilai ${cfg.nama_mapel} milik ${siswa.nama_siswa} berhasil dihapus`, { loading: false, durasi: 2600 });
+        }
+
+        async function hapusSemuaNilaiMapelGuru() {
+            if (!pastikanSupabaseSiap()) return;
+            const cfg = ambilKonfigurasiMapelGuruAktif();
+            if (!cfg) {
+                alert('Pilih mata pelajaran terlebih dahulu pada menu Pilih Mapel.');
+                return;
+            }
+
+            const kelasFilter = (document.getElementById('filter-guru-kelas')?.value || '').trim();
+            const cari = (document.getElementById('filter-guru-cari')?.value || '').trim().toLowerCase();
+            const targetSiswa = globalSiswa.filter(s => {
+                const cocokKelas = !kelasFilter || String(s.kelas || '').trim() === kelasFilter;
+                const cocokCari = !cari || `${s.nama_siswa || ''} ${s.nisn || ''}`.toLowerCase().includes(cari);
+                return cocokKelas && cocokCari;
+            });
+
+            if (targetSiswa.length === 0) {
+                alert('Tidak ada data siswa yang ditampilkan untuk dihapus nilainya.');
+                return;
+            }
+
+            const kandidatHapus = new Set([
+                cfg.kode_mapel,
+                cfg.nama_mapel,
+                ...(cfg.aliasHeader || [])
+            ].map(k => normalisasiKunciMapel(k)).filter(Boolean));
+
+            const keteranganTarget = kelasFilter ? `kelas ${kelasFilter} (${targetSiswa.length} siswa)` : `semua siswa yang ditampilkan (${targetSiswa.length} siswa)`;
+            if (!confirm(`Yakin ingin menghapus SEMUA nilai di kolom ${cfg.nama_mapel} untuk ${keteranganTarget}? Data identitas siswa tidak akan terhapus.`)) return;
+
+            tampilkanStatusAtasTengah(`Menghapus nilai ${cfg.nama_mapel}...`, { loading: true, durasi: 0 });
+
+            let jumlahDihapus = 0;
+            for (const siswa of targetSiswa) {
+                const nisnKey = String(siswa.nisn || '').trim();
+                if (!nisnKey) continue;
+
+                const nilaiMapelBaru = { ...(siswa.nilai_mapel || {}) };
+                let adaPerubahan = false;
+                Object.keys(nilaiMapelBaru).forEach(k => {
+                    if (kandidatHapus.has(normalisasiKunciMapel(k))) {
+                        delete nilaiMapelBaru[k];
+                        adaPerubahan = true;
+                    }
+                });
+
+                const detailBaru = {
+                    ...(siswa.detail_nilai_guru && typeof siswa.detail_nilai_guru === 'object' ? siswa.detail_nilai_guru : {}),
+                    ...(detailKomponenGuruSiswa[nisnKey] && typeof detailKomponenGuruSiswa[nisnKey] === 'object' ? detailKomponenGuruSiswa[nisnKey] : {})
+                };
+                Object.keys(detailBaru).forEach(k => {
+                    if (kandidatHapus.has(normalisasiKunciMapel(k))) {
+                        delete detailBaru[k];
+                        adaPerubahan = true;
+                    }
+                });
+
+                if (!adaPerubahan) continue;
+
+                let total = 0, count = 0;
+                globalMapel.forEach(m => {
+                    const n = bersihkanNilaiAngka(ambilNilaiMapelFleksibel(nilaiMapelBaru, m));
+                    if (!isNaN(n)) { total += n; count++; }
+                });
+                if (count === 0) {
+                    Object.values(nilaiMapelBaru).forEach(v => {
+                        const n = bersihkanNilaiAngka(v);
+                        if (!isNaN(n)) { total += n; count++; }
+                    });
+                }
+
+                const rataRata = count > 0 ? Number((total / count).toFixed(2)) : 0;
+                const statusFinal = count > 0
+                    ? tentukanStatusOtomatisKKM(rataRata, count, siswa.status_lulus || 'LULUS', true)
+                    : null;
+
+                let { error } = await db.from('siswa').update({
+                    nilai_mapel: nilaiMapelBaru,
+                    detail_nilai_guru: detailBaru,
+                    rata_rata: rataRata,
+                    status_lulus: statusFinal
+                }).eq('nisn', nisnKey);
+
+                if (error && /detail_nilai_guru|column/i.test(error.message || '')) {
+                    const retry = await db.from('siswa').update({
+                        nilai_mapel: nilaiMapelBaru,
+                        rata_rata: rataRata,
+                        status_lulus: statusFinal
+                    }).eq('nisn', nisnKey);
+                    error = retry.error;
+                }
+
+                if (!error) {
+                    if (Object.keys(detailBaru).length === 0) {
+                        delete detailKomponenGuruSiswa[nisnKey];
+                    } else {
+                        detailKomponenGuruSiswa[nisnKey] = detailBaru;
+                    }
+                    const idxLokal = globalSiswa.findIndex(g => normalisasiNisnKunci(g.nisn) === normalisasiNisnKunci(nisnKey));
+                    if (idxLokal !== -1) {
+                        globalSiswa[idxLokal] = {
+                            ...globalSiswa[idxLokal],
+                            nilai_mapel: nilaiMapelBaru,
+                            detail_nilai_guru: detailBaru,
+                            rata_rata: rataRata,
+                            status_lulus: statusFinal
+                        };
+                    }
+                    jumlahDihapus++;
+                }
+            }
+
+            simpanDetailGuruLokal(detailKomponenGuruSiswa);
+            segarkanSemuaTampilanNilaiInstan();
+            if (supabaseSiap && db) await loadDataSiswa();
+            tampilkanStatusAtasTengah(`Berhasil menghapus nilai ${cfg.nama_mapel} untuk ${jumlahDihapus} siswa`, { loading: false, durasi: 3000 });
         }
 
         function downloadTemplateNilai() {
