@@ -3726,6 +3726,33 @@
             const snapshotRata = parseFloat(siswa?.rata_rata) || 0;
             const snapshotStatus = normalisasiStatusKelulusan(siswa?.status_lulus);
 
+            // 1. HAPUS DI TAMPILAN LOKAL SEKETIKA (tanpa menunggu Supabase)
+            if (detailKomponenGuruSiswa[key]) {
+                delete detailKomponenGuruSiswa[key];
+                simpanDetailGuruLokal(detailKomponenGuruSiswa);
+            }
+            const idxLokal = globalSiswa.findIndex(g => normalisasiNisnKunci(g.nisn) === normalisasiNisnKunci(key));
+            if (idxLokal !== -1) {
+                globalSiswa[idxLokal] = {
+                    ...globalSiswa[idxLokal],
+                    nilai_mapel: {},
+                    detail_nilai_guru: {},
+                    rata_rata: 0,
+                    status_lulus: null
+                };
+            }
+            stackHapusNilai.push({
+                nisn: key,
+                nama_siswa: siswa?.nama_siswa || key,
+                nilai_mapel: snapshotNilai,
+                detail_nilai_guru: snapshotDetailGuru,
+                rata_rata: snapshotRata,
+                status_lulus: snapshotStatus || null
+            });
+            sinkronkanTombolUndoHapusNilai();
+            segarkanSemuaTampilanNilaiInstan();
+
+            // 2. PROSES HAPUS KE SUPABASE DI BELAKANG LAYAR
             let { error } = await db.from('siswa').update({
                 nilai_mapel: {},
                 detail_nilai_guru: {},
@@ -3743,33 +3770,25 @@
             }
 
             if (!error) {
-                if (detailKomponenGuruSiswa[key]) {
-                    delete detailKomponenGuruSiswa[key];
+                tampilkanStatusAtasTengah(`Nilai & status ${labelNama} dihapus — klik Undo Hapus Nilai untuk memulihkan`, { loading: false, durasi: 3200 });
+            } else {
+                // Rollback jika gagal tersimpan ke Supabase
+                stackHapusNilai.pop();
+                if (Object.keys(snapshotDetailGuru).length > 0) {
+                    detailKomponenGuruSiswa[key] = snapshotDetailGuru;
                     simpanDetailGuruLokal(detailKomponenGuruSiswa);
                 }
-                const idxLokal = globalSiswa.findIndex(g => normalisasiNisnKunci(g.nisn) === normalisasiNisnKunci(key));
                 if (idxLokal !== -1) {
                     globalSiswa[idxLokal] = {
                         ...globalSiswa[idxLokal],
-                        nilai_mapel: {},
-                        detail_nilai_guru: {},
-                        rata_rata: 0,
-                        status_lulus: null
+                        nilai_mapel: snapshotNilai,
+                        detail_nilai_guru: snapshotDetailGuru,
+                        rata_rata: snapshotRata,
+                        status_lulus: snapshotStatus || null
                     };
                 }
-                stackHapusNilai.push({
-                    nisn: key,
-                    nama_siswa: siswa?.nama_siswa || key,
-                    nilai_mapel: snapshotNilai,
-                    detail_nilai_guru: snapshotDetailGuru,
-                    rata_rata: snapshotRata,
-                    status_lulus: snapshotStatus || null
-                });
                 sinkronkanTombolUndoHapusNilai();
                 segarkanSemuaTampilanNilaiInstan();
-                await loadDataSiswa();
-                tampilkanStatusAtasTengah(`Nilai & status ${labelNama} dihapus — klik Undo Hapus Nilai untuk memulihkan`, { loading: false, durasi: 3200 });
-            } else {
                 alert('Gagal menghapus nilai: ' + error.message);
             }
         }
