@@ -1595,8 +1595,8 @@
             if (tabId === 'tab-nilai') renderTabelInputNilai();
             if (tabId === 'tab-input-guru') {
                 renderTabInputNilaiGuru();
-                if (supabaseSiap && db && (globalSiswa.length === 0 || globalMapel.length === 0)) {
-                    Promise.allSettled([loadDataMapel(), loadDataSiswa()]).then(() => renderTabInputNilaiGuru());
+                if (supabaseSiap && db) {
+                    Promise.allSettled([loadProfilMadrasah(), loadDataMapel(), loadDataSiswa()]).then(() => renderTabInputNilaiGuru());
                 }
             }
             if (tabId === 'tab-guru') renderTabelGuru();
@@ -3202,7 +3202,7 @@
                 simpanDetailGuruLokal(detailKomponenGuruSiswa);
             }
             if (Object.keys(pgDariSiswaDb).length > 0) {
-                jumlahPgPerMapel = { ...ambilJumlahPgMapelLokal(), ...pgDariSiswaDb, ...jumlahPgPerMapel };
+                jumlahPgPerMapel = { ...ambilJumlahPgMapelLokal(), ...pgDariSiswaDb, ...(globalProfil?.jumlah_pg_mapel || {}) };
                 simpanJumlahPgMapelLokal(jumlahPgPerMapel);
             }
             updateOpsiFilterKelas();
@@ -3799,11 +3799,11 @@
                 return NaN;
             };
 
-            const dariLokal = cekPeta(jumlahPgPerMapel);
-            if (!isNaN(dariLokal) && dariLokal > 0) return dariLokal;
-
             const dariProfil = cekPeta(globalProfil?.jumlah_pg_mapel);
             if (!isNaN(dariProfil) && dariProfil > 0) return dariProfil;
+
+            const dariLokal = cekPeta(jumlahPgPerMapel);
+            if (!isNaN(dariLokal) && dariLokal > 0) return dariLokal;
 
             const dariMapel = parseInt(cfgOrMapel.jumlah_pg ?? cfgOrMapel.pg_soal ?? cfgOrMapel.jml_pg, 10);
             if (!isNaN(dariMapel) && dariMapel > 0) return dariMapel;
