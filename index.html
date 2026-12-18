@@ -98,14 +98,14 @@
 
     <!-- Navbar (Muncul saat sudah masuk mode Hasil Siswa atau Dashboard Admin) -->
     <header id="main-navbar" class="hidden bg-emerald-900 text-white shadow-md sticky top-0 z-30 border-b border-emerald-700">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-            <img id="nav-logo" data-permanen="true" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0" />
-            <div class="truncate">
-                <div id="nav-nama-madrasah" data-permanen="true" class="text-sm sm:text-base font-extrabold tracking-wide truncate">SIKLUS MADRASAH</div>
-                <div class="text-[11px] text-emerald-200 font-medium">Sistem Informasi Kelulusan &amp; SKL Digital</div>
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <img id="nav-logo" data-permanen="true" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0" />
+                <div class="truncate">
+                    <div id="nav-nama-madrasah" data-permanen="true" class="text-sm sm:text-base font-extrabold tracking-wide truncate">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
+                    <div class="text-[11px] text-emerald-200 font-medium">Sistem Informasi Kelulusan &amp; SKL Digital</div>
+                </div>
             </div>
-        </div>
 
             <div class="flex items-center gap-2 shrink-0">
                 <div id="nav-admin-info" class="hidden items-center gap-2">
@@ -1291,6 +1291,18 @@
             logo_url: 'https://placehold.co/80x80/ffffff/065f46?text=SKL'
         };
 
+        const HEADER_PERMANEN = {
+            nama: "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN",
+            logo: 'https://placehold.co/80x80/ffffff/065f46?text=SKL'
+        };
+
+        function kunciHeaderNavbarPermanen() {
+            const navLogo = document.getElementById('nav-logo');
+            const navNama = document.getElementById('nav-nama-madrasah');
+            if (navLogo) navLogo.src = HEADER_PERMANEN.logo;
+            if (navNama) navNama.innerText = HEADER_PERMANEN.nama;
+        }
+
         let statusSiswaOverrideManual = false;
         let statusNilaiOverrideManual = false;
         let stackHapusNilai = [];
@@ -1802,12 +1814,12 @@
             const setImgSrc = (id, src) => { const el = document.getElementById(id); if (el) el.src = src; };
             const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
 
-            setImgSrc('nav-logo', logoSrc);
+            // nav-logo dikunci permanen agar tidak berubah saat profil diedit
             setImgSrc('hero-logo', logoSrc);
             setImgSrc('aside-logo-madrasah', logoSrc);
             setImgSrc('preview-logo-admin', logoSrc);
 
-            setText('nav-nama-madrasah', profil.nama_madrasah);
+            // nav-nama-madrasah dikunci permanen agar tidak berubah saat profil diedit
             setText('hero-nama-madrasah', profil.nama_madrasah);
             setText('panel-nama-madrasah', profil.nama_madrasah);
             setText('aside-nama-madrasah', profil.nama_madrasah);
@@ -1847,6 +1859,7 @@
             if (profil.waktu_pengumuman) setVal('edit-waktu-pengumuman', profil.waktu_pengumuman);
             if (profil.batas_waktu_pengumuman) setVal('edit-batas-waktu-pengumuman', profil.batas_waktu_pengumuman);
 
+            kunciHeaderNavbarPermanen();
             renderCountdownSiswa();
         }
 
@@ -2460,6 +2473,7 @@
             detailKomponenGuruSiswa = ambilDetailGuruLokal();
             jumlahPgPerMapel = { ...ambilJumlahPgMapelLokal(), ...jumlahPgPerMapel };
             terapkanProfilKeTampilan(PROFIL_DEFAULT);
+            kunciHeaderNavbarPermanen();
             globalAktivitas = ambilAktivitasLokal();
             renderDashboardUtama();
             sinkronkanTombolUndoHapusNilai();
