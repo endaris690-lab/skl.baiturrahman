@@ -1836,6 +1836,22 @@
         }
         aktifkanRealtimeProfilLogo();
 
+        let channelRealtimeAktivitas = null;
+        function aktifkanRealtimeAktivitas() {
+            if (!supabaseSiap || !db || channelRealtimeAktivitas || typeof db.channel !== 'function') return;
+            channelRealtimeAktivitas = db
+                .channel('perubahan-aktivitas-kelulusan')
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'aktivitas_kelulusan' },
+                    async () => {
+                        await loadAktivitasSiswa();
+                    }
+                )
+                .subscribe();
+        }
+        aktifkanRealtimeAktivitas();
+
         window.addEventListener('storage', (e) => {
             if (window.STORAGE_SIDEBAR_LOGO_KEY && e.key === STORAGE_SIDEBAR_LOGO_KEY) {
                 terapkanLogoSidebarGlobal(e.newValue || '');
@@ -1843,7 +1859,12 @@
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) terapkanLogoSidebarGlobal();
+            if (!document.hidden) {
+                terapkanLogoSidebarGlobal();
+                if (supabaseSiap && db && !document.getElementById('view-admin')?.classList.contains('hidden')) {
+                    loadAktivitasSiswa();
+                }
+            }
         });
 
         let globalProfil = { ...PROFIL_DEFAULT };
@@ -2187,7 +2208,7 @@
         }
 
         async function loadAktivitasSiswa() {
-            const gabungan = ambilAktivitasLokal();
+            const gabungan = {};
             if (db && supabaseSiap) {
                 try {
                     const { data, error } = await db.from('aktivitas_kelulusan').select('*');
@@ -2195,18 +2216,28 @@
                         data.forEach(row => {
                             const nisn = String(row.nisn || '').trim();
                             if (!nisn) return;
-                            const existing = gabungan[nisn] || {};
+                            const sudahLihat = Boolean(row.sudah_lihat);
+                            const sudahDownload = Boolean(row.sudah_download);
+                            if (!sudahLihat && !sudahDownload) return;
                             gabungan[nisn] = {
-                                nisn, nama_siswa: row.nama_siswa || existing.nama_siswa || '-', kelas: row.kelas || existing.kelas || '-',
-                                status_lulus: row.status_lulus || existing.status_lulus || '-', sudah_lihat: Boolean(row.sudah_lihat),
-                                waktu_lihat: row.waktu_lihat || null, sudah_download: Boolean(row.sudah_download), waktu_download: row.waktu_download || null
+                                nisn,
+                                nama_siswa: row.nama_siswa || '-',
+                                kelas: row.kelas || '-',
+                                status_lulus: row.status_lulus || '-',
+                                sudah_lihat: sudahLihat,
+                                waktu_lihat: row.waktu_lihat || null,
+                                sudah_download: sudahDownload,
+                                waktu_download: row.waktu_download || null
                             };
                         });
                         simpanAktivitasLokal(gabungan);
+                        globalAktivitas = gabungan;
+                        renderDashboardUtama();
+                        return;
                     }
                 } catch (_) {}
             }
-            globalAktivitas = gabungan;
+            globalAktivitas = ambilAktivitasLokal();
             renderDashboardUtama();
         }
 
