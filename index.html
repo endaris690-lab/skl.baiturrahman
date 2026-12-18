@@ -399,7 +399,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <aside class="lg:col-span-3 bg-emerald-800 border border-emerald-700 rounded-2xl p-4 shadow-md h-fit space-y-4 text-white">
                     <div class="w-full flex items-center justify-center pt-1 pb-3 border-b border-emerald-700">
-                        <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="block w-full h-auto max-h-50 object-contain" />
+                        <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="block w-full h-auto max-h-48 object-contain" />
                     </div>
 
                     <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 px-2">Menu Utama</div>
@@ -1780,15 +1780,35 @@
         inisialisasiSupabase();
 
         let channelRealtimeSiswa = null;
+        let channelRealtimeProfil = null;
         function aktifkanRealtimeSiswa() {
-            if (!supabaseSiap || !db || channelRealtimeSiswa) return;
-            channelRealtimeSiswa = db
-                .channel('perubahan-nilai-siswa')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'siswa' }, async () => {
-                    await loadDataSiswa();
-                    segarkanSemuaTampilanNilaiInstan();
-                })
-                .subscribe();
+            if (!supabaseSiap || !db) return;
+            if (!channelRealtimeSiswa) {
+                channelRealtimeSiswa = db
+                    .channel('perubahan-nilai-siswa')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'siswa' }, async () => {
+                        await loadDataSiswa();
+                        segarkanSemuaTampilanNilaiInstan();
+                    })
+                    .subscribe();
+            }
+            if (!channelRealtimeProfil) {
+                channelRealtimeProfil = db
+                    .channel('perubahan-profil-madrasah')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'profil_madrasah' }, async (payload) => {
+                        const row = payload?.new || {};
+                        if (row.sidebar_logo_url !== undefined) {
+                            try {
+                                if (row.sidebar_logo_url) localStorage.setItem(STORAGE_SIDEBAR_LOGO_KEY, row.sidebar_logo_url);
+                                else localStorage.removeItem(STORAGE_SIDEBAR_LOGO_KEY);
+                            } catch (_) {}
+                            globalProfil = { ...globalProfil, sidebar_logo_url: row.sidebar_logo_url || '' };
+                            sinkronkanLogoSidebarSemuaRole(row.sidebar_logo_url || globalProfil.logo_url || PROFIL_DEFAULT.logo_url);
+                        }
+                        await loadProfilMadrasah();
+                    })
+                    .subscribe();
+            }
         }
         aktifkanRealtimeSiswa();
 
@@ -2488,6 +2508,21 @@
             sinkronkanTombolUndoHapusNilai();
             mulaiCountdownSiswa();
             cekSesiLogin();
+            window.addEventListener('storage', (evt) => {
+                if (evt.key === STORAGE_SIDEBAR_LOGO_KEY) {
+                    const urlBaru = evt.newValue || globalProfil.logo_url || PROFIL_DEFAULT.logo_url;
+                    globalProfil = { ...globalProfil, sidebar_logo_url: evt.newValue || '' };
+                    sinkronkanLogoSidebarSemuaRole(urlBaru);
+                }
+            });
+            if (typeof BroadcastChannel !== 'undefined') {
+                const bcLogo = new BroadcastChannel('skl_sidebar_logo_sync');
+                bcLogo.onmessage = (evt) => {
+                    const urlBaru = (evt.data && evt.data.logoUrl) || globalProfil.logo_url || PROFIL_DEFAULT.logo_url;
+                    globalProfil = { ...globalProfil, sidebar_logo_url: (evt.data && evt.data.logoUrl) || '' };
+                    sinkronkanLogoSidebarSemuaRole(urlBaru);
+                };
+            }
             if (supabaseSiap) {
                 try { await loadProfilMadrasah(); } catch (_) {}
                 try { await loadDataMapel(); } catch (_) {}
@@ -2568,6 +2603,8 @@
                 } catch (_) {}
             }
             terapkanProfilKeTampilan(data);
+            const logoSidebarEfektif = data.sidebar_logo_url || (function(){ try { return localStorage.getItem(STORAGE_SIDEBAR_LOGO_KEY) || ''; } catch(_) { return ''; } })() || data.logo_url || PROFIL_DEFAULT.logo_url;
+            sinkronkanLogoSidebarSemuaRole(logoSidebarEfektif);
         }
 
         async function simpanProfilMadrasah(e) {
@@ -2630,6 +2667,9 @@
             document.querySelectorAll('aside img[id*="logo"], #aside-logo-madrasah, #preview-logo-sidebar').forEach(img => {
                 img.src = targetUrl;
             });
+            try {
+                if (logoUrl) localStorage.setItem(STORAGE_SIDEBAR_LOGO_KEY, logoUrl);
+            } catch (_) {}
         }
 
         async function simpanSidebarLogoKeServer(sidebarUrl) {
@@ -2641,6 +2681,13 @@
             globalProfil = { ...globalProfil, sidebar_logo_url: sidebarUrl || '' };
             const logoTampil = sidebarUrl || globalProfil.logo_url || PROFIL_DEFAULT.logo_url;
             sinkronkanLogoSidebarSemuaRole(logoTampil);
+            if (typeof BroadcastChannel !== 'undefined') {
+                try {
+                    const bcLogo = new BroadcastChannel('skl_sidebar_logo_sync');
+                    bcLogo.postMessage({ logoUrl: sidebarUrl || '' });
+                    bcLogo.close();
+                } catch (_) {}
+            }
 
             if (supabaseSiap && db) {
                 const { error } = await db.from('profil_madrasah').upsert({
