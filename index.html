@@ -1248,7 +1248,7 @@
                     <div>
                         <label class="block font-semibold mb-1 text-slate-700">Password Guru (Manual atau Buat Otomatis)</label>
                         <div class="flex items-center gap-1.5">
-                            <input type="text" id="form-guru-password" required placeholder="Ketik manual atau klik Buat Sistem..." class="w-full border border-emerald-300 bg-white rounded-lg px-3 py-2 font-mono" />
+                            <input type="text" id="form-guru-password" placeholder="Ketik manual atau klik Buat Sistem..." class="w-full border border-emerald-300 bg-white rounded-lg px-3 py-2 font-mono" />
                             <button type="button" onclick="buatPasswordGuruOtomatis()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg font-bold whitespace-nowrap cursor-pointer transition" title="Buat password acak oleh sistem">
                                 <i class="fas fa-wand-magic-sparkles mr-1"></i>Buat Sistem
                             </button>
@@ -5661,7 +5661,7 @@
             document.getElementById('form-guru-jabatan').value = '';
             setMapelTerpilihFormGuru('');
             document.getElementById('form-guru-username').value = '';
-            document.getElementById('form-guru-password').value = buatPasswordGuruAcak(6);
+            document.getElementById('form-guru-password').value = '';
             bukaModal('modal-tambah-guru');
         }
 
@@ -5675,7 +5675,7 @@
             document.getElementById('form-guru-nama').value = g.nama_guru || '';
             document.getElementById('form-guru-jabatan').value = g.jabatan || '';
             document.getElementById('form-guru-username').value = nipBersih || String(g.username || '').trim();
-            document.getElementById('form-guru-password').value = String(g.password || '').trim() || buatPasswordGuruAcak(6);
+            document.getElementById('form-guru-password').value = '';
             setMapelTerpilihFormGuru(g.mapel_diampu || '');
             bukaModal('modal-tambah-guru');
         }
@@ -5690,15 +5690,20 @@
                 return;
             }
             const nipVal = document.getElementById('form-guru-nip').value.trim();
-            const passVal = document.getElementById('form-guru-password').value.trim() || buatPasswordGuruAcak(6);
+            const passInput = document.getElementById('form-guru-password').value.trim();
             const payload = {
                 nip: nipVal,
                 username: nipVal,
-                password: passVal,
                 nama_guru: document.getElementById('form-guru-nama').value.trim(),
                 jabatan: document.getElementById('form-guru-jabatan').value.trim(),
                 mapel_diampu: daftarMapelDiampu.join(', ')
             };
+            if (passInput) {
+                payload.password = passInput;
+            } else if (!id) {
+                alert('Password Guru wajib diisi manual atau klik tombol Buat Sistem.');
+                return;
+            }
             let { error } = id
                 ? await db.from('guru').update(payload).eq('id', id)
                 : await db.from('guru').insert(payload);
@@ -5712,6 +5717,7 @@
             }
 
             if (!error) {
+                document.getElementById('form-guru-password').value = '';
                 tutupModal('modal-tambah-guru');
                 await loadDataGuru();
                 tampilkanStatusAtasTengah('Berhasil menyimpan data & akun login guru', { loading: false });
