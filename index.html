@@ -396,16 +396,11 @@
 
         <!-- VIEW 3: DASHBOARD ADMIN -->
         <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 py-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <aside class="lg:col-span-3 min-w-0 bg-emerald-800 border border-emerald-700 rounded-2xl p-3 shadow-md h-fit space-y-4 text-white">
-            <div class="w-full flex items-center justify-center px-0 pt-1 pb-3 border-b border-emerald-700">
-    <img
-        id="aside-logo-madrasah"
-        src="https://placehold.co/80x80/ffffff/065f46?text=SKL"
-        alt="Logo"
-        class="block w-full h-auto max-h-48 object-contain"
-    />
-</div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <aside class="lg:col-span-3 bg-emerald-800 border border-emerald-700 rounded-2xl p-4 shadow-md h-fit space-y-4 text-white">
+                    <div class="w-full flex items-center justify-center pt-1 pb-3 border-b border-emerald-700">
+                        <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="block w-full h-auto max-h-50 object-contain" />
+                    </div>
 
                     <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 px-2">Menu Utama</div>
                     <nav class="space-y-1 text-xs font-semibold">
@@ -1833,6 +1828,7 @@
             setImgSrc('aside-logo-madrasah', sidebarLogoSrc);
             setImgSrc('preview-logo-admin', logoSrc);
             setImgSrc('preview-logo-sidebar', sidebarLogoSrc);
+            sinkronkanLogoSidebarSemuaRole(sidebarLogoSrc);
 
             setText('nav-nama-madrasah', profil.nama_madrasah);
             setText('hero-nama-madrasah', profil.nama_madrasah);
@@ -2629,6 +2625,13 @@
             } else alert('Gagal menyimpan profil: ' + error.message);
         }
 
+        function sinkronkanLogoSidebarSemuaRole(logoUrl) {
+            const targetUrl = logoUrl || globalProfil.logo_url || PROFIL_DEFAULT.logo_url;
+            document.querySelectorAll('aside img[id*="logo"], #aside-logo-madrasah, #preview-logo-sidebar').forEach(img => {
+                img.src = targetUrl;
+            });
+        }
+
         async function simpanSidebarLogoKeServer(sidebarUrl) {
             try {
                 if (sidebarUrl) localStorage.setItem(STORAGE_SIDEBAR_LOGO_KEY, sidebarUrl);
@@ -2637,10 +2640,7 @@
 
             globalProfil = { ...globalProfil, sidebar_logo_url: sidebarUrl || '' };
             const logoTampil = sidebarUrl || globalProfil.logo_url || PROFIL_DEFAULT.logo_url;
-            const asideImg = document.getElementById('aside-logo-madrasah');
-            const prevImg = document.getElementById('preview-logo-sidebar');
-            if (asideImg) asideImg.src = logoTampil;
-            if (prevImg) prevImg.src = logoTampil;
+            sinkronkanLogoSidebarSemuaRole(logoTampil);
 
             if (supabaseSiap && db) {
                 const { error } = await db.from('profil_madrasah').upsert({
@@ -3031,6 +3031,11 @@
             document.getElementById('nav-admin-info').classList.remove('hidden');
             const labelRole = admin.role === 'guru' ? `Guru${admin.mapel_diampu ? ' - ' + admin.mapel_diampu : ''}` : `@${admin.username}`;
             document.getElementById('admin-active-name').innerText = `${admin.nama_lengkap} (${labelRole})`;
+            let sidebarLogoSesi = globalProfil.sidebar_logo_url || '';
+            if (!sidebarLogoSesi) {
+                try { sidebarLogoSesi = localStorage.getItem(STORAGE_SIDEBAR_LOGO_KEY) || ''; } catch (_) {}
+            }
+            sinkronkanLogoSidebarSemuaRole(sidebarLogoSesi || globalProfil.logo_url || PROFIL_DEFAULT.logo_url);
             terapkanHakAksesMenuRole(admin);
             if (admin.role !== 'guru') isiFormKredensialAdmin();
             sinkronkanTombolUndoHapusNilai();
