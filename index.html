@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SIKLUS MADRASAH - MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</title>
+    <title>SIKLUS MADRASAH</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -102,7 +102,7 @@
             <div class="flex items-center gap-3 min-w-0">
                 <img id="nav-logo" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo Madrasah" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0" />
                 <div class="truncate">
-                    <div id="nav-nama-madrasah" class="text-sm sm:text-base font-extrabold tracking-wide truncate">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
+                    <div id="nav-nama-madrasah" class="text-sm sm:text-base font-extrabold tracking-wide truncate">SIKLUS MADRASAH</div>
                     <div class="text-[11px] text-emerald-200 font-medium">Sistem Informasi Kelulusan &amp; SKL Digital</div>
                 </div>
             </div>
@@ -146,7 +146,7 @@
 
                         <!-- Nama Madrasah Lengkap Tanpa Terpotong (Diposisikan di Tengah, Gaya Huruf Sama dengan Sistem Informasi Kelulusan & Warna Hijau) -->
                         <div id="panel-nama-madrasah" class="text-[17px] sm:text-xl xl:text-[22px] font-extrabold uppercase text-emerald-800 mt-1 leading-tight whitespace-normal break-words tracking-tight text-center">
-                            MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN
+                            SIKLUS MADRASAH
                         </div>
 
                         <p id="catatan-form-siswa" class="text-xs text-slate-600 mt-2 text-left">
@@ -401,7 +401,7 @@
                     <div class="flex items-center gap-3 pb-3 border-b border-emerald-700">
                         <img id="aside-logo-madrasah" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Logo" class="w-11 h-11 rounded-full bg-white border p-0.5 object-contain shrink-0" />
                         <div class="min-w-0">
-                            <div id="aside-nama-madrasah" class="text-xs font-extrabold text-white truncate">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
+                            <div id="aside-nama-madrasah" class="text-xs font-extrabold text-white truncate">SIKLUS MADRASAH</div>
                             <div class="text-[11px] text-emerald-200 font-semibold">TP <span id="aside-tahun-pelajaran">2026/2027</span></div>
                         </div>
                     </div>
@@ -591,9 +591,15 @@
                             <div><label class="block font-semibold mb-1">Waktu Buka Pengumuman (Countdown)</label><input type="datetime-local" id="edit-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">Batas Waktu Lihat &amp; Unduh</label><input type="datetime-local" id="edit-batas-waktu-pengumuman" class="w-full border rounded-lg px-3 py-2" /></div>
                             <div><label class="block font-semibold mb-1">KKM (Kriteria Ketuntasan Minimal)</label><input type="number" id="edit-kkm" min="0" max="100" step="0.01" value="70" placeholder="Contoh: 70" class="w-full border rounded-lg px-3 py-2" /></div>
-                            <div class="md:col-span-2 flex items-center gap-4">
-                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Preview Logo" class="w-14 h-14 rounded-full border p-0.5 object-contain" />
-                                <div class="flex-1"><label class="block font-semibold mb-1">Logo Madrasah (Supabase Storage: aset_madrasah)</label><input type="file" id="file-logo" accept="image/*" class="w-full border rounded-lg px-3 py-1.5 text-xs" /></div>
+                            <div class="md:col-span-2 flex flex-wrap items-center gap-4">
+                                <img id="preview-logo-admin" src="https://placehold.co/80x80/ffffff/065f46?text=SKL" alt="Preview Logo" class="w-14 h-14 rounded-full border p-0.5 object-contain shrink-0" />
+                                <div class="flex-1 min-w-[220px]">
+                                    <label class="block font-semibold mb-1">Logo Madrasah (Supabase Storage: aset_madrasah)</label>
+                                    <input type="file" id="file-logo" accept="image/*" class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+                                </div>
+                                <button type="button" id="btn-reset-logo-default" onclick="resetLogoDefaultProfil()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer self-end">
+                                    Reset Logo Default
+                                </button>
                             </div>
                             <div class="md:col-span-2 pt-2"><button type="submit" id="btn-simpan-profil" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer">Simpan Profil Madrasah</button></div>
                         </form>
@@ -1278,7 +1284,7 @@
         const KETERANGAN_STATUS_SISWA = 'Berdasarkan kriteria kelulusan dan rapat pleno Kepala Madrasah dan Dewan Guru, peserta didik dinyatakan:';
 
         const PROFIL_DEFAULT = {
-            nama_madrasah: "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN",
+            nama_madrasah: 'SIKLUS MADRASAH',
             tahun_pelajaran: '2026/2027',
             nsm: '131252030042',
             npsn: '50220312',
@@ -2457,6 +2463,16 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            const inputFileLogo = document.getElementById('file-logo');
+            if (inputFileLogo) {
+                inputFileLogo.addEventListener('change', () => {
+                    const file = inputFileLogo.files?.[0];
+                    if (!file) return;
+                    logoDiresetKeDefault = false;
+                    const preview = document.getElementById('preview-logo-admin');
+                    if (preview) preview.src = URL.createObjectURL(file);
+                });
+            }
             detailKomponenGuruSiswa = ambilDetailGuruLokal();
             jumlahPgPerMapel = { ...ambilJumlahPgMapelLokal(), ...jumlahPgPerMapel };
             terapkanProfilKeTampilan(PROFIL_DEFAULT);
@@ -2541,6 +2557,25 @@
             terapkanProfilKeTampilan(data);
         }
 
+        let logoDiresetKeDefault = false;
+
+        function resetLogoDefaultProfil() {
+            const fileLogo = document.getElementById('file-logo');
+            if (fileLogo) fileLogo.value = '';
+            logoDiresetKeDefault = true;
+            globalProfil.logo_url = PROFIL_DEFAULT.logo_url;
+
+            ['nav-logo', 'hero-logo', 'aside-logo-madrasah', 'preview-logo-admin'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = PROFIL_DEFAULT.logo_url;
+            });
+
+            tampilkanStatusAtasTengah('Preview logo direset ke default — klik Simpan Profil Madrasah untuk menyimpan', {
+                loading: false,
+                durasi: 2600
+            });
+        }
+
         async function simpanProfilMadrasah(e) {
             e.preventDefault();
             if (!pastikanSupabaseSiap()) return;
@@ -2549,7 +2584,7 @@
             simpanTargetPengumuman(waktuPengumuman);
             simpanBatasWaktuPengumuman(batasWaktuPengumuman);
 
-            let logoUrl = globalProfil.logo_url || '';
+            let logoUrl = logoDiresetKeDefault ? PROFIL_DEFAULT.logo_url : (globalProfil.logo_url || PROFIL_DEFAULT.logo_url);
             const fileLogo = document.getElementById('file-logo');
             if (fileLogo && fileLogo.files.length > 0) {
                 const file = fileLogo.files[0];
@@ -2558,6 +2593,7 @@
                 if (uploadErr) { alert('Gagal upload logo: ' + uploadErr.message); return; }
                 const { data: publicUrlData } = db.storage.from('aset_madrasah').getPublicUrl(namaFile);
                 logoUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+                logoDiresetKeDefault = false;
             }
 
             const kkmRaw = parseFloat(document.getElementById('edit-kkm')?.value);
@@ -2589,6 +2625,7 @@
                 error = retry.error;
             }
             if (!error) {
+                logoDiresetKeDefault = false;
                 globalProfil = { ...globalProfil, ...payload };
                 await loadProfilMadrasah();
                 segarkanSemuaTampilanNilaiInstan();
